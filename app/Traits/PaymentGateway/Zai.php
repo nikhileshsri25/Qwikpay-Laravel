@@ -22,6 +22,7 @@ use App\Notifications\Admin\ActivityNotification;
 
 trait Zai{
     public function zaiInit($output){
+        dd($output['currency']['alias']);
         if(!$output) $output = $this->output;
         $credentials = $this->getZaiCredentials($output);
 
@@ -31,11 +32,23 @@ trait Zai{
 
         $zai_account = $user->zai_account;
 
-        if($zai_account == null) {
-            try {
-                $zai_user = $this->createZaiUser($token, $user, $credentials);
-                $user->zai_account = $zai_user['users']['id'];
-                $user->save();
+        if($output['currency']['alias'] == "zai-aud-card-automatic"){
+            if($zai_account == null) {
+                try {
+                    $zai_user = $this->createZaiUser($token, $user, $credentials);
+                    $user->zai_account = $zai_user['users']['id'];
+                    $user->save();
+                    if($user->zai_card_account == null){
+                        $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
+                        return redirect()->route('user.add.money.zai.credit.account', [
+                            'token' => $card_token['token_auth']['token'],
+                            'identifier' => $temp_data->identifier,
+                        ]);
+                    }
+                }catch (Exception $e) {
+                    //handle error
+                }
+            }else{
                 if($user->zai_card_account == null){
                     $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
                     return redirect()->route('user.add.money.zai.credit.account', [
@@ -43,30 +56,32 @@ trait Zai{
                         'identifier' => $temp_data->identifier,
                     ]);
                 }
-            }catch (Exception $e) {
-                //handle error
+                
+                $trx_id = 'AM'.getTrxNum();
+                $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
+                $item = $transaction['items']['id'];
+                $payment = $this->createZaiPayment($temp_data,  $user->zai_card_account, $item);
+                $output = json_decode(json_encode($output), true);
+                $inserted_id = $this->insertRecordZai($output,$trx_id);
+                $this->insertChargesZai($output,$inserted_id);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->insertDeviceZai($output,$inserted_id);
+                $temp_data->delete();
+                return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
             }
-        }else{
-            if($user->zai_card_account == null){
-                $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
-                return redirect()->route('user.add.money.zai.credit.account', [
-                    'token' => $card_token['token_auth']['token'],
-                    'identifier' => $temp_data->identifier,
-                ]);
-            }
-
-            $trx_id = 'AM'.getTrxNum();
-            $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
-            $item = $transaction['items']['id'];
-            $payment = $this->createZaiPayment($temp_data,  $user->zai_card_account, $item);
-            $output = json_decode(json_encode($output), true);
-            $inserted_id = $this->insertRecordZai($output,$trx_id);
-            $this->insertChargesZai($output,$inserted_id);
-            $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
-            $this->insertDeviceZai($output,$inserted_id);
-            $temp_data->delete();
-            return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
         }
+        else{
+            if($zai_account == null) {
+                try {
+                    $zai_user = $this->createZaiUser($token, $user, $credentials);
+                    $user->zai_account = $zai_user['users']['id'];
+                    $user->save();
+                }catch (Exception $e) {
+                    //handle error
+                }
+            }
+        }
+
     }
 
     public function getZaiCredentials($output){

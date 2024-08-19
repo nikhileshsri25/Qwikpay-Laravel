@@ -109,6 +109,7 @@ class VirtualcardController extends Controller
         $response = curl_exec($curl);
         curl_close($curl);
         $result = json_decode($response, true);
+      
         if (isset($result)){
             if ( $result['status'] === 'success' && array_key_exists('data', $result) ) {
                 $values = $result['data'];

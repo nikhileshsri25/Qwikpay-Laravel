@@ -40,6 +40,7 @@
                                 <div class="col-xl-6 col-lg-6 form-group">
                                     <label>{{ __("Payment Gateway") }}<span>*</span></label>
                                     <select class="form--control nice-select gateway-select" name="currency">
+
                                         @forelse ($payment_gateways_currencies ?? [] as $item)
                                             <option
                                                 value="{{$item->alias}}"
@@ -53,6 +54,7 @@
                                                 >
                                                 {{ $item->name }}
                                             </option>
+
                                         @empty
                                             <option  disabled selected value="null">{{ __('No Gateway Available') }}</option>
                                         @endforelse

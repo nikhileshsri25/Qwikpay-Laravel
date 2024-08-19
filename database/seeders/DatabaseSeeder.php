@@ -57,59 +57,12 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         //demo
-        // $this->call([
-        //     AdminSeeder::class,
-        //     RoleSeeder::class,
-        //     TransactionSettingSeeder::class,
-        //     CurrencySeeder::class,
-        //     BasicSettingsSeeder::class,
-        //     BillPayCategorySeeder::class,
-        //     TopupSeeder::class,
-        //     LanguageSeeder::class,
-        //     PaymentGatewaySeeder::class,
-        //     SetupSeoSeeder::class,
-        //     AppSettingsSeeder::class,
-        //     OnboardScreenSeeder::class,
-        //     SiteSectionsSeeder::class,
-        //     SetupKycSeeder::class,
-        //     ExtensionSeeder::class,
-        //     BlogSeeder::class,
-        //     BankTransfer::class,
-        //     CashPickup::class,
-        //     ReceiverCountry::class,
-        //     AdminHasRoleSeeder::class,
-        //     SetupPageSeeder::class,
-        //     VirtualApiSeeder::class,
-        //     SetupEmailSeeder::class,
-        //     MerchantConfigurationSeeder::class,
-        //     ModuleSettingSeeder::class,
-        //     GatewayApiSeeder::class,
-        //     //user
-        //     UserSeeder::class,
-        //     UserWalletSeeder::class,
-        //     //merchant
-        //     MerchantSeeder::class,
-        //     MerchantWalletSeeder::class,
-        //     ApiCredentialsSeeder::class,
-        //     MerchantSandboxWalletSeeder::class,
-        //     //Agent
-        //     AgentSeeder::class,
-        //     AgentWalletSeeder::class,
-        //     GiftCardApiSeeder::class,
-        //     ExchangeRateSeeder::class,
-        //     UtilityPaymentApiSeeder::class,
-        //     ReloadlyTopUpSeeder::class,
-        //     CountryRestrictionSeeder::class,
-        // ]);
-
-
-        //fresh
         $this->call([
             AdminSeeder::class,
             RoleSeeder::class,
             TransactionSettingSeeder::class,
             CurrencySeeder::class,
-            FreshBasicSettingsSeeder::class,
+            BasicSettingsSeeder::class,
             BillPayCategorySeeder::class,
             TopupSeeder::class,
             LanguageSeeder::class,
@@ -119,7 +72,7 @@ class DatabaseSeeder extends Seeder
             OnboardScreenSeeder::class,
             SiteSectionsSeeder::class,
             SetupKycSeeder::class,
-            FreshExtensionSeeder::class,
+            ExtensionSeeder::class,
             BlogSeeder::class,
             BankTransfer::class,
             CashPickup::class,
@@ -127,20 +80,67 @@ class DatabaseSeeder extends Seeder
             AdminHasRoleSeeder::class,
             SetupPageSeeder::class,
             VirtualApiSeeder::class,
+            SetupEmailSeeder::class,
             MerchantConfigurationSeeder::class,
             ModuleSettingSeeder::class,
             GatewayApiSeeder::class,
+            //user
+            UserSeeder::class,
+            UserWalletSeeder::class,
             //merchant
             MerchantSeeder::class,
             MerchantWalletSeeder::class,
             ApiCredentialsSeeder::class,
             MerchantSandboxWalletSeeder::class,
+            //Agent
+            AgentSeeder::class,
+            AgentWalletSeeder::class,
             GiftCardApiSeeder::class,
             ExchangeRateSeeder::class,
             UtilityPaymentApiSeeder::class,
             ReloadlyTopUpSeeder::class,
-            UpdateEnvData::class,
             CountryRestrictionSeeder::class,
         ]);
+
+
+        //fresh
+        // $this->call([
+        //     AdminSeeder::class,
+        //     RoleSeeder::class,
+        //     TransactionSettingSeeder::class,
+        //     CurrencySeeder::class,
+        //     FreshBasicSettingsSeeder::class,
+        //     BillPayCategorySeeder::class,
+        //     TopupSeeder::class,
+        //     LanguageSeeder::class,
+        //     PaymentGatewaySeeder::class,
+        //     SetupSeoSeeder::class,
+        //     AppSettingsSeeder::class,
+        //     OnboardScreenSeeder::class,
+        //     SiteSectionsSeeder::class,
+        //     SetupKycSeeder::class,
+        //     FreshExtensionSeeder::class,
+        //     BlogSeeder::class,
+        //     BankTransfer::class,
+        //     CashPickup::class,
+        //     ReceiverCountry::class,
+        //     AdminHasRoleSeeder::class,
+        //     SetupPageSeeder::class,
+        //     VirtualApiSeeder::class,
+        //     MerchantConfigurationSeeder::class,
+        //     ModuleSettingSeeder::class,
+        //     GatewayApiSeeder::class,
+        //     //merchant
+        //     MerchantSeeder::class,
+        //     MerchantWalletSeeder::class,
+        //     ApiCredentialsSeeder::class,
+        //     MerchantSandboxWalletSeeder::class,
+        //     GiftCardApiSeeder::class,
+        //     ExchangeRateSeeder::class,
+        //     UtilityPaymentApiSeeder::class,
+        //     ReloadlyTopUpSeeder::class,
+        //     UpdateEnvData::class,
+        //     CountryRestrictionSeeder::class,
+        // ]);
     }
 }
