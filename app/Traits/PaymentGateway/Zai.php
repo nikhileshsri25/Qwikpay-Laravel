@@ -22,7 +22,7 @@ use App\Notifications\Admin\ActivityNotification;
 
 trait Zai{
     public function zaiInit($output){
-        dd($output['currency']['alias']);
+
         if(!$output) $output = $this->output;
         $credentials = $this->getZaiCredentials($output);
 
@@ -56,7 +56,7 @@ trait Zai{
                         'identifier' => $temp_data->identifier,
                     ]);
                 }
-                
+
                 $trx_id = 'AM'.getTrxNum();
                 $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];
@@ -76,9 +76,48 @@ trait Zai{
                     $zai_user = $this->createZaiUser($token, $user, $credentials);
                     $user->zai_account = $zai_user['users']['id'];
                     $user->save();
+                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                    $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                    $user->zai_wallet_account = $zai_wallet_id;
+                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet_id, $credentials);
+                    $zai_virtual_id = $zai_virtual_account['id'];
+                    $user->zai_virtual_account = $zai_virtual_id;
+                    // $user->save();
+                    $zai_payid = $this->createZaiPayId($zai_virtual_id, $credentials, $user);
+                    $user->zai_payid = $zai_payid;
+                    $user->save();
+                    $pay_id = json_decode(json_encode($user->zai_payid),true);
+                    $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
+                    $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
+                    $user->zai_wallet_reference = $zai_npp_reference;
+                    $user->save();
+                    $zai_fund = $this->getZaiWalletFund($user, $credentials);
+                    $trx_id = 'AM'.getTrxNum();
+                    $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
+                    $item = $transaction['items']['id'];
+                    $payment = $this->createZaiPayment($temp_data,  $user->zai_wallet_account, $item);
+                    $output = json_decode(json_encode($output), true);
+                    $inserted_id = $this->insertRecordZai($output,$trx_id);
+                    $this->insertChargesZai($output,$inserted_id);
+                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                    $this->insertDeviceZai($output,$inserted_id);
+                    $temp_data->delete();
+                    return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
                 }catch (Exception $e) {
                     //handle error
                 }
+            }else{
+                $trx_id = 'AM'.getTrxNum();
+                $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
+                $item = $transaction['items']['id'];
+                $payment = $this->createZaiPayment($temp_data,  $user->zai_wallet_account, $item);
+                $output = json_decode(json_encode($output), true);
+                $inserted_id = $this->insertRecordZai($output,$trx_id);
+                $this->insertChargesZai($output,$inserted_id);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->insertDeviceZai($output,$inserted_id);
+                $temp_data->delete();
+                return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
             }
         }
 
@@ -94,7 +133,10 @@ trait Zai{
         $scope_sample = ['Scope','scope'];
         $sandbox_url_sample = ['Sandbox URL','sandbox-url','sandbox_url','Pre-live Url','pre-live-url','Pre-live_url'];
         $live_url_sample = ['Live URL','live-url','live_url','Production URL','production_url','production-url'];
-        $token_url_sample = ['Token Endpoint Url','token endpoint-url','token_endpoint_url','Token URL'];
+        $token_url_sandbox_sample = ['Token Endpoint Url','token endpoint-url','token_endpoint_url','Token URL(Sandbox)','Token URL Sandbox'];
+        $token_url_live_sample = ['Token Endpoint Url','token endpoint-url','token_endpoint_url','Token URL(Live)','Token URL Live'];
+        $payid_url_sandbox_sample = ['Payid Base Url','payid endpoint-url','payid_endpoint_url','PayID Base URL(Sandbox)','PayID Base URL Sandbox'];
+        $payid_url_live_sample = ['Payid Base Url','payid endpoint-url','payid_endpoint_url','PayID Base URL(Live)','PayID Base URL Live'];
         $username_sample = ['Username', 'username'];
         $password_sample = ['Password', 'password'];
         $client_id = '';
@@ -103,7 +145,10 @@ trait Zai{
         $scope = '';
         $sandbox_url = '';
         $live_url = '';
-        $token_url = '';
+        $token_url_sandbox = '';
+        $token_url_live = '';
+        $payid_url_sandbox = '';
+        $payid_url_live = '';
         $username = '';
         $password = '';
         $outer_break = false;
@@ -198,19 +243,66 @@ trait Zai{
         }
 
         $outer_break = false;
-        foreach ($token_url_sample as $item) {
+        foreach ($token_url_sandbox_sample as $item) {
             if ($outer_break) break;
             $modify_item = $this->zaiPlainText($item);
             foreach ($gateway->credentials ?? [] as $gatewayInput) {
                 $label = $gatewayInput->label ?? "";
                 $label = $this->zaiPlainText($label);
                 if ($label == $modify_item) {
-                    $token_url = $gatewayInput->value ?? "";
+                    $token_url_sandbox = $gatewayInput->value ?? "";
                     $outer_break = true;
                     break;
                 }
             }
         }
+
+        $outer_break = false;
+        foreach ($token_url_live_sample as $item) {
+            if ($outer_break) break;
+            $modify_item = $this->zaiPlainText($item);
+            foreach ($gateway->credentials ?? [] as $gatewayInput) {
+                $label = $gatewayInput->label ?? "";
+                $label = $this->zaiPlainText($label);
+                if ($label == $modify_item) {
+                    $token_url_live = $gatewayInput->value ?? "";
+                    $outer_break = true;
+                    break;
+                }
+            }
+        }
+
+
+        $outer_break = false;
+        foreach ($payid_url_sandbox_sample as $item) {
+            if ($outer_break) break;
+            $modify_item = $this->zaiPlainText($item);
+            foreach ($gateway->credentials ?? [] as $gatewayInput) {
+                $label = $gatewayInput->label ?? "";
+                $label = $this->zaiPlainText($label);
+                if ($label == $modify_item) {
+                    $payid_url_sandbox = $gatewayInput->value ?? "";
+                    $outer_break = true;
+                    break;
+                }
+            }
+        }
+
+        $outer_break = false;
+        foreach ($payid_url_live_sample as $item) {
+            if ($outer_break) break;
+            $modify_item = $this->zaiPlainText($item);
+            foreach ($gateway->credentials ?? [] as $gatewayInput) {
+                $label = $gatewayInput->label ?? "";
+                $label = $this->zaiPlainText($label);
+                if ($label == $modify_item) {
+                    $payid_url_live = $gatewayInput->value ?? "";
+                    $outer_break = true;
+                    break;
+                }
+            }
+        }
+
 
         $outer_break = false;
         foreach ($username_sample as $item) {
@@ -255,7 +347,9 @@ trait Zai{
         }
 
         $url = $mode === 'sandbox' ? $sandbox_url : $live_url;
+        $token_url = $mode === 'sandbox' ? $token_url_sandbox : $token_url_live;
 
+        $payid_url = $mode === 'sandbox' ? $payid_url_sandbox : $payid_url_live;
 
         return (object) [
             'client_id'         => $client_id,
@@ -265,6 +359,7 @@ trait Zai{
             'sandbox_url'       => $sandbox_url,
             'live_url'          => $live_url,
             'token_url'         => $token_url,
+            'payid_url'         => $payid_url,
             'username'          => $username,
             'password'          => $password,
             'mode'              => $mode,
@@ -476,7 +571,7 @@ trait Zai{
                 'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY," ")) . " With " . $output['gateway']['name'],
                 'details'                       => "Zai payment successful",
                 'status'                        => 2,
-                'attribute'                      =>PaymentGatewayConst::SEND,
+                'attribute'                     =>PaymentGatewayConst::SEND,
                 'created_at'                    => now(),
             ]);
 
@@ -598,6 +693,122 @@ trait Zai{
     }
 
 
+    public function getZaiWallet($id, $credentials){
+        $client = new Client();
+        $token = $this->getAccessToken($credentials);
+        $url = $credentials->url.'/users'.'/'.$id.'/wallet_accounts';
+
+        try{
+            $response = $client->request('GET',$url,[
+               'headers' => [
+                    'accept'    => 'application/json',
+                    'authorization' => 'Bearer ' . $token,
+               ],
+            ]);
+
+            return json_decode($response->getBody(), true);
+        }catch(Exception $e){
+            throw new Exception(_('Failed to get zai user wallet'));
+        }
+    }
+
+    public function createZaiVirtualAccount($id, $credentials){
+        $client = new Client();
+        $token = $this->getAccessToken($credentials);
+        $url = $credentials->payid_url.'/wallet_accounts'.'/'.$id.'/virtual_accounts';
+
+        try{
+            $response = $client->request('POST',$url,[
+                'headers'   => [
+                    'accept'    => 'application/json',
+                    'authorization' => 'Bearer ' . $token,
+                ],
+            ]);
+
+            return json_decode($response->getBody(),true);
+        }catch(Exception $e){
+            throw new Exception(_('Failed to create zai virtual account'));
+        }
+    }
+
+    public function createZaiPayId($id, $credentials, $user){
+        $client = new Client();
+        $token = $this->getAccessToken($credentials);
+        $url = $credentials->payid_url.'/virtual_accounts'.'/'.$id.'/pay_ids';
+
+        $body = json_encode([
+            'type' => 'EMAIL',
+            'details' => [
+                'pay_id_name' => $user->firstname,
+                'owner_legal_name' => $user->firstname .' '.$user->lastname,
+            ],
+            'pay_id' => $user->username.'@mydomain.com'
+        ]);
+
+        try{
+            $response = $client->request('POST',$url,[
+                'body' => $body,
+                'headers'   => [
+                    'accept'    => 'application/json',
+                    'authorization' => 'Bearer ' . $token,
+                    'content-type' => 'application/json',
+                ],
+            ]);
+
+            return json_decode($response->getBody(),true);
+        }catch(Exception $e){
+            throw new Exception(_('Failed to create zai pay id'));
+        }
+
+    }
+
+
+    public function getZaiNppDetails($id, $credentials){
+        $client = new Client();
+        $token = $this->getAccessToken($credentials);
+        $url = $credentials->url.'/wallet_accounts'.'/'.$id.'/npp_details';
+
+        try{
+            $response = $client->request('GET',$url,[
+                'headers'   => [
+                    'accept'    => 'application/json',
+                    'authorization' => 'Bearer ' . $token,
+                ],
+            ]);
+
+            return json_decode($response->getBody(),true);
+        }catch(Exception $e){
+            throw new Exception(_('Failed to get zai npp details'));
+        }
+    }
+
+    public function getZaiWalletFund($user, $credentials){
+        $client = new Client();
+        $token = $this->getAccessToken($credentials);
+        $url = $credentials->url.'/testing/wallet_accounts/process_npp_payin';
+        $body = json_encode([
+            'crn' => $user->zai_wallet_reference,
+            'payid' => $user->zai_payid->pay_id,
+            'amount' => '1000000',
+            "payee_name"=> $user->zai_payid->details->pay_id_name,
+            'remittance_information' => 'Test npp payin'
+        ]);
+
+        try{
+            $response = $client->request('PATCH',$url,[
+                'body' => $body,
+                'headers'   => [
+                    'accept'    => 'application/json',
+                    'authorization' => 'Bearer ' . $token,
+                    'content-type' => 'application/json',
+                ],
+            ]);
+
+            return json_decode($response->getBody(),true);
+        }catch(Exception $e){
+            // throw new Exception(_('Failed to get fund in zai wallet'));
+        }
+    }
     //for api
     public function zaiInitApi($output = null){
         if(!$output) $output = $this->output;
@@ -672,4 +883,7 @@ trait Zai{
         $temp_data->delete();
         return true;
     }
+
+
+
 }

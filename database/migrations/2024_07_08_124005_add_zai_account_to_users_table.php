@@ -16,6 +16,10 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->string('zai_account')->nullable();
             $table->string('zai_card_account')->nullable();
+            $table->string('zai_wallet_account')->nullable();
+            $table->string('zai_virtual_account')->nullable();
+            $table->string('zai_payid')->nullable();
+            $table->string('zai_wallet_reference')->nullable();
         });
     }
 
@@ -29,6 +33,10 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn('zai_account');
             $table->dropColumn('zai_card_account');
+            $table->dropColumn('zai_wallet_account');
+            $table->dropColumn('zai_virtual_account');
+            $table->dropColumn('zai_payid');
+            $table->dropColumn('zai_wallet_reference');
         });
     }
 };
