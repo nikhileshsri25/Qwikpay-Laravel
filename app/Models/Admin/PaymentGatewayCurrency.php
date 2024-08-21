@@ -32,7 +32,6 @@ class PaymentGatewayCurrency extends Model
         $image = get_image($image,"payment-gateways");
         return $image;
     }
-  
 
     public function gateway() {
         return $this->belongsTo(PaymentGateway::class,"payment_gateway_id");

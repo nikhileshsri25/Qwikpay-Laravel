@@ -322,7 +322,7 @@ class AddMoneyController extends Controller
             DB::table($transaction->getTable())->where('id', $transaction->id)->update([
                 'details'       => json_encode($transaction_details),
                 'status'        => PaymentGatewayConst::STATUSSUCCESS,
-                'available_balance'        => $transaction->available_balance + $transaction->request_amount,
+                'available_balance' => $transaction->available_balance + $transaction->request_amount,
             ]);
 
              //notification
@@ -346,9 +346,7 @@ class AddMoneyController extends Controller
             ])->send();
             //admin notification
             $this->adminNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
-
             DB::commit();
-
         }catch(Exception $e) {
             DB::rollback();
             return back()->with(['error' => [__('Something went wrong! Please try again.')]]);

@@ -1466,6 +1466,19 @@ function generate_unique_string($table,$column,$length = 10) {
 
     return $unique_string;
 }
+function generate_unique_values($table,$column,$length = 10){
+    do{
+        $generate_rand_string = '123456789';
+        $unique = DB::table($table)->where($column,$generate_rand_string)->exists();
+        $loop = false;
+        if($unique) {
+         $loop = true;
+        }
+        $unique_string = $generate_rand_string;
+     }while($loop);
+
+     return $unique_string;
+}
 
 function upload_file($file,$destination_path,$old_file = null) {
     if(File::isFile($file)) {
