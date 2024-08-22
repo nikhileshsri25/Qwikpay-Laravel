@@ -149,11 +149,10 @@ class AddMoneyController extends Controller
         }
         try{
             $instance = PaymentGatewayApi::init($request->all())->type(PaymentGatewayConst::TYPEADDMONEY)->gateway()->api()->get();
-
             if( $instance['distribute'] == "tatumInitApi" ){
                 $data = [
                     'gateway_info' =>$instance['response'],
-                    'payment_info' =>[
+                    'payment_info' => [
                         'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,8),
                         'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,8),
                         'total_charge' => get_amount($instance['amount']->total_charge,$instance['amount']->sender_cur_code,8),
@@ -166,7 +165,7 @@ class AddMoneyController extends Controller
 
             }elseif($instance['distribute'] == "zaiInitApi"){
                 $data = [
-                    'gateway_info' =>$instance['response'],
+                    'gateway_info' => $instance['response'],
                     'payment_info' =>[
                         'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,8),
                         'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,8),
@@ -175,6 +174,7 @@ class AddMoneyController extends Controller
                         'payable_amount' =>  get_amount($instance['amount']->total_amount,$instance['amount']->sender_cur_code,8),
                     ]
                 ];
+
                 $message =  ['success'=>[__('Add Money Inserted Successfully')]];
                 return Helpers::success($data,$message);
 

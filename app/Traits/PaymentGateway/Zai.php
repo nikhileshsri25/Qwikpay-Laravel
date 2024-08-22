@@ -571,7 +571,7 @@ trait Zai{
                 'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY," ")) . " With " . $output['gateway']['name'],
                 'details'                       => "Zai payment successful",
                 'status'                        => 2,
-                'attribute'                     =>PaymentGatewayConst::SEND,
+                'attribute'                     => PaymentGatewayConst::SEND,
                 'created_at'                    => now(),
             ]);
 

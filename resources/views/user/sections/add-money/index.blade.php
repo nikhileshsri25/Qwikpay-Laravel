@@ -54,7 +54,6 @@
                                                 >
                                                 {{ $item->name }}
                                             </option>
-
                                         @empty
                                             <option  disabled selected value="null">{{ __('No Gateway Available') }}</option>
                                         @endforelse
