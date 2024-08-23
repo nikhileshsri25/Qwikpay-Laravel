@@ -167,11 +167,11 @@ class AddMoneyController extends Controller
                 $data = [
                     'gateway_info' => $instance['response'],
                     'payment_info' =>[
-                        'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,8),
-                        'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,8),
-                        'total_charge' => get_amount($instance['amount']->total_charge,$instance['amount']->sender_cur_code,8),
-                        'will_get' => get_amount($instance['amount']->will_get,$instance['amount']->default_currency,8),
-                        'payable_amount' =>  get_amount($instance['amount']->total_amount,$instance['amount']->sender_cur_code,8),
+                        'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,2),
+                        'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,2),
+                        'total_charge' => get_amount($instance['amount']->total_charge,$instance['amount']->sender_cur_code,2),
+                        'will_get' => get_amount($instance['amount']->will_get,$instance['amount']->default_currency,2),
+                        'payable_amount' =>  get_amount($instance['amount']->total_amount,$instance['amount']->sender_cur_code,2),
                     ]
                 ];
 
@@ -189,7 +189,7 @@ class AddMoneyController extends Controller
             $payment_gateway = PaymentGateway::where('id', $temData->data->gateway)->first();
             if($payment_gateway->type == "AUTOMATIC") {
                 if($temData->type == PaymentGatewayConst::STRIPE) {
-                    $payment_informations =[
+                    $payment_informations = [
                         'trx' =>  $temData->identifier,
                         'gateway_currency_name' =>  $payment_gateway_currency->name,
                         'request_amount' => getAmount($temData->data->amount->requested_amount,4).' '.$temData->data->amount->default_currency,

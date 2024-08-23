@@ -75,15 +75,16 @@ trait Zai{
                 try {
                     $zai_user = $this->createZaiUser($token, $user, $credentials);
                     $user->zai_account = $zai_user['users']['id'];
-                    $user->save();
-                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                    // $user->save();
+                    $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
                     $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
                     $user->zai_wallet_account = $zai_wallet_id;
-                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet_id, $credentials);
+                    // $user->save();
+                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet['wallet_accounts']['id'], $credentials);
                     $zai_virtual_id = $zai_virtual_account['id'];
                     $user->zai_virtual_account = $zai_virtual_id;
                     // $user->save();
-                    $zai_payid = $this->createZaiPayId($zai_virtual_id, $credentials, $user);
+                    $zai_payid = $this->createZaiPayId($zai_virtual_account['id'], $credentials, $user);
                     $user->zai_payid = $zai_payid;
                     $user->save();
                     $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
@@ -110,6 +111,32 @@ trait Zai{
                     //handle error
                 }
             }else{
+                if($user->zai_wallet == null){
+                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                    $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                    $user->zai_wallet_account = $zai_wallet_id;
+                    $user->save();
+                }
+                if($user->zai_virtual_account == null){
+                    $zai_virtual_account = $this->createZaiVirtualAccount( $user->zai_wallet_account, $credentials);
+                    $zai_virtual_id = $zai_virtual_account['id'];
+                    $user->zai_virtual_account = $zai_virtual_id;
+                    $user->save();
+                }
+                if($user->zai_payid == null){
+                    $zai_payid = $this->createZaiPayId($user->zai_virtual_account, $credentials, $user);
+                    $user->zai_payid = $zai_payid;
+                    $user->save();
+                }
+                if($user->zai_wallet_reference == null){
+                    $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
+                    $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
+                    $user->zai_wallet_reference = $zai_npp_reference;
+                    $user->save();
+                }
+                // if($credentials->mode == 'sandbox'){
+                //     $zai_fund = $this->getZaiWalletFund($user, $credentials);
+                // }
                 $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
                 $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];
@@ -739,10 +766,10 @@ trait Zai{
         $body = json_encode([
             'type' => 'EMAIL',
             'details' => [
-                'pay_id_name' => $user->firstname,
+                'pay_id_name' => $user->lastname,
                 'owner_legal_name' => $user->firstname .' '.$user->lastname,
             ],
-            'pay_id' => $user->username.'@mydomain.com'
+            'pay_id' => strtolower(substr($user->firstname, 0, 1) . $user->lastname) . '@mydomain.com'
         ]);
 
         try{
@@ -867,19 +894,17 @@ trait Zai{
                 try {
                     $zai_user = $this->createZaiUser($token, $user, $credentials);
                     $user->zai_account = $zai_user['users']['id'];
-                    $user->save();
-                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                    // $user->save();
+                    $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
                     $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
                     $user->zai_wallet_account = $zai_wallet_id;
-                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet_id, $credentials);
+                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet['wallet_accounts']['id'], $credentials);
                     $zai_virtual_id = $zai_virtual_account['id'];
                     $user->zai_virtual_account = $zai_virtual_id;
                     // $user->save();
-                    $zai_payid = $this->createZaiPayId($zai_virtual_id, $credentials, $user);
+                    $zai_payid = $this->createZaiPayId($zai_virtual_account['id'], $credentials, $user);
                     $user->zai_payid = $zai_payid;
                     $user->save();
-                    $user->zai_wallet_referenced = $zai_account->zai_virtual_account->zai_wallet_account;
-                    $zai_npp_details =
                     $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
                     $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
                     $user->zai_wallet_reference = $zai_npp_reference;
@@ -906,6 +931,30 @@ trait Zai{
                     //handle error
                 }
             }else{
+                if($user->zai_wallet == null){
+                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                    $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                    $user->zai_wallet_account = $zai_wallet_id;
+                    $user->save();
+                }
+                if($user->zai_virtual_account == null){
+                    $zai_virtual_account = $this->createZaiVirtualAccount( $user->zai_wallet_account, $credentials);
+                    $zai_virtual_id = $zai_virtual_account['id'];
+                    $user->zai_virtual_account = $zai_virtual_id;
+                    $user->save();
+                }
+                if($user->zai_payid == null){
+                    $zai_payid = $this->createZaiPayId($user->zai_virtual_account, $credentials, $user);
+                    $user->zai_payid = $zai_payid;
+                    $user->save();
+                }
+                if($user->zai_wallet_reference == null){
+                    $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
+                    $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
+                    $user->zai_wallet_reference = $zai_npp_reference;
+                    $user->save();
+                }
+
                 $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
                 $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];

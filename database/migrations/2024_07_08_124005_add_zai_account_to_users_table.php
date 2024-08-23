@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('zai_card_account')->nullable();
             $table->string('zai_wallet_account')->nullable();
             $table->string('zai_virtual_account')->nullable();
-            $table->string('zai_payid')->nullable();
+            $table->longText('zai_payid')->nullable();
             $table->string('zai_wallet_reference')->nullable();
         });
     }
