@@ -9,14 +9,17 @@ use Illuminate\Support\Str;
 use Jenssegers\Agent\Agent;
 use App\Models\TemporaryData;
 use App\Http\Helpers\Response;
+use Illuminate\Support\Carbon;
+use App\Models\UserNotification;
+use App\Http\Helpers\Api\Helpers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Constants\NotificationConst;
 use Illuminate\Support\Facades\Auth;
 use App\Constants\PaymentGatewayConst;
-use App\Http\Helpers\Api\Helpers;
 use Illuminate\Support\Facades\Session;
 use App\Http\Helpers\NotificationHelper;
+use App\Http\Helpers\PushNotificationHelper;
 use App\Notifications\Admin\ActivityNotification;
 
 
@@ -514,7 +517,7 @@ trait Zai{
         $output = json_decode(json_encode($temp_data->data->output), true);
         $inserted_id = $this->insertRecordZai($output,$trx_id);
         $this->insertChargesZai($output,$inserted_id);
-        $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+        $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
         $this->insertDeviceZai($output,$inserted_id);
         $temp_data->delete();
         Session::flash('success',[__("Successfully Added Money")]);
@@ -594,14 +597,14 @@ trait Zai{
                 'trx_id'                        => $trx_id,
                 'request_amount'                => $output['amount']['requested_amount'],
                 'payable'                       => $output['amount']['total_amount'],
-                'available_balance'             => $output['wallet']['balance'],
+                'available_balance'             => $output['wallet']['balance'] + $output['amount']['requested_amount'],
                 'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY," ")) . " With " . $output['gateway']['name'],
                 'details'                       => "Zai payment successful",
-                'status'                        => 2,
+                'status'                        => 1,
                 'attribute'                     => PaymentGatewayConst::SEND,
                 'created_at'                    => now(),
             ]);
-
+            $this->updateWalletBalanceZai($output);
             DB::commit();
 
         }catch(Exception $e) {
@@ -611,8 +614,22 @@ trait Zai{
         return $id;
     }
 
+    public function updateWalletBalanceZai($output) {
+        if(Auth::guard(get_auth_guard())->check()){
+            $user = auth()->guard(get_auth_guard())->user();
+        }
+
+        $update_amount = $output['wallet']['balance'] + $output['amount']['requested_amount'];
+
+        $user->wallet->update([
+            'balance'   => $update_amount,
+        ]);
+    }
 
     public function insertChargesZai($output, $id){
+        if(Auth::guard(get_auth_guard())->check()){
+            $user = auth()->guard(get_auth_guard())->user();
+        }
         DB::beginTransaction();
         try{
             DB::table('transaction_charges')->insert([
@@ -623,9 +640,35 @@ trait Zai{
                 'created_at'        => now(),
             ]);
             DB::commit();
+
         }catch(Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
+        }
+        try{
+
+            //notification
+            $notification_content = [
+                'title'         => __("Add Money"),
+                'message'       => __("Your Wallet")." (".$user->wallet->currency->code.")  ".__("balance  has been added")." ".$output['amount']['requested_amount'].' '. $user->wallet->currency->code,
+                'time'          => Carbon::now()->diffForHumans(),
+                'image'         => get_image($user->image,'user-profile'),
+            ];
+
+            UserNotification::create([
+                'type'      => NotificationConst::BALANCE_ADDED,
+                'user_id'  =>  auth()->user()->id,
+                'message'   => $notification_content,
+            ]);
+
+            //Push Notifications
+            (new PushNotificationHelper())->prepare([$user->id],[
+                'title' => $notification_content['title'],
+                'desc'  => $notification_content['message'],
+                'user_type' => 'user',
+            ])->send();
+        }catch(Exception $e){
+            //handle error
         }
     }
 

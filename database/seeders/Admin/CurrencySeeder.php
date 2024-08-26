@@ -17,12 +17,12 @@ class CurrencySeeder extends Seeder
     {
         $data = [
             'admin_id'  => 1,
-            'country'   => "United States",
-            'name'      => "United States dollar",
-            'code'      => "USD",
+            'country'   => "Australia",
+            'name'      => "Australian dollar",
+            'code'      => "AUD",
             'symbol'    => "$",
             'type'      => "FIAT",
-            'flag'      => "seeder/currency-flug.webp",
+            'flag'      => "seeder/0e19a866-78a4-45ba-9541-baa7554967f5.webp",
             'rate'      => 1,
             'sender'    => true,
             'receiver'  => true,
