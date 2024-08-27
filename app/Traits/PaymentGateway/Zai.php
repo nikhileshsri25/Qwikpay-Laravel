@@ -67,7 +67,7 @@ trait Zai{
                 $output = json_decode(json_encode($output), true);
                 $inserted_id = $this->insertRecordZai($output,$trx_id);
                 $this->insertChargesZai($output,$inserted_id);
-                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceZai($output,$inserted_id);
                 $temp_data->delete();
                 return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
@@ -106,7 +106,7 @@ trait Zai{
                     $output = json_decode(json_encode($output), true);
                     $inserted_id = $this->insertRecordZai($output,$trx_id);
                     $this->insertChargesZai($output,$inserted_id);
-                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                     $this->insertDeviceZai($output,$inserted_id);
                     $temp_data->delete();
                     return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
@@ -147,7 +147,7 @@ trait Zai{
                 $output = json_decode(json_encode($output), true);
                 $inserted_id = $this->insertRecordZai($output,$trx_id);
                 $this->insertChargesZai($output,$inserted_id);
-                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceZai($output,$inserted_id);
                 $temp_data->delete();
                 return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
@@ -925,7 +925,7 @@ trait Zai{
                 $output = json_decode(json_encode($output), true);
                 $inserted_id = $this->insertRecordZai($output,$trx_id);
                 $this->insertChargesZai($output,$inserted_id);
-                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceZai($output,$inserted_id);
                 $alias = $temp_data->data->output->gateway->alias;
                 $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
@@ -964,7 +964,7 @@ trait Zai{
                     $output = json_decode(json_encode($output), true);
                     $inserted_id = $this->insertRecordZai($output,$trx_id);
                     $this->insertChargesZai($output,$inserted_id);
-                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                     $this->insertDeviceZai($output,$inserted_id);
                     $alias = $temp_data->data->output->gateway->alias;
                     $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
@@ -1005,7 +1005,7 @@ trait Zai{
                 $output = json_decode(json_encode($output), true);
                 $inserted_id = $this->insertRecordZai($output,$trx_id);
                 $this->insertChargesZai($output,$inserted_id);
-                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceZai($output,$inserted_id);
                 $alias = $temp_data->data->output->gateway->alias;
                 $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
@@ -1031,7 +1031,7 @@ trait Zai{
         $output = json_decode(json_encode($temp_data->data->output), true);
         $inserted_id = $this->insertRecordZai($output,$trx_id);
         $this->insertChargesZai($output,$inserted_id);
-        $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSPENDING);
+        $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
         $this->insertDeviceZai($output,$inserted_id);
         $temp_data->delete();
         return true;
