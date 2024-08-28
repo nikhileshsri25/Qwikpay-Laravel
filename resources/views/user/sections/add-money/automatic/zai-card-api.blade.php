@@ -58,6 +58,7 @@
     let mode = '{{ $mode }}';
     let environment = mode === 'sandbox' ? 'prelive' : 'live';
     let returnUrl = '{{ setRoute("api.user.add.money.payment.global.success", ["gateway" => $alias]) }}';
+    let cancelUrl = '{{ setRoute("api.user.add.money.payment.global.cancel", ["gateway" => $alias]) }}';
     let dropinHandler = Dropin.create({
         cardTokenAuth: '{{ $token }}',
         environment: environment,
@@ -77,7 +78,10 @@
                     window.location.href = returnUrl;
                 },
                 error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
+                    let response = JSON.parse(xhr.responseText);
+                    let errorMessage = response.message.error.error[0];
+                    throwMessage('error', [errorMessage]);
+                    window.location.href = cancelUrl;
                 }
             });
         }

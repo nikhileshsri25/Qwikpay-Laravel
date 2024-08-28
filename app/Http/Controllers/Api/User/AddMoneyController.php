@@ -22,6 +22,7 @@ use App\Traits\TransactionAgent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Http\Helpers\PaymentGateway as PaymentGatewayHelper;
+use App\Http\Helpers\Response;
 use App\Models\Admin\CryptoTransaction;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -763,6 +764,10 @@ class AddMoneyController extends Controller
         return Helpers::onlysuccess($message);
     }
     public function cancelGlobal(Request $request,$gateway) {
+        if($gateway == PaymentGatewayConst::ZAI){
+            $message = ['success' => [__('Added Money Canceled Successfully')]];
+            return Helpers::error($message);
+        }
         $token = PaymentGatewayApi::getToken($request->all(),$gateway);
         $temp_data = TemporaryData::where("identifier",$token)->first();
         try{
@@ -829,9 +834,9 @@ class AddMoneyController extends Controller
         try{
             $this->processZaiApiCardAccount($card_account, $identifier);
         }catch(Exception $e){
-            //handle error
+           return Response::error(['error' => [__($e->getMessage())]]);
         }
-        return response()->json(['message' => 'Card account processed successfully']);
+        return Response::success(['success' => [__('Card account processed successfully')]]);
     }
 
 }
