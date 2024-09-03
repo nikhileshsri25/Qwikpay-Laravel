@@ -22,12 +22,13 @@ use Jenssegers\Agent\Agent;
 use App\Models\Admin\BasicSettings;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\Withdraw\WithdrawMail;
+use App\Traits\PaymentGateway\Zai;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class MoneyOutController extends Controller
 {
-    use ControlDynamicInputFields;
+    use ControlDynamicInputFields, Zai;
     public function index()
     {
         $page_title = __("Withdraw Money");
@@ -101,8 +102,67 @@ class MoneyOutController extends Controller
         $data['conversion_amount'] = $conversion_amount;
         $data['will_get'] = $will_get;
         $data['payable'] = $reduceAbleTotal;
+
         session()->put('moneyoutData', $data);
+        if($gate->alias == "zai-aud-money-out-automatic"){
+            return $this->zaiMoneyOut();
+        }
         return redirect()->route('user.money.out.preview');
+   }
+
+   public function zaiMoneyOut(){
+    $moneyOutData = (object)session()->get('moneyoutData');
+    $moneyOutDataExist = session()->get('moneyoutData');
+    if($moneyOutDataExist  == null){
+        return redirect()->route('user.money.out.index');
+    }
+    $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
+    $user = auth()->user()->id;
+    $credentials = $gateway->credentials;
+    $mode = $gateway->env;
+    $sandbox_token_url =  getPaymentCredentials($credentials,'Token URL(Sandbox)');
+    $live_token_url =  getPaymentCredentials($credentials,'Token URL(Live)');
+    $sandbox_url =  getPaymentCredentials($credentials,'Sandbox URL');
+    $live_url =  getPaymentCredentials($credentials,'Production URL');
+    $client_id = getPaymentCredentials($credentials, 'Client Id');
+    $client_secret = getPaymentCredentials($credentials, 'Client Secret');
+    $scope = getPaymentCredentials($credentials, 'Scope');
+    $seller_id = getPaymentCredentials($credentials, 'Seller Id');
+    $username = getPaymentCredentials($credentials, 'Username');
+    $password = getPaymentCredentials($credentials, 'Password');
+
+    $zai_register_mode = [
+        PaymentGatewayConst::ENV_SANDBOX => "sandbox",
+        PaymentGatewayConst::ENV_PRODUCTION => "live",
+    ];
+
+    if(array_key_exists($mode,$zai_register_mode)) {
+        $mode = $zai_register_mode[$mode];
+    }else {
+        $mode = "sandbox";
+    }
+    $url = $mode === 'sandbox' ? $sandbox_url : $live_url;
+    $token_url = $mode === 'sandbox' ? $sandbox_token_url : $live_token_url;
+    $credentials = (object) [
+        'client_id'     => $client_id,
+        'client_secret' => $client_secret,
+        'scope'         => $scope,
+        'seller_id'     => $seller_id,
+        'token_url'     => $token_url,
+        'username'      => $username,
+        'password'      => $password,
+        'mode'          => $mode,
+        'url'           => $url
+    ];
+    $token = $this->getAccessToken($credentials);
+    if($user->zai_account == null){
+        $zai_user = $this->createZaiUser($token, $user, $credentials);
+        $user->zai_account = $zai_user['users']['id'];
+        $user->save();
+    }else{
+        $zai_user = $user->zai_account;
+        
+    }
    }
    public function preview(){
     $moneyOutData = (object)session()->get('moneyoutData');

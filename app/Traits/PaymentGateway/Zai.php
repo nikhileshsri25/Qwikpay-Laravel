@@ -27,8 +27,8 @@ trait Zai{
     public function zaiInit($output){
 
         if(!$output) $output = $this->output;
-        $credentials = $this->getZaiCredentials($output);
 
+        $credentials = $this->getZaiCredentials($output);
         $token = $this->getAccessToken($credentials);
         $temp_data = $this->zaiJunkInsert($token, $credentials, $output);
         $user = User::auth()->first();
