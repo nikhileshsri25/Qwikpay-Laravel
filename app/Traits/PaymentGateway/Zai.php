@@ -859,7 +859,7 @@ trait Zai{
         $body = json_encode([
             'crn' => $user->zai_wallet_reference,
             'payid' => $user->zai_payid->pay_id,
-            'amount' => '1000000',
+            'amount' => '10000000',
             "payee_name"=> $user->zai_payid->details->pay_id_name,
             'remittance_information' => 'Test npp payin'
         ]);

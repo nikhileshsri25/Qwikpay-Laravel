@@ -24,7 +24,7 @@
         <div class="table-wrapper">
             <div class="table-header">
                 <h5 class="title">{{ $page_title }}</h5>
-                @if(count($transactions) > 0)
+                @if($transactions != null && count($transactions) > 0)
                     <div class="table-btn-area">
                         <a href="{{ setRoute('admin.add.money.export.data') }}" class="btn--base"><i class="fas fa-download me-1"></i>{{ __("Export Data") }}</a>
                     </div>
@@ -47,17 +47,16 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($transactions  as $key => $item)
-
+                        @forelse ($transactions ?? []  as $key => $item)
                             <tr>
-                                <td>{{ $item->trx_id }}</td>
+                                <td>{{ $item->trx_id ?? '' }}</td>
                                 <td>
                                     @if($item->user_id != null)
-                                    <a href="{{ setRoute('admin.users.details',$item->creator->username) }}">{{ $item->creator->fullname }}</a>
+                                    <a href="{{ setRoute('admin.users.details',$item->creator->username ?? '') }}">{{ $item->creator->fullname ?? ''}}</a>
                                     @elseif($item->agent_id != null)
-                                    <a href="{{ setRoute('admin.agents.details',$item->creator->username) }}">{{ $item->creator->fullname }}</a>
+                                    <a href="{{ setRoute('admin.agents.details',$item->creator->username ?? '') }}">{{ $item->creator->fullname ?? '' }}</a>
                                     @elseif($item->merchant_id != null)
-                                    <a href="{{ setRoute('admin.merchants.details',$item->creator->username) }}">{{ $item->creator->fullname }}</a>
+                                    <a href="{{ setRoute('admin.merchants.details',$item->creator->username ?? '') }}">{{ $item->creator->fullname ?? '' }}</a>
                                     @endif
 
                                 <td>
@@ -75,14 +74,14 @@
                                 </td>
 
                                 <td>{{ number_format($item->request_amount,2) }} {{ get_default_currency_code() }}</td>
-                                <td><span class="text--info">{{ @$item->currency->name }}</span></td>
+                                <td><span class="text--info">{{ @$item->currency->name ?? '' }}</span></td>
                                 <td>
-                                    <span class="{{ $item->stringStatus->class }}">{{ __($item->stringStatus->value) }}</span>
+                                    <span class="{{ $item->stringStatus->class ?? '' }}">{{ __($item->stringStatus->value ?? '') }}</span>
                                 </td>
-                                <td>{{ $item->created_at->format('d-m-y h:i:s A') }}</td>
+                                <td>{{ $item->created_at->format('d-m-y h:i:s A') ?? '' }}</td>
                                 <td>
                                     @include('admin.components.link.info-default',[
-                                        'href'          => setRoute('admin.add.money.details', $item->id),
+                                        'href'          => setRoute('admin.add.money.details', $item->id ?? ''),
                                         'permission'    => "admin.add.money.details",
                                     ])
 

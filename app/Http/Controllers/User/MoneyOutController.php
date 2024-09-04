@@ -2,29 +2,30 @@
 
 namespace App\Http\Controllers\User;
 
-use App\Constants\NotificationConst;
-use App\Constants\PaymentGatewayConst;
-use App\Http\Controllers\Controller;
-use App\Http\Helpers\NotificationHelper;
-use App\Http\Helpers\PushNotificationHelper;
-use Illuminate\Http\Request;
-use App\Models\UserWallet;
-use App\Models\Admin\Currency;
-use App\Models\Admin\PaymentGateway;
-use App\Models\Admin\PaymentGatewayCurrency;
-use App\Models\Transaction;
-use App\Models\UserNotification;
-use Illuminate\Support\Facades\Validator;
-use App\Traits\ControlDynamicInputFields;
 use Exception;
-use Illuminate\Support\Facades\DB;
+use GuzzleHttp\Client;
+use App\Models\UserWallet;
+use App\Models\Transaction;
 use Jenssegers\Agent\Agent;
-use App\Models\Admin\BasicSettings;
-use App\Notifications\Admin\ActivityNotification;
-use App\Notifications\User\Withdraw\WithdrawMail;
+use Illuminate\Http\Request;
+use App\Models\Admin\Currency;
+use App\Models\UserNotification;
 use App\Traits\PaymentGateway\Zai;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use App\Models\Admin\BasicSettings;
+use App\Constants\NotificationConst;
+use App\Http\Controllers\Controller;
+use App\Models\Admin\PaymentGateway;
 use Illuminate\Support\Facades\Auth;
+use App\Constants\PaymentGatewayConst;
+use App\Http\Helpers\NotificationHelper;
+use App\Traits\ControlDynamicInputFields;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Helpers\PushNotificationHelper;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Notifications\Admin\ActivityNotification;
+use App\Notifications\User\Withdraw\WithdrawMail;
 
 class MoneyOutController extends Controller
 {
@@ -117,7 +118,8 @@ class MoneyOutController extends Controller
         return redirect()->route('user.money.out.index');
     }
     $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
-    $user = auth()->user()->id;
+    $basic_setting = BasicSettings::first();
+    $user = auth()->user();
     $credentials = $gateway->credentials;
     $mode = $gateway->env;
     $sandbox_token_url =  getPaymentCredentials($credentials,'Token URL(Sandbox)');
@@ -154,14 +156,91 @@ class MoneyOutController extends Controller
         'mode'          => $mode,
         'url'           => $url
     ];
+    // $token = $this->getAccessToken($credentials);
+    // if($user->zai_account == null){
+    //     $zai_user = $this->createZaiUser($token, $user, $credentials);
+    //     $user->zai_account = $zai_user['users']['id'];
+    //     $user->save();
+    // }else{
+        try{
+            $zai_user = $user->zai_account;
+            $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
+            $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
+            $trx_id = 'MO'.generate_unique_values('transactions','trx_id', 6);
+            $transaction = $this->createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData);
+            $item = $transaction['items']['id'];
+            $this->completeZaiTransaction($credentials, $zai_wallet_id, $item);
+            $inserted_id = $this->insertRecordManual($moneyOutData,$gateway,$get_values = null,$reference = null,PaymentGatewayConst::STATUSSUCCESS);
+            $this->insertChargesAutomatic($moneyOutData,$inserted_id);
+            $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
+            $this->insertDeviceManual($moneyOutData,$inserted_id);
+            session()->forget('moneyoutData');
+            try{
+                if( $basic_setting->email_notification == true){
+                    $user->notify(new WithdrawMail($user,$moneyOutData));
+                }
+            }catch(Exception $e){
+
+            }
+            return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
+        }catch(Exception $e) {
+            dd($e);
+            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+        }
+
+
+   }
+
+   public function createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData){
+    $client = new Client();
+    $url = $credentials->url. '/items';
     $token = $this->getAccessToken($credentials);
-    if($user->zai_account == null){
-        $zai_user = $this->createZaiUser($token, $user, $credentials);
-        $user->zai_account = $zai_user['users']['id'];
-        $user->save();
-    }else{
-        $zai_user = $user->zai_account;
-        
+
+    $body = json_encode([
+        'id' => getTrxNum(),
+        'name' => $trx_id,
+        'amount' => $moneyOutData->will_get * 100,
+        'payment_type' => '2',
+        'buyer_id' => $credentials->seller_id,
+        'seller_id' => $zai_user
+    ]);
+    try {
+        $response = $client->request('POST', $url, [
+            'body' => $body,
+            'headers' => [
+                'accept' => 'application/json',
+                'authorization' => 'Bearer ' . $token,
+                'content-type' => 'application/json',
+            ],
+        ]);
+
+        return json_decode($response->getBody(), true);
+    } catch (Exception $e) {
+        throw new Exception(_('Failed to create transaction'));
+    }
+
+   }
+
+   public function completeZaiTransaction($credentials, $zai_wallet_id, $item){
+    $client = new Client();
+    $url = $credentials->url. '/items'. '/'. $item . '/make_payment';
+    $token = $this->getAccessToken($credentials);
+    $body = json_encode([
+        'account_id' => $zai_wallet_id,
+    ]);
+    try {
+        $response = $client->request('PATCH', $url, [
+            'body' => $body,
+            'headers' => [
+                'accept' => 'application/json',
+                'authorization' => 'Bearer ' . $token,
+                'content-type' => 'application/json',
+            ],
+        ]);
+
+        return json_decode($response->getBody(), true);
+    } catch (Exception $e) {
+        throw new Exception(__('Failed to make payment'));
     }
    }
    public function preview(){
@@ -320,7 +399,7 @@ class MoneyOutController extends Controller
 
         $trx_id = $moneyOutData->trx_id ??'MO'.getTrxNum();
         $authWallet = UserWallet::where('id',$moneyOutData->wallet_id)->where('user_id',$moneyOutData->user_id)->first();
-        if($moneyOutData->gateway_type != "AUTOMATIC"){
+        if($moneyOutData->gateway_type != "AUTOMATIC" || strtolower($moneyOutData->gateway_name) == "zai"){
             $afterCharge = ($authWallet->balance - ($moneyOutData->amount));
         }else{
             $afterCharge = $authWallet->balance;
@@ -343,10 +422,9 @@ class MoneyOutController extends Controller
                 'callback_ref'                  => $reference??null,
                 'created_at'                    => now(),
             ]);
-            if($moneyOutData->gateway_type != "AUTOMATIC"){
+            if($moneyOutData->gateway_type != "AUTOMATIC" || strtolower($moneyOutData->gateway_name) == "zai"){
                 $this->updateWalletBalanceManual($authWallet,$afterCharge);
             }
-
 
             DB::commit();
         }catch(Exception $e) {
@@ -416,7 +494,11 @@ class MoneyOutController extends Controller
                 'created_at'        => now(),
             ]);
             DB::commit();
-
+        }catch(Exception $e) {
+            DB::rollBack();
+            throw new Exception(__("Something went wrong! Please try again."));
+        }
+        try{
             //notification
             $notification_content = [
                 'title'         => __("Withdraw Money"),
@@ -437,11 +519,7 @@ class MoneyOutController extends Controller
                 'desc'  => $notification_content['message'],
                 'user_type' => 'user',
             ])->send();
-
-
-        }catch(Exception $e) {
-            DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+        }catch(Exception $e){
         }
     }
     public function insertDeviceManual($output,$id) {

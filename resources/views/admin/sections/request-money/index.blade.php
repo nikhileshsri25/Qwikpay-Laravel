@@ -47,15 +47,15 @@
                 <tbody>
                     @forelse ($transactions ?? []  as $key => $item)
                         <tr>
-                            <td>{{ $item->trx_id }}</td>
+                            <td>{{ $item->trx_id ?? '' }}</td>
                             <td>
                                 {{ __("USER") }}
                             </td>
                             <td>
-                                <a href="{{ setRoute('admin.users.details',$item->creator->username) }}">{{ $item->creator->email }}</a>
+                                <a href="{{ setRoute('admin.users.details',$item->creator->username ?? '') }}">{{ $item->creator->email ?? ''}}</a>
                             </td>
                             <td>
-                                <a href="{{ setRoute('admin.users.details',$item->details->receiver_username) }}">{{ $item->details->receiver_email }}</a>
+                                <a href="{{ setRoute('admin.users.details',$item->details->receiver_username ?? '') }}">{{ $item->details->receiver_email ?? ''}}</a>
                             </td>
                             <td>{{ get_amount($item->details->charges->request_amount,$item->details->charges->sender_currency,2) }}</td>
                             <td>{{ get_amount($item->details->charges->receiver_amount,$item->details->charges->receiver_currency,2) }}</td>

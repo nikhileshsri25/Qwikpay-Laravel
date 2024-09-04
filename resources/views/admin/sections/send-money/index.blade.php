@@ -48,7 +48,7 @@
                 <tbody>
                     @forelse ($transactions ?? []  as $key => $item)
                         <tr>
-                            <td>{{ $item->trx_id }}</td>
+                            <td>{{ $item->trx_id ?? '' }}</td>
                             <td>
                                 @if($item->user_id != null)
                                      {{ __("USER") }}
@@ -58,9 +58,9 @@
                             </td>
                             <td>
                                 @if($item->user_id != null)
-                                <a href="{{ setRoute('admin.users.details',$item->creator->username) }}">{{ $item->creator->email }}</a>
+                                <a href="{{ setRoute('admin.users.details',$item->creator->username ?? '') }}">{{ $item->creator->email ?? '' }}</a>
                                 @elseif($item->agent_id != null)
-                                <a href="{{ setRoute('admin.agents.details',$item->creator->username) }}">{{ $item->creator->email }}</a>
+                                <a href="{{ setRoute('admin.agents.details',$item->creator->username ?? '') }}">{{ $item->creator->email ?? '' }}</a>
                                 @endif
                             </td>
                             <td>
@@ -72,9 +72,9 @@
                             </td>
                             <td>
                                 @if($item->user_id != null)
-                                <a href="{{ setRoute('admin.users.details',$item->details->receiver->username) }}">{{ $item->details->receiver->email }}</a>
+                                <a href="{{ setRoute('admin.users.details',$item->details->receiver->username ?? '') }}">{{ $item->details->receiver->email ?? ''}}</a>
                                 @elseif($item->agent_id != null)
-                                <a href="{{ setRoute('admin.agents.details',$item->details->receiver_username) }}">{{ $item->details->receiver_email }}</a>
+                                <a href="{{ setRoute('admin.agents.details',$item->details->receiver_username ?? '') }}">{{ $item->details->receiver_email ?? ''}}</a>
                                 @endif
                             </td>
                             <td>{{ get_amount($item->request_amount,get_default_currency_code(),2) }}</td>
