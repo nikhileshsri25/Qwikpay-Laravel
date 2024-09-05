@@ -82,9 +82,8 @@ class PaymentGatewaySeeder extends Seeder
             array('payment_gateway_id' => '33','name' => 'Perfect Money USD','alias' => 'perfect-money-usd-automatic','currency_code' => 'USD','currency_symbol' => '$','image' => 'seeder/pmoney.webp','min_limit' => '1.00000000','max_limit' => '1000.00000000','percent_charge' => '1.00000000','fixed_charge' => '1.00000000','rate' => '0.68000000','created_at' => now(),'updated_at' => now()),
             array('payment_gateway_id' => '34','name' => 'Zai AUD(Card)','alias' => 'zai-aud-card-automatic','currency_code' => 'AUD','currency_symbol' => '$','image' => NULL,'min_limit' => '1.00000000','max_limit' => '1000.00000000','percent_charge' => '1.00000000','fixed_charge' => '1.00000000','rate' => '1.00000000','created_at' => now(),'updated_at' => now()),
             array('payment_gateway_id' => '34','name' => 'Zai AUD(Wallet)','alias' => 'zai-aud-wallet-automatic','currency_code' => 'AUD-WALLET','currency_symbol' => '$','image' => NULL,'min_limit' => '1.00000000','max_limit' => '1000.00000000','percent_charge' => '1.00000000','fixed_charge' => '1.00000000','rate' => '1.00000000','created_at' => now(),'updated_at' => now()),
-            array('payment_gateway_id' => '35','name' => 'Zai AUD','alias' => 'zai-aud-money-out-automatic','currency_code' => 'AUD','currency_symbol' => '$','image' => NULL,'min_limit' => '1.00000000','max_limit' => '1000.00000000','percent_charge' => '1.00000000','fixed_charge' => '1.00000000','rate' => '1.00000000','created_at' => now(),'updated_at' => now())
+            array('payment_gateway_id' => '35','name' => 'Zai AUD','alias' => 'zai-aud-money-out-automatic','currency_code' => 'AUD','currency_symbol' => '$','image' => NULL,'min_limit' => '2.10000000','max_limit' => '1000.00000000','percent_charge' => '1.00000000','fixed_charge' => '1.00000000','rate' => '1.00000000','created_at' => now(),'updated_at' => now())
           );
-
 
           PaymentGatewayCurrency::insert($payment_gateway_currencies);
 

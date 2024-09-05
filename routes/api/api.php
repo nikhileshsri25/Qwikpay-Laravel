@@ -245,6 +245,7 @@ Route::prefix('user')->group(function(){
                 Route::post('insert','moneyOutInsert')->middleware('api.kyc');
                 Route::post('manual/confirmed','moneyOutConfirmed')->name('api.withdraw.manual.confirmed')->middleware('api.kyc');
                 Route::post('automatic/confirmed','confirmMoneyOutAutomatic')->name('api.withdraw.automatic.confirmed')->middleware('api.kyc');
+                Route::post('zai/automatic/confirmed','confirmMoneyOutZaiAutomatic')->name('api.withdraw.zai.automatic.confirmed')->middleware('api.kyc');
                //get flutterWave banks
                Route::get('get/flutterwave/banks','getBanks');
             });

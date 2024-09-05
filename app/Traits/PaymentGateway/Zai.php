@@ -137,9 +137,9 @@ trait Zai{
                     $user->zai_wallet_reference = $zai_npp_reference;
                     $user->save();
                 }
-                // if($credentials->mode == 'sandbox'){
-                //     $zai_fund = $this->getZaiWalletFund($user, $credentials);
-                // }
+                if($credentials->mode == 'sandbox'){
+                    $zai_fund = $this->getZaiWalletFund($user, $credentials);
+                }
                 $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
                 $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];
@@ -859,7 +859,7 @@ trait Zai{
         $body = json_encode([
             'crn' => $user->zai_wallet_reference,
             'payid' => $user->zai_payid->pay_id,
-            'amount' => '10000000',
+            'amount' => '1000000',
             "payee_name"=> $user->zai_payid->details->pay_id_name,
             'remittance_information' => 'Test npp payin'
         ]);

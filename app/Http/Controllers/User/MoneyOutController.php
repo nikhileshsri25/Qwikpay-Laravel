@@ -184,7 +184,6 @@ class MoneyOutController extends Controller
             }
             return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
         }catch(Exception $e) {
-            dd($e);
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
 

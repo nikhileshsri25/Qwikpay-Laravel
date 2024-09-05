@@ -2,34 +2,36 @@
 
 namespace App\Http\Controllers\Api\User;
 
-use App\Constants\NotificationConst;
-use App\Constants\PaymentGatewayConst;
-use App\Http\Controllers\Controller;
-use App\Http\Helpers\Api\Helpers;
-use App\Http\Helpers\NotificationHelper;
-use App\Models\Admin\BasicSettings;
-use App\Models\Admin\Currency;
-use App\Models\Admin\PaymentGateway;
-use App\Models\Admin\PaymentGatewayCurrency;
-use App\Models\TemporaryData;
-use App\Models\Transaction;
-use App\Models\UserNotification;
-use App\Models\UserWallet;
-use App\Notifications\Admin\ActivityNotification;
-use App\Notifications\User\Withdraw\WithdrawMail;
 use Exception;
+use GuzzleHttp\Client;
+use App\Models\UserWallet;
+use App\Models\Transaction;
 use Jenssegers\Agent\Agent;
 use Illuminate\Http\Request;
-use App\Traits\ControlDynamicInputFields;
+use App\Models\TemporaryData;
+use App\Models\Admin\Currency;
+use App\Models\UserNotification;
+use App\Http\Helpers\Api\Helpers;
+use App\Traits\PaymentGateway\Zai;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Admin\BasicSettings;
+use App\Constants\NotificationConst;
+use App\Http\Controllers\Controller;
+use App\Models\Admin\PaymentGateway;
+use Illuminate\Support\Facades\Auth;
+use App\Constants\PaymentGatewayConst;
+use App\Http\Helpers\NotificationHelper;
+use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Notifications\Admin\ActivityNotification;
+use App\Notifications\User\Withdraw\WithdrawMail;
 
 class MoneyOutController extends Controller
 {
-    use ControlDynamicInputFields;
+    use ControlDynamicInputFields, Zai;
     public function moneyOutInfo(){
         $user = auth()->user();
         $userWallet = UserWallet::where('user_id',$user->id)->get()->map(function($data){
@@ -205,7 +207,7 @@ class MoneyOutController extends Controller
         ]);
         if( $inserted){
             $payment_gateway = PaymentGateway::where('id',$gate->payment_gateway_id)->first();
-            $payment_informations =[
+            $payment_informations = [
                 'trx' =>  $identifier,
                 'gateway_currency_name' =>  $gate->name,
                 'request_amount' => getAmount($request->amount,2).' '.get_default_currency_code(),
@@ -216,7 +218,19 @@ class MoneyOutController extends Controller
                 'payable' => getAmount($reduceAbleTotal,2).' '.get_default_currency_code(),
 
             ];
-            if($gate->gateway->type == "AUTOMATIC"){
+            if($gate->gateway->type == "AUTOMATIC" && strtolower($gate->gateway->name)== "zai"){
+                $url = route('api.withdraw.zai.automatic.confirmed');
+                $data =[
+                    'payment_informations' => $payment_informations,
+                    'gateway_type' => $payment_gateway->type,
+                    'gateway_currency_name' => $gate->name,
+                    'alias' => $gate->alias,
+                    'url' => $url??'',
+                    'method' => "post",
+                    ];
+                    $message =  ['success'=>[__("Withdraw Money Inserted Successfully")]];
+                    return Helpers::success($data, $message);
+            }else if($gate->gateway->type == "AUTOMATIC"){
                 $url = route('api.withdraw.automatic.confirmed');
                 $data =[
                     'payment_informations' => $payment_informations,
@@ -302,6 +316,41 @@ class MoneyOutController extends Controller
             }
 
     }
+
+    //zai automatic confirmed
+    public function confirmMoneyOutZaiAutomatic(Request $request){
+        $validator = Validator::make($request->all(), [
+            'trx'  => "required",
+        ]);
+
+        if($validator->fails()){
+            $error =  ['error'=>$validator->errors()->all()];
+            return Helpers::validation($error);
+        }
+
+        $track = TemporaryData::where('identifier',$request->trx)->where('type',PaymentGatewayConst::TYPEMONEYOUT)->first();
+
+        if(!$track){
+            $error = ['error'=>[__("Sorry, your payment information is invalid")]];
+            return Helpers::error($error);
+        }
+
+        $gateway = PaymentGateway::where('id', $track->data->gateway_id)->first();
+
+        if($gateway->type != "AUTOMATIC"){
+            $error = ['error'=>[__("Invalid request, it is not automatic gateway request")]];
+            return Helpers::error($error);
+        }
+
+        if($track->data->gateway_name == "zai"){
+            return $this->zaiPay($gateway,$request,$track);
+         }else{
+            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            return Helpers::error($error);
+         }
+
+
+    }
     //automatic confirmed
     public function confirmMoneyOutAutomatic(Request $request){
         $validator = Validator::make($request->all(), [
@@ -345,7 +394,7 @@ class MoneyOutController extends Controller
     public function insertRecordManual($moneyOutData,$gateway,$get_values,$reference,$status) {
         $trx_id = $moneyOutData->trx_id ??'MO'.getTrxNum();
         $authWallet = UserWallet::where('id',$moneyOutData->wallet_id)->where('user_id',$moneyOutData->user_id)->first();
-        if($moneyOutData->gateway_type != "AUTOMATIC"){
+        if($moneyOutData->gateway_type != "AUTOMATIC" || strtolower($moneyOutData->gateway_name) == "zai"){
             $afterCharge = ($authWallet->balance - ($moneyOutData->amount));
         }else{
             $afterCharge = $authWallet->balance;
@@ -367,7 +416,7 @@ class MoneyOutController extends Controller
                 'callback_ref'                  => $reference??null,
                 'created_at'                    => now(),
             ]);
-            if($moneyOutData->gateway_type != "AUTOMATIC"){
+            if($moneyOutData->gateway_type != "AUTOMATIC" || strtolower($moneyOutData->gateway_name) == "zai"){
                 $this->updateWalletBalanceManual($authWallet,$afterCharge);
             }
 
@@ -497,6 +546,133 @@ class MoneyOutController extends Controller
         }
     }
 
+    //zai
+    public function zaiPay($gateway,$request, $track){
+        $user = auth()->user();
+        $moneyOutData =  $track->data;
+        $basic_setting = BasicSettings::first();
+        $credentials = $gateway->credentials;
+        $mode = $gateway->env;
+        $sandbox_token_url = getPaymentCredentials($credentials,'Token URL(Sandbox)');
+        $live_token_url =  getPaymentCredentials($credentials,'Token URL(Live)');
+        $sandbox_url =  getPaymentCredentials($credentials,'Sandbox URL');
+        $live_url =  getPaymentCredentials($credentials,'Production URL');
+        $client_id = getPaymentCredentials($credentials, 'Client Id');
+        $client_secret = getPaymentCredentials($credentials, 'Client Secret');
+        $scope = getPaymentCredentials($credentials, 'Scope');
+        $seller_id = getPaymentCredentials($credentials, 'Seller Id');
+        $username = getPaymentCredentials($credentials, 'Username');
+        $password = getPaymentCredentials($credentials, 'Password');
+
+        $zai_register_mode = [
+            PaymentGatewayConst::ENV_SANDBOX => "sandbox",
+            PaymentGatewayConst::ENV_PRODUCTION => "live",
+        ];
+
+        if(array_key_exists($mode,$zai_register_mode)) {
+            $mode = $zai_register_mode[$mode];
+        }else {
+            $mode = "sandbox";
+        }
+        $url = $mode === 'sandbox' ? $sandbox_url : $live_url;
+        $token_url = $mode === 'sandbox' ? $sandbox_token_url : $live_token_url;
+        $credentials = (object) [
+            'client_id'     => $client_id,
+            'client_secret' => $client_secret,
+            'scope'         => $scope,
+            'seller_id'     => $seller_id,
+            'token_url'     => $token_url,
+            'username'      => $username,
+            'password'      => $password,
+            'mode'          => $mode,
+            'url'           => $url
+        ];
+        try{
+            $zai_user = $user->zai_account;
+            $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
+            $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
+            $trx_id = 'MO'.generate_unique_values('transactions','trx_id', 6);
+            $transaction = $this->createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData);
+
+            $item = $transaction['items']['id'];
+            $this->completeZaiTransaction($credentials, $zai_wallet_id, $item);
+            $inserted_id = $this->insertRecordManual($moneyOutData,$gateway,$get_values = null,$reference = null,PaymentGatewayConst::STATUSSUCCESS);
+            $this->insertChargesAutomatic($moneyOutData,$inserted_id);
+            $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
+            $this->insertDeviceManual($moneyOutData,$inserted_id);
+            $track->delete();
+
+            try{
+                if( $basic_setting->email_notification == true){
+                    $user->notify(new WithdrawMail($user,$moneyOutData));
+                }
+            }catch(Exception $e){
+
+            }
+
+            $message =  ['success'=>[__('Withdraw money request send successful')]];
+            return Helpers::onlysuccess($message);
+        }catch(Exception $e) {
+            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            return Helpers::error($error);
+        }
+    }
+
+
+   public function createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData){
+    $client = new Client();
+    $url = $credentials->url. '/items';
+    $token = $this->getAccessToken($credentials);
+
+    $body = json_encode([
+        'id' => getTrxNum(),
+        'name' => $trx_id,
+        'amount' => $moneyOutData->will_get * 100,
+        'payment_type' => '2',
+        'buyer_id' => $credentials->seller_id,
+        'seller_id' => $zai_user
+    ]);
+    try {
+        $response = $client->request('POST', $url, [
+            'body' => $body,
+            'headers' => [
+                'accept' => 'application/json',
+                'authorization' => 'Bearer ' . $token,
+                'content-type' => 'application/json',
+            ],
+        ]);
+
+        return json_decode($response->getBody(), true);
+    } catch (Exception $e) {
+        $error = ['error'=>[$e->getMessage()]];
+        return Helpers::error($error);
+    }
+
+   }
+
+   public function completeZaiTransaction($credentials, $zai_wallet_id, $item){
+    $client = new Client();
+    $url = $credentials->url. '/items'. '/'. $item . '/make_payment';
+    $token = $this->getAccessToken($credentials);
+    $body = json_encode([
+        'account_id' => $zai_wallet_id,
+    ]);
+    try {
+        $response = $client->request('PATCH', $url, [
+            'body' => $body,
+            'headers' => [
+                'accept' => 'application/json',
+                'authorization' => 'Bearer ' . $token,
+                'content-type' => 'application/json',
+            ],
+        ]);
+
+        return json_decode($response->getBody(), true);
+    } catch (Exception $e) {
+        $error = ['error'=>[$e->getMessage()]];
+        return Helpers::error($error);
+    }
+   }
     //fluttrwave
     public function flutterwavePay($gateway,$request, $track){
         $moneyOutData =  $track->data;
