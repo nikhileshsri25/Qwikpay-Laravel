@@ -431,6 +431,33 @@ class AddMoneyController extends Controller
         return view('payment-gateway.redirect-form', compact('redirect_form_data', 'action_url', 'form_method'));
     }
 
+
+    public function getZaiUserAccount($identifier){
+        $page_title = __("Connect with Zai Account");
+        $temp_data = TemporaryData::where('identifier',$identifier)->first();
+        $mode = $temp_data->data->mode;
+        return view('user.sections.add-money.automatic.zai-user-account',compact(
+            'page_title',
+            'identifier',
+            'mode'
+        ));
+    }
+
+    public function storeZaiUserAccount(Request $request){
+        $validator = Validator::make($request->all(),[
+            'account'           => "required|string|max:60",
+            'identifier'        => "required|string"
+        ]);
+        $validated = $validator->validate();
+        $temp_data = TemporaryData::where('identifier', $validated['identifier'])->first();
+        $validated = $validator->validate();
+        try{
+            return $this->processZaiAccount($validated);
+        }catch(Exception $e){
+            //handle error
+            throw new Exception ($e->getMessage());
+        }
+    }
     public function createZaiCreditAccount($token, $identifier){
         $page_title = __("Credit Card Authorization");
         $temp_data = TemporaryData::where('identifier', $identifier)->first();

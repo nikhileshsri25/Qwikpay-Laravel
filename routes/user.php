@@ -108,6 +108,8 @@ Route::prefix("user")->name("user.")->group(function(){
             Route::get('success/response/paypal/{gateway}','success')->name('payment.success');
             Route::get("cancel/response/paypal/{gateway}",'cancel')->name('payment.cancel');
             Route::get("zai/credit/account/{token}/{identifier}", 'createZaiCreditAccount')->name('zai.credit.account');
+            Route::get("zai/user/account/{identifier}", 'getZaiUserAccount')->name('zai.user.account');
+            Route::post("zai/user/account/store", 'storeZaiUserAccount')->name('zai.account.store');
             Route::post("process/card/account", "processCardAccount")->name('process.card.account');
             //manual gateway
             Route::get('manual/payment','manualPayment')->name('manual.payment');
