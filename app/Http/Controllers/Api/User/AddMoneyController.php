@@ -811,6 +811,34 @@ class AddMoneyController extends Controller
         return $this->cancelGlobal($request, $gateway);
     }
 
+    public function getZaiUserAccount($token, $identifier){
+        $page_title = __("Connect with Zai Account");
+        $temp_data = TemporaryData::where('identifier',$identifier)->first();
+        $mode = $temp_data->data->mode;
+        $user_id = $temp_data->data->output->wallet->user_id;
+        auth()->guard('web')->loginUsingId($user_id);
+        $alias = $temp_data->data->output->gateway->alias;
+        return view('user.sections.add-money.automatic.zai-user-account-api',compact(
+            'page_title',
+            'identifier',
+            'mode',
+            'alias',
+            'token'
+        ));
+    }
+
+    public function storeZaiUserAccount(Request $request){
+
+        $zai_user_id = $request['account'];
+        $identifier = $request['identifier'];
+
+        try {
+            $this->processZaiApiAccount($identifier, $zai_user_id);
+        } catch(Exception $e) {
+            return Response::error(['error' => [$e->getMessage()]]);
+        }
+        return Response::success(['success' => [__("Zai account processed successfully")]]);
+    }
 
     public function createZaiCreditAccount($token, $identifier){
         $page_title = __("Credit Card Authorization");

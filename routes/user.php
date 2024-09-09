@@ -147,6 +147,7 @@ Route::prefix("user")->name("user.")->group(function(){
         Route::controller(MoneyOutController::class)->prefix('withdraw')->name('money.out.')->group(function(){
             Route::get('/','index')->name('index');
             Route::post('insert','paymentInsert')->name('insert')->middleware('kyc.verification.guard');
+            Route::post("zai/user/account/store", 'storeZaiUserAccount')->name('zai.account.store');
             Route::get('preview','preview')->name('preview');
             Route::post('confirm','confirmMoneyOut')->name('confirm')->middleware('kyc.verification.guard');
 

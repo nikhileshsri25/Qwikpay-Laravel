@@ -64,13 +64,14 @@ trait Zai{
                 $temp_data->delete();
                 return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);
             }else{
-                if($user->zai_wallet == null){
+                if($user->zai_wallet_account == null){
                     $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
                     $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
                     $user->zai_wallet_account = $zai_wallet_id;
                     $user->save();
                 }
                 if($zai_credentials_env == 'sandbox'){
+                    //sandbox mode
                     if($user->zai_virtual_account == null){
                         $zai_virtual_account = $this->createZaiVirtualAccount( $user->zai_wallet_account, $credentials);
                         $zai_virtual_id = $zai_virtual_account['id'];
@@ -144,12 +145,13 @@ trait Zai{
                 }
             }else{
                 //wallet transfer
-                $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
-                $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
-                $user->zai_wallet_account = $zai_wallet_id;
+
                 // $user->save();
+                $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
                 $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet['wallet_accounts']['id'], $credentials);
                 $zai_virtual_id = $zai_virtual_account['id'];
+                $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                $user->zai_wallet_account = $zai_wallet_id;
                 $user->zai_virtual_account = $zai_virtual_id;
                 // $user->save();
                 $zai_payid = $this->createZaiPayId($zai_virtual_account['id'], $credentials, $user);
@@ -937,40 +939,35 @@ trait Zai{
         if(!$output) $output = $this->output;
         $credentials = $this->getZaiCredentials($output);
         $token = $this->getAccessToken($credentials);
+
         $temp_data = $this->zaiJunkInsert($token, $credentials, $output);
 
         $user = auth()->guard(get_auth_guard())->user();
         $zai_account = $user->zai_account;
         $zai_credentials_env = $user->zai_credentials_env;
-        if($output['currency']['alias'] == "zai-aud-card-automatic"){
-            if($zai_account == null) {
-                try {
-                    $zai_user = $this->createZaiUser($token, $user, $credentials);
-                    $user->zai_account = $zai_user['users']['id'];
-                    $user->save();
-
-                    if($user->zai_card_account == null){
-                        $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
-                            $url = route('api.user.add.money.zai.credit.account', [
-                                'token' => $card_token['token_auth']['token'],
-                                'identifier' => $temp_data->identifier,
-                            ]);
-                        return $url;
-                    }
-                } catch (Exception $e) {
-                    //handle error
-                }
-            }else{
+        if($credentials->mode != $zai_credentials_env){
+            try {
+                $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
+                $url = route('api.user.add.money.zai.user.account', [
+                    'token' => $card_token['token_auth']['token'],
+                    'identifier' => $temp_data->identifier,
+                ]);
+                return $url;
+            }catch (Exception $e) {
+                //handle error
+            }
+        }else{
+            if($output['currency']['alias'] == "zai-aud-card-automatic"){
                 if($user->zai_card_account == null){
                     $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
-                        $url = route('api.user.add.money.zai.credit.account', [
-                            'token' => $card_token['token_auth']['token'],
-                            'identifier' => $temp_data->identifier,
-                        ]);
+                    $url = route('api.user.add.money.zai.credit.account', [
+                        'token' => $card_token['token_auth']['token'],
+                        'identifier' => $temp_data->identifier,
+                    ]);
                     return $url;
                 }
                 $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
-                $transaction = $this->createZaiItem($temp_data, $user->zai_account,$trx_id);
+                $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];
                 $payment = $this->createZaiPayment($temp_data,  $user->zai_card_account, $item);
                 $output = json_decode(json_encode($output), true);
@@ -982,32 +979,32 @@ trait Zai{
                 $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
                 $temp_data->delete();
                 return $url;
-            }
-        }else{
-            if($zai_account == null) {
-                try {
-                    $zai_user = $this->createZaiUser($token, $user, $credentials);
-                    $user->zai_account = $zai_user['users']['id'];
-                    // $user->save();
-                    $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
+            }else{
+                if($user->zai_wallet == null){
+                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
                     $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
                     $user->zai_wallet_account = $zai_wallet_id;
-                    $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet['wallet_accounts']['id'], $credentials);
-                    $zai_virtual_id = $zai_virtual_account['id'];
-                    $user->zai_virtual_account = $zai_virtual_id;
-                    // $user->save();
-                    $zai_payid = $this->createZaiPayId($zai_virtual_account['id'], $credentials, $user);
-                    $user->zai_payid = $zai_payid;
                     $user->save();
-                    $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
-                    $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
-                    $user->zai_wallet_reference = $zai_npp_reference;
-                    $user->save();
-
-                    if($credentials->mode == 'sandbox'){
-                        $zai_fund = $this->getZaiWalletFund($user, $credentials);
+                }
+                if($zai_credentials_env == 'sandbox'){
+                    if($user->zai_virtual_account == null){
+                        $zai_virtual_account = $this->createZaiVirtualAccount( $user->zai_wallet_account, $credentials);
+                        $zai_virtual_id = $zai_virtual_account['id'];
+                        $user->zai_virtual_account = $zai_virtual_id;
+                        $user->save();
                     }
-
+                    if($user->zai_payid == null){
+                        $zai_payid = $this->createZaiPayId($user->zai_virtual_account, $credentials, $user);
+                        $user->zai_payid = $zai_payid;
+                        $user->save();
+                    }
+                    if($user->zai_wallet_reference == null){
+                        $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
+                        $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
+                        $user->zai_wallet_reference = $zai_npp_reference;
+                        $user->save();
+                    }
+                    $zai_fund = $this->getZaiWalletFund($user, $credentials);
                     $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
                     $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                     $item = $transaction['items']['id'];
@@ -1021,34 +1018,93 @@ trait Zai{
                     $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
                     $temp_data->delete();
                     return $url;
-                }catch (Exception $e) {
-                    //handle error
+                }else{
+                    //production mode
+                    $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
+                    $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
+                    $item = $transaction['items']['id'];
+                    $payment = $this->createZaiPayment($temp_data,  $user->zai_wallet_account, $item);
+                    $output = json_decode(json_encode($output), true);
+                    $inserted_id = $this->insertRecordZai($output,$trx_id);
+                    $this->insertChargesZai($output,$inserted_id);
+                    $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
+                    $this->insertDeviceZai($output,$inserted_id);
+                    $alias = $temp_data->data->output->gateway->alias;
+                    $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
+                    $temp_data->delete();
+                    return $url;
+                }
+            }
+        }
+    }
+
+    public function processZaiApiAccount($identifier, $zai_user_id){
+        $temp_data = TemporaryData::where('identifier', $identifier)->first();
+        $mode = $temp_data->data->mode;
+        $credentials = $temp_data->data->credentials;
+        $token = $this->getAccessToken($credentials);
+        $user_id = $temp_data->data->output->wallet->user_id;
+        auth()->guard('web')->loginUsingId($user_id);
+        $user = User::where('id',$user_id)->first();
+        $alias = $temp_data->data->output->currency->alias;
+        $output = $temp_data->data->output;
+        if($mode == 'sandbox'){
+            //sandbox
+            $zai_user = $this->createZaiUser($token, $user, $credentials);
+            $user->zai_credentials_env = $mode;
+            $user->zai_account = $zai_user['users']['id'];
+            $user->save();
+            if($alias == 'zai-aud-card-automatic'){
+                //card transfer
+                if($user->zai_card_account == null){
+                    return true;
                 }
             }else{
-                if($user->zai_wallet == null){
-                    $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
-                    $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
-                    $user->zai_wallet_account = $zai_wallet_id;
-                    $user->save();
+                //wallet transfer
+                $zai_wallet = $this->getZaiWallet( $zai_user['users']['id'], $credentials);
+                $zai_virtual_account = $this->createZaiVirtualAccount($zai_wallet['wallet_accounts']['id'], $credentials);
+                $zai_virtual_id = $zai_virtual_account['id'];
+                $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                $user->zai_wallet_account = $zai_wallet_id;
+                $user->zai_virtual_account = $zai_virtual_id;
+                // $user->save();
+                $zai_payid = $this->createZaiPayId($zai_virtual_account['id'], $credentials, $user);
+                $user->zai_payid = $zai_payid;
+                $user->save();
+                $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
+                $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
+                $user->zai_wallet_reference = $zai_npp_reference;
+                $user->save();
+                $zai_fund = $this->getZaiWalletFund($user, $credentials);
+                $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
+                $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
+                $item = $transaction['items']['id'];
+                $payment = $this->createZaiPayment($temp_data,  $user->zai_wallet_account, $item);
+                $output = json_decode(json_encode($output), true);
+                $inserted_id = $this->insertRecordZai($output,$trx_id);
+                $this->insertChargesZai($output,$inserted_id);
+                $this->adminZaiNotification($trx_id,$output,PaymentGatewayConst::STATUSSUCCESS);
+                $this->insertDeviceZai($output,$inserted_id);
+                $alias = $temp_data->data->output->gateway->alias;
+                $url = route("api.user.add.money.payment.global.success", ["gateway" => $alias]);
+                $temp_data->delete();
+                return $url;
+            }
+        }else{
+            //production
+            $user->zai_account = $zai_user_id;
+            $user->zai_credentials_env = $mode;
+            $user->save();
+            if($alias == 'zai-aud-card-automatic'){
+                //card transfer
+                if($user->zai_card_account == null){
+                    return true;
                 }
-                if($user->zai_virtual_account == null){
-                    $zai_virtual_account = $this->createZaiVirtualAccount( $user->zai_wallet_account, $credentials);
-                    $zai_virtual_id = $zai_virtual_account['id'];
-                    $user->zai_virtual_account = $zai_virtual_id;
-                    $user->save();
-                }
-                if($user->zai_payid == null){
-                    $zai_payid = $this->createZaiPayId($user->zai_virtual_account, $credentials, $user);
-                    $user->zai_payid = $zai_payid;
-                    $user->save();
-                }
-                if($user->zai_wallet_reference == null){
-                    $zai_npp_details = $this->getZaiNppDetails($user->zai_wallet_account, $credentials);
-                    $zai_npp_reference = $zai_npp_details['wallet_accounts']['npp_details']['reference'];
-                    $user->zai_wallet_reference = $zai_npp_reference;
-                    $user->save();
-                }
-
+            }else{
+                //wallet transfer
+                $zai_wallet = $this->getZaiWallet($user->zai_account, $credentials);
+                $zai_wallet_id = $zai_wallet['wallet_accounts']['id'];
+                $user->zai_wallet_account = $zai_wallet_id;
                 $trx_id = 'AM'.generate_unique_values('transactions','trx_id', 6);
                 $transaction = $this->createZaiItem($temp_data, $user->zai_account, $trx_id);
                 $item = $transaction['items']['id'];
@@ -1065,8 +1121,6 @@ trait Zai{
             }
         }
     }
-
-
     public function processZaiApiCardAccount($card_account, $identifier){
         $temp_data = TemporaryData::where('identifier', $identifier)->first();
         $user_id = $temp_data->data->output->wallet->user_id;

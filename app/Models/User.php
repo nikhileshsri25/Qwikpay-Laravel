@@ -96,7 +96,7 @@ class User extends Authenticatable
 
     public function scopeKycUnverified($query)
     {
-        return $query->whereNot('kyc_verified',GlobalConst::VERIFIED);
+        return $query->whereNot('kyc_verified',GlobalConst::UNVERIFIED);
     }
 
     public function scopeActive($query)
