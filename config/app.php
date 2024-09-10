@@ -245,7 +245,7 @@ return [
         'Excel'     => Maatwebsite\Excel\Facades\Excel::class,
         'Agent'     => Jenssegers\Agent\Facades\Agent::class,
         'Paystack'  => Unicodeveloper\Paystack\Facades\Paystack::class,
-        'Rave' => KingFlamez\Rave\Facades\Rave::class,
+        'Rave'      => KingFlamez\Rave\Facades\Rave::class,
 
 
 

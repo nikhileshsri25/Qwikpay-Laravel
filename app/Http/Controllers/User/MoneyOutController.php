@@ -151,7 +151,7 @@ class MoneyOutController extends Controller
                 $zai_user = $user->zai_account;
                 $basic_setting = BasicSettings::first();
                 $moneyOutData = (object) $data;
-                
+
                 $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
                 $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
                 $trx_id = 'MO'.generate_unique_values('transactions','trx_id', 6);
@@ -228,7 +228,7 @@ class MoneyOutController extends Controller
         'mode'          => $mode,
         'url'           => $url
     ];
-    $zai_credentials_env = $user->zai_credentials_env;
+
     $token = $this->getAccessToken($credentials);
     if($mode == 'sandbox'){
         $zai_user_id = $this->createZaiUser($token, $user, $credentials);
@@ -283,84 +283,7 @@ class MoneyOutController extends Controller
     }
 
    }
-   public function zaiMoneyOut(){
-    $moneyOutData = (object)session()->get('moneyoutData');
-    $moneyOutDataExist = session()->get('moneyoutData');
-    if($moneyOutDataExist  == null){
-        return redirect()->route('user.money.out.index');
-    }
-    $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
-    $basic_setting = BasicSettings::first();
-    $user = auth()->user();
-    $credentials = $gateway->credentials;
-    $mode = $gateway->env;
-    $sandbox_token_url =  getPaymentCredentials($credentials,'Token URL(Sandbox)');
-    $live_token_url =  getPaymentCredentials($credentials,'Token URL(Live)');
-    $sandbox_url =  getPaymentCredentials($credentials,'Sandbox URL');
-    $live_url =  getPaymentCredentials($credentials,'Production URL');
-    $client_id = getPaymentCredentials($credentials, 'Client Id');
-    $client_secret = getPaymentCredentials($credentials, 'Client Secret');
-    $scope = getPaymentCredentials($credentials, 'Scope');
-    $seller_id = getPaymentCredentials($credentials, 'Seller Id');
-    $username = getPaymentCredentials($credentials, 'Username');
-    $password = getPaymentCredentials($credentials, 'Password');
 
-    $zai_register_mode = [
-        PaymentGatewayConst::ENV_SANDBOX => "sandbox",
-        PaymentGatewayConst::ENV_PRODUCTION => "live",
-    ];
-
-    if(array_key_exists($mode,$zai_register_mode)) {
-        $mode = $zai_register_mode[$mode];
-    }else {
-        $mode = "sandbox";
-    }
-    $url = $mode === 'sandbox' ? $sandbox_url : $live_url;
-    $token_url = $mode === 'sandbox' ? $sandbox_token_url : $live_token_url;
-    $credentials = (object) [
-        'client_id'     => $client_id,
-        'client_secret' => $client_secret,
-        'scope'         => $scope,
-        'seller_id'     => $seller_id,
-        'token_url'     => $token_url,
-        'username'      => $username,
-        'password'      => $password,
-        'mode'          => $mode,
-        'url'           => $url
-    ];
-    // $token = $this->getAccessToken($credentials);
-    // if($user->zai_account == null){
-    //     $zai_user = $this->createZaiUser($token, $user, $credentials);
-    //     $user->zai_account = $zai_user['users']['id'];
-    //     $user->save();
-    // }else{
-        try{
-            $zai_user = $user->zai_account;
-            $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
-            $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
-            $trx_id = 'MO'.generate_unique_values('transactions','trx_id', 6);
-            $transaction = $this->createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData);
-            $item = $transaction['items']['id'];
-            $this->completeZaiTransaction($credentials, $zai_wallet_id, $item);
-            $inserted_id = $this->insertRecordManual($moneyOutData,$gateway,$get_values = null,$reference = null,PaymentGatewayConst::STATUSSUCCESS);
-            $this->insertChargesAutomatic($moneyOutData,$inserted_id);
-            $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
-            $this->insertDeviceManual($moneyOutData,$inserted_id);
-            session()->forget('moneyoutData');
-            try{
-                if( $basic_setting->email_notification == true){
-                    $user->notify(new WithdrawMail($user,$moneyOutData));
-                }
-            }catch(Exception $e){
-
-            }
-            return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
-        }catch(Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
-        }
-
-
-   }
 
    public function createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData){
     $client = new Client();

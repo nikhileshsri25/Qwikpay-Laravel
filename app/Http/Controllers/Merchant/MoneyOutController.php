@@ -36,6 +36,7 @@ class MoneyOutController extends Controller
 
         $payment_gateways = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::money_out_slug());
+            $gateway->whereNot('alias', PaymentGatewayConst::ZAI);
             $gateway->where('status', 1);
         })->get();
         $transactions = Transaction::merchantAuth()->moneyOut()->orderByDesc("id")->latest()->take(10)->get();

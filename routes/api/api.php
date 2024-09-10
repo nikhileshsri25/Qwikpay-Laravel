@@ -247,6 +247,8 @@ Route::prefix('user')->group(function(){
                 Route::post('insert','moneyOutInsert')->middleware('api.kyc');
                 Route::post('manual/confirmed','moneyOutConfirmed')->name('api.withdraw.manual.confirmed')->middleware('api.kyc');
                 Route::post('automatic/confirmed','confirmMoneyOutAutomatic')->name('api.withdraw.automatic.confirmed')->middleware('api.kyc');
+                Route::get("zai/user/account/{identifier}/{mode}", 'getZaiUserAccount')->name('api.user.withdraw.money.zai.user.account')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                Route::post("zai/user/account/store", 'storeZaiUserAccount')->name('api.user.withdraw.money.zai.account.store')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
                 Route::post('zai/automatic/confirmed','confirmMoneyOutZaiAutomatic')->name('api.withdraw.zai.automatic.confirmed')->middleware('api.kyc');
                //get flutterWave banks
                Route::get('get/flutterwave/banks','getBanks');
