@@ -391,7 +391,6 @@ class MoneyOutController extends Controller
                     ];
                     $zai_user = $user->zai_account;
                     $basic_setting = BasicSettings::first();
-
                     $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
                     $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
                     $trx_id = 'MO'.generate_unique_values('transactions','trx_id', 6);
@@ -408,21 +407,20 @@ class MoneyOutController extends Controller
                             $user->notify(new WithdrawMail($user,$moneyOutData));
                         }
                     }catch(Exception $e){
-                        $error = ['error'=>[__("Something went wrong! Please try again.")]];
-                        return Helpers::error($error);
                     }
+                    $data = "";
                     $message =  ['success'=>[__('Withdraw money request send successful')]];
-                    return Helpers::onlysuccess($message);
+                    return Helpers::success($data,$message);
                 }catch(Exception $e) {
                     $error = ['error'=>[__("Something went wrong! Please try again.")]];
                     return Helpers::error($error);
                 }
             }
 
-         }else{
+        }else{
             $error = ['error'=>[__("Something went wrong! Please try again.")]];
             return Helpers::error($error);
-         }
+        }
 
 
     }
@@ -501,18 +499,19 @@ class MoneyOutController extends Controller
                 $this->insertChargesAutomatic($moneyOutData,$inserted_id);
                 $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceManual($moneyOutData,$inserted_id);
+                $alias = $track->data->gateway_name;
                 $track->delete();
                 try{
                     if( $basic_setting->email_notification == true){
                         $user->notify(new WithdrawMail($user,$moneyOutData));
                     }
                 }catch(Exception $e){
-                    $error = ['error'=>[__("Something went wrong! Please try again.")]];
-                    return Helpers::error($error);
+
                 }
-                $message =  ['success'=>[__('Withdraw money request send successful')]];
-                return Helpers::onlysuccess($message);
+
+                return redirect()->route("api.user.withdraw.money.payment.global.success",["gateway" => $alias]);
             }catch(Exception $e) {
+                dd($e);
                 $error = ['error'=>[__("Something went wrong! Please try again.")]];
                 return Helpers::error($error);
             }
@@ -534,21 +533,32 @@ class MoneyOutController extends Controller
                 $this->insertChargesAutomatic($moneyOutData,$inserted_id);
                 $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
                 $this->insertDeviceManual($moneyOutData,$inserted_id);
+                $alias = $track->data->gateway_name;
                 $track->delete();
                 try{
                     if( $basic_setting->email_notification == true){
                         $user->notify(new WithdrawMail($user,$moneyOutData));
                     }
                 }catch(Exception $e){
-                    $error = ['error'=>[__("Something went wrong! Please try again.")]];
-                    return Helpers::error($error);
+
                 }
-                $message =  ['success'=>[__('Withdraw money request send successful')]];
-                return Helpers::onlysuccess($message);
+
+                return redirect()->route("api.user.withdraw.money.payment.global.success",["gateway" => $alias]);
             }catch(Exception $e) {
                 $error = ['error'=>[__("Something went wrong! Please try again.")]];
                 return Helpers::error($error);
             }
+        }
+
+    }
+
+    public function successGlobal(Request $request,$gateway){
+        if($gateway == PaymentGatewayConst::ZAI){
+            $message = ['success' => [__('Withdraw money request send successful')]];
+            return Helpers::onlysuccess($message);
+        }else{
+            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            return Helpers::error($error);
         }
 
     }
