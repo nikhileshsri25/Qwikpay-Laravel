@@ -135,7 +135,7 @@ trait Zai{
             $user->zai_account = $zai_user['users']['id'];
             $user->save();
             if($alias == 'zai-aud-card-automatic'){
-                //card transfer
+                //card transfer''
                 if($user->zai_card_account == null){
                     $card_token = $this->createZaiCardToken($token, $credentials,  $user->zai_account);
                     return redirect()->route('user.add.money.zai.credit.account', [

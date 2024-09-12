@@ -2,37 +2,38 @@
 
 namespace App\Http\Controllers\User;
 
-use App\Constants\NotificationConst;
-use App\Constants\PaymentGatewayConst;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Http\Helpers\PayLinkPaymentGateway;
-use App\Http\Helpers\PaymentGateway as PaymentGatewayHelper;
-use App\Http\Helpers\PushNotificationHelper;
-use App\Models\Admin\PaymentGateway;
-use App\Models\Admin\Currency;
-use App\Models\Admin\PaymentGatewayCurrency;
-use App\Models\TemporaryData;
-use App\Models\Transaction;
-use Illuminate\Support\Facades\Validator;
-use App\Models\UserWallet;
 use Exception;
-use Illuminate\Support\Facades\Session;
-use App\Traits\PaymentGateway\Stripe;
-use App\Traits\PaymentGateway\Manual;
-use App\Models\Admin\CryptoTransaction;
 use App\Models\User;
-use App\Models\UserNotification;
-use App\Traits\PaymentGateway\FlutterwaveTrait;
-use App\Traits\PaymentGateway\SslcommerzTrait;
-use App\Traits\PaymentGateway\RazorTrait;
-use App\Traits\PaymentGateway\Zai;
+use App\Models\UserWallet;
+use App\Models\Transaction;
+use Illuminate\Http\Request;
+use App\Models\TemporaryData;
+use App\Http\Helpers\Response;
+use App\Models\Admin\Currency;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use KingFlamez\Rave\Facades\Rave as Flutterwave;
-use Illuminate\Http\RedirectResponse;
+use App\Models\UserNotification;
 use App\Traits\TransactionAgent;
+use App\Traits\PaymentGateway\Zai;
+use Illuminate\Support\Facades\DB;
+use App\Constants\NotificationConst;
+use App\Http\Controllers\Controller;
+use App\Models\Admin\PaymentGateway;
+use Illuminate\Support\Facades\Auth;
+use App\Traits\PaymentGateway\Manual;
+use App\Traits\PaymentGateway\Stripe;
+use Illuminate\Http\RedirectResponse;
+use App\Constants\PaymentGatewayConst;
+use App\Models\Admin\CryptoTransaction;
+use Illuminate\Support\Facades\Session;
+use App\Traits\PaymentGateway\RazorTrait;
+use Illuminate\Support\Facades\Validator;
+use App\Http\Helpers\PayLinkPaymentGateway;
+use App\Http\Helpers\PushNotificationHelper;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Traits\PaymentGateway\SslcommerzTrait;
+use App\Traits\PaymentGateway\FlutterwaveTrait;
+use KingFlamez\Rave\Facades\Rave as Flutterwave;
+use App\Http\Helpers\PaymentGateway as PaymentGatewayHelper;
 
 class AddMoneyController extends Controller
 {
@@ -478,6 +479,7 @@ class AddMoneyController extends Controller
         }catch(Exception $e) {
             //handle error
         }
-        return response()->json(['message' => 'Card account processed successfully']);
+        return Response::success(['success' => [__('Card account processed successfully')]]);
+
     }
 }

@@ -29,8 +29,7 @@ use App\Http\Controllers\User\StripeVirtualController;
 use App\Http\Controllers\User\StrowalletVirtualController;
 use App\Http\Controllers\User\SudoVirtualCardController;
 use App\Http\Controllers\User\SupportTicketController;
-
-
+use App\Http\Controllers\User\ZaiAccountController;
 
 Route::prefix("user")->name("user.")->group(function(){
     Route::post("info",[GlobalController::class,'userInfo'])->name('info');
@@ -47,6 +46,15 @@ Route::prefix("user")->name("user.")->group(function(){
         Route::get('/','index')->name('index');
         Route::put('password/update','passwordUpdate')->name('password.update');
         Route::put('update','update')->name('update');
+    });
+
+    //zai account
+    Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
+        Route::get('/','index')->name('index');
+        Route::get('connect','connectAccount')->name('connect');
+        Route::post('store','storeAccount')->name('store');
+        Route::get('card','cardAccount')->name('card');
+        Route::post('card/store', 'cardStore')->name('card.store');
     });
      //Request Money
     Route::middleware('module:request-money')->group(function(){

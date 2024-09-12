@@ -40,7 +40,31 @@
             </div>
             <div class="header-user-wrapper">
                 <div class="header-user-thumb">
-                    <a href="{{ setRoute('user.profile.index') }}"><img src="{{ auth()->user()->userImage }}" alt="client" /></a>
+                    <div class="header-user-thumb dashboard-dropdown-btn">
+                        <a href="javascript:void(0);" class="profile-action-btn">
+                            <img src="{{ auth()->user()->userImage }}" alt="img">
+                        </a>
+                        <div class="dropdown-btn-list">
+                            <ul class="dropdown-list-item">
+                                <li>
+                                    <div class="title-area">
+                                        <a href="{{ setRoute('user.profile.index') }}">{{ __("My Profile") }}</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="title-area">
+                                        <a href="{{ setRoute('user.zai.account.index') }}">{{ __("Zai Account") }}</a>
+                                    </div>
+                                </li>
+                                {{-- <li>
+                                    <div class="title-area">
+                                        <a href="{{ setRoute('user.profile.index') }}">{{ __("Card Information(Zai)") }}</a>
+                                    </div>
+                                </li> --}}
+
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
