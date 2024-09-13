@@ -511,7 +511,6 @@ class MoneyOutController extends Controller
 
                 return redirect()->route("api.user.withdraw.money.payment.global.success",["gateway" => $alias]);
             }catch(Exception $e) {
-                dd($e);
                 $error = ['error'=>[__("Something went wrong! Please try again.")]];
                 return Helpers::error($error);
             }

@@ -16,7 +16,7 @@
 @section('content')
 
     <div class="body-wrapper">
-        @if(strtolower($mode) == 'production')
+        @if(strtolower($mode) == 'sandbox')
             <h3>{{ __("Payment gateway is in sandbox mode. Transactions are for testing purposes only, and you cannot link your Zai account at this time.") }}</h3>
         @else
             @if($user->zai_account == null)

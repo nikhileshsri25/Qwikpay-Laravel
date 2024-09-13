@@ -19,7 +19,6 @@ class ZaiAccountController extends Controller
         $page_title = __("Zai Account");
         $user = auth()->user();
         $gateway = PaymentGateway::active()->where('slug',PaymentGatewayConst::add_money_slug())->where('alias',PaymentGatewayConst::ZAI)->first();
-        $credentials = $gateway->credentials;
         $mode = $gateway->env;
         return view('user.sections.zai-account.index',compact('page_title','user','mode'));
     }

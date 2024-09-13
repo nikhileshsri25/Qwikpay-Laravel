@@ -110,7 +110,7 @@ class AddMoneyController extends Controller
             "image_path"  =>  "public/backend/images/payment-gateways",
             'userWallet'   =>   (object)$userWallet,
             'gateways'   => $gateways,
-            'transactionss'   =>   $transactions,
+            'transactions'   =>   $transactions,
             ];
             $message =  ['success'=>[__('Add Money Information!')]];
             return Helpers::success($data,$message);

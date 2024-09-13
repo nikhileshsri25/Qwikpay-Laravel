@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\User\UserController;
 use App\Http\Controllers\Api\User\VirtualCardController;
 use App\Http\Controllers\Api\User\RequestMoneyController;
 use App\Http\Controllers\Api\User\StrowalletVirtualCardController;
+use App\Http\Controllers\Api\User\ZaiAccountController;
 use App\Http\Helpers\Api\Helpers;
 use App\Models\Admin\SetupKyc;
 use App\Providers\Admin\BasicSettingsProvider;
@@ -95,6 +96,7 @@ Route::prefix('user')->group(function(){
         Route::post('verify/otp', [ForgotPasswordController::class,'verifyCode']);
         Route::post('reset/password', [ForgotPasswordController::class,'resetPassword']);
     });
+
     //account re-verifications
     Route::middleware(['auth.api'])->group(function(){
         Route::post('send-code', [AuthorizationController::class,'sendMailCode']);
@@ -131,7 +133,7 @@ Route::prefix('user')->group(function(){
                     Route::post('make-remove/default','makeDefaultOrRemove');
                 });
             });
-             //virtual card sudo
+            //virtual card sudo
             Route::middleware('virtual_card_method:sudo')->group(function(){
                 Route::controller(SudoVirtualCardController::class)->prefix('my-card/sudo')->group(function(){
                     Route::get('/','index');
@@ -159,6 +161,7 @@ Route::prefix('user')->group(function(){
                     Route::post('make-remove/default','makeDefaultOrRemove');
                 });
             });
+
             //strowallet virtual card
             Route::middleware('virtual_card_method:strowallet')->group(function(){
                 Route::controller(StrowalletVirtualCardController::class)->prefix('strowallet-card')->group(function(){
@@ -205,7 +208,17 @@ Route::prefix('user')->group(function(){
             Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->group(function(){
                 Route::get('/','index');
             });
-             //Send Money
+
+            //zai account
+            Route::controller(ZaiAccountController::class)->prefix('zai-account')->group(function(){
+                Route::get('info','index');
+                Route::get('connect/{id}','connectAccount')->name('api.user.zai.account.connect')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                Route::post('store','storeAccount')->name('api.user.zai.account.store')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                Route::get('card/{id}','cardAccount')->name('api.user.zai.account.card')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                Route::post('card/store', 'cardStore')->name('api.user.zai.account.card.store')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                Route::get('card/store/success','cardSuccess')->name('api.user.zai.account.store.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+            });
+            //Send Money
             Route::controller(SendMoneyController::class)->prefix('send-money')->group(function(){
                 Route::get('info','sendMoneyInfo');
                 Route::post('exist','checkUser');
