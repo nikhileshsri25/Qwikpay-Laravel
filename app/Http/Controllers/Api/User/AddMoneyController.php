@@ -64,7 +64,7 @@ class AddMoneyController extends Controller
                     'date_time' => $item->created_at ,
                     'status_info' =>(object)$statusInfo ,
                     'rejection_reason' =>$item->reject_reason??"" ,
-
+                                
                 ];
                 });
 
