@@ -96,98 +96,98 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('charges/update', 'trxChargeUpdate')->name('charges.update');
     });
     // virtual card api
-    Route::controller(VirtualCardController::class)->prefix('virtual-card')->name('virtual.card.')->group(function () {
-        Route::get('api/settings', 'cardApi')->name('api');
-        Route::put('api/update', 'cardApiUpdate')->name('api.update');
-        Route::get('logs', 'transactionLogs')->name('logs');
-        Route::get('export-data', 'exportData')->name('export.data');
-    });
+    // Route::controller(VirtualCardController::class)->prefix('virtual-card')->name('virtual.card.')->group(function () {
+    //     Route::get('api/settings', 'cardApi')->name('api');
+    //     Route::put('api/update', 'cardApiUpdate')->name('api.update');
+    //     Route::get('logs', 'transactionLogs')->name('logs');
+    //     Route::get('export-data', 'exportData')->name('export.data');
+    // });
     // Gift Card card api
     Route::controller(GiftCardController::class)->prefix('gift-card')->name('gift.card.')->group(function () {
         Route::get('api/settings', 'index')->name('index');
         Route::put('api/update', 'updateCredentials')->name('api.update');
     });
     //PayLink Link Api
-    Route::controller(GatewayApiController::class)->prefix('gateway-api')->name('gateway.api.')->group(function () {
-        Route::get('', 'index')->name('index');
-        // Route::put('update', 'update')->name('update');
-        Route::post('update/wallet/status','updateWalletStatus')->name('update.wallet.status');
-        Route::post('update/payment/gateway/status','updatePaymentGatewayStatus')->name('update.payment.gateway.status');
-        Route::post('update/card/status','updateCardStatus')->name('update.card.status');
-        Route::post('update/card/credentials','updateCardCredentials')->name('update.card.credentials');
-    });
+    // Route::controller(GatewayApiController::class)->prefix('gateway-api')->name('gateway.api.')->group(function () {
+    //     Route::get('', 'index')->name('index');
+    //     // Route::put('update', 'update')->name('update');
+    //     Route::post('update/wallet/status','updateWalletStatus')->name('update.wallet.status');
+    //     Route::post('update/payment/gateway/status','updatePaymentGatewayStatus')->name('update.payment.gateway.status');
+    //     Route::post('update/card/status','updateCardStatus')->name('update.card.status');
+    //     Route::post('update/card/credentials','updateCardCredentials')->name('update.card.credentials');
+    // });
      // Bill Method
-     Route::controller(BillPayMethodController::class)->prefix('bill/pay/method')->name('bill.pay.method.')->group(function () {
-        //manage bill method(manual)
-        Route::prefix('manual')->name('manual.')->group(function () {
-            Route::get('index', 'billPayList')->name('category.index');
-            Route::post('store', 'storeCategory')->name('category.store');
-            Route::put('status/update','categoryStatusUpdate')->name('category.status.update');
-            Route::put('update', 'categoryUpdate')->name('category.update');
-            Route::delete('delete','categoryDelete')->name('category.delete');
-            Route::post('search','categorySearch')->name("category.search");
-        });
-        //manage bill method(automatic)
-        Route::prefix('automatic')->name('automatic.')->group(function () {
-            Route::get('index', 'manageBillPayApi')->name('index');
-            Route::put('api/update', 'updateCredentials')->name('api.update');
-        });
-    });
+    //  Route::controller(BillPayMethodController::class)->prefix('bill/pay/method')->name('bill.pay.method.')->group(function () {
+    //     //manage bill method(manual)
+    //     Route::prefix('manual')->name('manual.')->group(function () {
+    //         Route::get('index', 'billPayList')->name('category.index');
+    //         Route::post('store', 'storeCategory')->name('category.store');
+    //         Route::put('status/update','categoryStatusUpdate')->name('category.status.update');
+    //         Route::put('update', 'categoryUpdate')->name('category.update');
+    //         Route::delete('delete','categoryDelete')->name('category.delete');
+    //         Route::post('search','categorySearch')->name("category.search");
+    //     });
+    //     //manage bill method(automatic)
+    //     Route::prefix('automatic')->name('automatic.')->group(function () {
+    //         Route::get('index', 'manageBillPayApi')->name('index');
+    //         Route::put('api/update', 'updateCredentials')->name('api.update');
+    //     });
+    // });
     //Mobile Top Up Method
-    Route::controller(MobileTopUpMethodController::class)->prefix('mobile-topup/method')->name('mobile.topup.method.')->group(function () {
-        //manage method(manual)
-        Route::prefix('manual')->name('manual.')->group(function () {
-            Route::get('index', 'topUpcategories')->name('index');
-            Route::post('store', 'storeCategory')->name('store');
-            Route::put('status/update','categoryStatusUpdate')->name('status.update');
-            Route::put('update', 'categoryUpdate')->name('update');
-            Route::delete('delete','categoryDelete')->name('delete');
-            Route::post('search','categorySearch')->name("search");
-        });
-        // manage method(automatic)
-        Route::prefix('automatic')->name('automatic.')->group(function () {
-            Route::get('index', 'manageTopUpPayApi')->name('index');
-            Route::put('api/update', 'updateCredentials')->name('api.update');
-        });
-    });
+    // Route::controller(MobileTopUpMethodController::class)->prefix('mobile-topup/method')->name('mobile.topup.method.')->group(function () {
+    //     //manage method(manual)
+    //     Route::prefix('manual')->name('manual.')->group(function () {
+    //         Route::get('index', 'topUpcategories')->name('index');
+    //         Route::post('store', 'storeCategory')->name('store');
+    //         Route::put('status/update','categoryStatusUpdate')->name('status.update');
+    //         Route::put('update', 'categoryUpdate')->name('update');
+    //         Route::delete('delete','categoryDelete')->name('delete');
+    //         Route::post('search','categorySearch')->name("search");
+    //     });
+    //     // manage method(automatic)
+    //     Route::prefix('automatic')->name('automatic.')->group(function () {
+    //         Route::get('index', 'manageTopUpPayApi')->name('index');
+    //         Route::put('api/update', 'updateCredentials')->name('api.update');
+    //     });
+    // });
     // Remittance Logs
-    Route::controller(RemitanceController::class)->prefix('remittance')->name('remitance.')->group(function () {
-        //receiver countries
-        Route::get('countries', 'allCountries')->name('countries');
-        Route::post('country/store', 'storeCountry')->name('country.store');
-        Route::put('country/update', 'updateCountry')->name('country.update');
-        Route::delete('countries/delete','deleteCountry')->name('country.delete');
-        Route::put('countries/status/update', 'statusUpdateCountry')->name('country.status.update');
-        Route::post('countries/search','searchCountry')->name("country.search");
-        //Bank Deposits
-        Route::prefix('bank-deposit')->name('bank.deposit.')->group(function () {
-            Route::get('/', 'bankDeposits')->name('index');
-            Route::post('store', 'storeBankDeposit')->name('store');
-            Route::put('status/update','bankDepositStatusUpdate')->name('status.update');
-            Route::put('update', 'bankDepositUpdate')->name('update');
-            Route::delete('delete','bankDepositDelete')->name('delete');
-            Route::post('search','bankDepositSearch')->name("search");
-        });
-        //Cash pickup
-        Route::prefix('cash-pickup')->name('cash.pickup.')->group(function () {
-            Route::get('/', 'cashPickup')->name('index');
-            Route::post('store', 'storeCashPickup')->name('store');
-            Route::put('status/update','cashPickuptatusUpdate')->name('status.update');
-            Route::put('update', 'cashPickupUpdate')->name('update');
-            Route::delete('delete','cashPickuptDelete')->name('delete');
-            Route::post('search','cashPickupSearch')->name("search");
-        });
-        //remittance logs
-        Route::get('index', 'index')->name('index');
-        Route::get('pending', 'pending')->name('pending');
-        Route::get('complete', 'complete')->name('complete');
-        Route::get('canceled', 'canceled')->name('canceled');
-        Route::get('details/{id}', 'addMoneyDetails')->name('details');
-        Route::put('approved', 'approved')->name('approved');
-        Route::put('rejected', 'rejected')->name('rejected');
-        Route::get('export-data', 'exportData')->name('export.data');
+    // Route::controller(RemitanceController::class)->prefix('remittance')->name('remitance.')->group(function () {
+    //     //receiver countries
+    //     Route::get('countries', 'allCountries')->name('countries');
+    //     Route::post('country/store', 'storeCountry')->name('country.store');
+    //     Route::put('country/update', 'updateCountry')->name('country.update');
+    //     Route::delete('countries/delete','deleteCountry')->name('country.delete');
+    //     Route::put('countries/status/update', 'statusUpdateCountry')->name('country.status.update');
+    //     Route::post('countries/search','searchCountry')->name("country.search");
+    //     //Bank Deposits
+    //     Route::prefix('bank-deposit')->name('bank.deposit.')->group(function () {
+    //         Route::get('/', 'bankDeposits')->name('index');
+    //         Route::post('store', 'storeBankDeposit')->name('store');
+    //         Route::put('status/update','bankDepositStatusUpdate')->name('status.update');
+    //         Route::put('update', 'bankDepositUpdate')->name('update');
+    //         Route::delete('delete','bankDepositDelete')->name('delete');
+    //         Route::post('search','bankDepositSearch')->name("search");
+    //     });
+    //     //Cash pickup
+    //     Route::prefix('cash-pickup')->name('cash.pickup.')->group(function () {
+    //         Route::get('/', 'cashPickup')->name('index');
+    //         Route::post('store', 'storeCashPickup')->name('store');
+    //         Route::put('status/update','cashPickuptatusUpdate')->name('status.update');
+    //         Route::put('update', 'cashPickupUpdate')->name('update');
+    //         Route::delete('delete','cashPickuptDelete')->name('delete');
+    //         Route::post('search','cashPickupSearch')->name("search");
+    //     });
+    //     //remittance logs
+    //     Route::get('index', 'index')->name('index');
+    //     Route::get('pending', 'pending')->name('pending');
+    //     Route::get('complete', 'complete')->name('complete');
+    //     Route::get('canceled', 'canceled')->name('canceled');
+    //     Route::get('details/{id}', 'addMoneyDetails')->name('details');
+    //     Route::put('approved', 'approved')->name('approved');
+    //     Route::put('rejected', 'rejected')->name('rejected');
+    //     Route::get('export-data', 'exportData')->name('export.data');
 
-    });
+    // });
     // Add Money Logs
     Route::controller(AddMoneyController::class)->prefix('add-money')->name('add.money.')->group(function () {
         Route::get('index', 'index')->name('index');
@@ -211,39 +211,39 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('export-data', 'exportData')->name('export.data');
     });
     // Bill Pay Logs
-    Route::controller(SetupBillPayController::class)->prefix('bill-pay')->name('bill.pay.')->group(function () {
-        Route::get('index', 'index')->name('index');
-        Route::get('pending', 'pending')->name('pending');
-        Route::get('processing', 'processing')->name('processing');
-        Route::get('complete', 'complete')->name('complete');
-        Route::get('canceled', 'canceled')->name('canceled');
-        Route::get('details/{id}', 'details')->name('details');
-        Route::put('approved', 'approved')->name('approved');
-        Route::put('rejected', 'rejected')->name('rejected');
-        Route::get('export-data', 'exportData')->name('export.data');
-    });
+    // Route::controller(SetupBillPayController::class)->prefix('bill-pay')->name('bill.pay.')->group(function () {
+    //     Route::get('index', 'index')->name('index');
+    //     Route::get('pending', 'pending')->name('pending');
+    //     Route::get('processing', 'processing')->name('processing');
+    //     Route::get('complete', 'complete')->name('complete');
+    //     Route::get('canceled', 'canceled')->name('canceled');
+    //     Route::get('details/{id}', 'details')->name('details');
+    //     Route::put('approved', 'approved')->name('approved');
+    //     Route::put('rejected', 'rejected')->name('rejected');
+    //     Route::get('export-data', 'exportData')->name('export.data');
+    // });
     // Mobile Topup Logs
-    Route::controller(SetupMobileTopupController::class)->prefix('mobile-topup')->name('mobile.topup.')->group(function () {
-        //logs
-        Route::get('index', 'index')->name('index');
-        Route::get('pending', 'pending')->name('pending');
-        Route::get('processing', 'processing')->name('processing');
-        Route::get('complete', 'complete')->name('complete');
-        Route::get('canceled', 'canceled')->name('canceled');
-        Route::get('details/{id}', 'details')->name('details');
-        Route::put('approved', 'approved')->name('approved');
-        Route::put('rejected', 'rejected')->name('rejected');
-        Route::get('export-data', 'exportData')->name('export.data');
-    });
+    // Route::controller(SetupMobileTopupController::class)->prefix('mobile-topup')->name('mobile.topup.')->group(function () {
+    //     //logs
+    //     Route::get('index', 'index')->name('index');
+    //     Route::get('pending', 'pending')->name('pending');
+    //     Route::get('processing', 'processing')->name('processing');
+    //     Route::get('complete', 'complete')->name('complete');
+    //     Route::get('canceled', 'canceled')->name('canceled');
+    //     Route::get('details/{id}', 'details')->name('details');
+    //     Route::put('approved', 'approved')->name('approved');
+    //     Route::put('rejected', 'rejected')->name('rejected');
+    //     Route::get('export-data', 'exportData')->name('export.data');
+    // });
     // Payment Link Logs
-    Route::controller(PaymentLinkController::class)->prefix('payment-link')->name('payment.link.')->group(function () {
-        Route::get('index', 'index')->name('index');
-        Route::get('all-link', 'allLink')->name('all.link');
-        Route::get('active-link', 'activeLink')->name('active.link');
-        Route::get('closed-link', 'closedLink')->name('closed.link');
-        Route::get('details/{id}', 'details')->name('details');
-        Route::get('export-data', 'exportData')->name('export.data');
-    });
+    // Route::controller(PaymentLinkController::class)->prefix('payment-link')->name('payment.link.')->group(function () {
+    //     Route::get('index', 'index')->name('index');
+    //     Route::get('all-link', 'allLink')->name('all.link');
+    //     Route::get('active-link', 'activeLink')->name('active.link');
+    //     Route::get('closed-link', 'closedLink')->name('closed.link');
+    //     Route::get('details/{id}', 'details')->name('details');
+    //     Route::get('export-data', 'exportData')->name('export.data');
+    // });
     // Send Money Logs
     Route::controller(SendMoneyController::class)->prefix('send-money')->name('send.money.')->group(function () {
         Route::get('index', 'index')->name('index');

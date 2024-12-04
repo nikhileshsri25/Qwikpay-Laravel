@@ -28,7 +28,6 @@ class ZaiAccountController extends Controller
             'mode'              => strtolower($mode),
             'zai_account'       => $zai_account,
             'zai_card_account'  => $zai_card_account,
-            'zai_account_url'   => route('api.user.zai.account.connect',['id' => $user->id]),
             'zai_card_account_url' => route('api.user.zai.account.card',['id' => $user->id])
         ];
 
@@ -36,38 +35,8 @@ class ZaiAccountController extends Controller
         return Helpers::success($data,$message);
     }
 
-    public function connectAccount($id){
-        $page_title = __("Connect with your Zai account");
-        auth()->guard('web')->loginUsingId($id);
-        return view('user.sections.zai-account.api-connect',compact('page_title','id'));
-    }
-
-    public function storeAccount(Request $request){
-        $validator = Validator::make($request->all(), [
-            'account'       => "required|string",
-            'id'            => "required|integer"
-        ]);
-
-        $validated = $validator->validate();
-        $user = User::active()->where('id', $validated['id'])->first();
-        auth()->guard('web')->loginUsingId($user->id);
-        $gateway = PaymentGateway::active()->where('slug',PaymentGatewayConst::add_money_slug())->where('alias',PaymentGatewayConst::ZAI)->first();
-        $mode = $gateway->env;
-
-        try{
-            $user->zai_account = $validated['account'];
-            $user->zai_credentials_env = strtolower($mode);
-            $user->save();
-        }catch(Exception $e) {
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
-            return Helpers::error($error);
-        }
-
-        return redirect()->route("api.user.zai.account.store.success");
-    }
-
     public function cardAccount($id){
-        $page_title = __("Credit Card Information");
+        $page_title = __("Card Information");
         $user = User::active()->where('id', $id)->first();
         $gateway = PaymentGateway::active()->where('slug',PaymentGatewayConst::add_money_slug())->where('alias',PaymentGatewayConst::ZAI)->first();
         $credentials = $gateway->credentials;

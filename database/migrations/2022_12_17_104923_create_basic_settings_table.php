@@ -34,6 +34,7 @@ return new class extends Migration
             $table->string('site_logo',255)->nullable();
             $table->string('site_fav_dark',255)->nullable();
             $table->string('site_fav',255)->nullable();
+            $table->text('merchant_webhook_list')->nullable();
             $table->text('mail_config',500)->nullable();
             $table->text('firebase_config',500)->nullable();
             $table->text('mail_activity',1000)->nullable();
@@ -43,7 +44,7 @@ return new class extends Migration
             $table->text('broadcast_activity',1000)->nullable();
             $table->text('sms_config',500)->nullable();
             $table->text('sms_activity',1000)->nullable();
-          
+
             $table->timestamps();
         });
     }
