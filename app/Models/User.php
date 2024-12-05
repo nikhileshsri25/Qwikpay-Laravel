@@ -51,6 +51,7 @@ class User extends Authenticatable
         'zai_wallet_account'       => 'string',
         'zai_wallet_reference'       => 'string',
         'zai_payid'                 => 'object',
+        'uid'                       => 'string',
         'stripe_card_holders'       => 'object',
         'stripe_connected_account'       => 'object',
         'remember_token'           => 'string',
@@ -251,7 +252,7 @@ class User extends Authenticatable
     public function scopeSearch($query,$data) {
         return $query->where(function($q) use ($data) {
             $q->where("username","like","%".$data."%");
-        })->orWhere("email","like","%".$data."%")->orWhere("full_mobile","like","%".$data."%");
+        })->orWhere("email","like","%".$data."%")->orWhere("full_mobile","like","%".$data."%")->orWhere("uid","like","%".$data."%");
     }
     public function scopeNotAuth($query) {
         $query->whereNot("id",auth()->user()->id);

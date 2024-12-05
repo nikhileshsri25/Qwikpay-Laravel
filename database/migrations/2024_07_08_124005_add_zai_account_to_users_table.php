@@ -40,6 +40,7 @@ return new class extends Migration
             $table->dropColumn('zai_virtual_account');
             $table->dropColumn('zai_payid');
             $table->dropColumn('zai_wallet_reference');
+            $table->dropColumn('uid');
         });
     }
 };

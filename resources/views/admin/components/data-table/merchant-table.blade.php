@@ -2,6 +2,7 @@
     <thead>
         <tr>
             <th></th>
+            <th>{{ __("UID") }}</th>
             <th>{{ __("Username") }}</th>
             <th>{{ __("Email") }}</th>
             <th>{{ __("Phone") }}</th>
@@ -18,6 +19,7 @@
                         <li><img src="{{ $item->userImage }}" alt="user"></li>
                     </ul>
                 </td>
+                <td>{{ $item->uid }}</td>
                 <td><span>{{ $item->username }}</span></td>
                 <td>{{ $item->email }}</td>
                 <td>{{ @$item->full_mobile }}</td>

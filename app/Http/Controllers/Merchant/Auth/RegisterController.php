@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use App\Traits\ControlDynamicInputFields;
 use App\Traits\AdminNotifications\AuthNotifications;
+use App\Traits\Merchant\UserPartials;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -245,7 +246,8 @@ class RegisterController extends Controller
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }
-
+        $lastUid = $this->getLastUid();
+        $validated['uid'] = $this->generateNextUid($lastUid);
         $validated['full_mobile']       = $complete_phone;
         $validated = Arr::except($validated,['agree','phone_code','phone']);
         $validated['email_verified']    = true;
@@ -260,6 +262,7 @@ class RegisterController extends Controller
                                             'state' => '',
                                             'address' => '',
                                         ];
+
        $data = event(new Registered($user = $this->create($validated)));
        if( $data  && $basic_settings->merchant_kyc_verification == true){
         $create = [
@@ -291,6 +294,38 @@ class RegisterController extends Controller
 
         return $this->registered($request, $user);
     }
+
+    //Function to get the last UID
+    public function getLastUid()
+    {
+        $lastUser  = Merchant::orderBy('uid', 'desc')->first();
+        return $lastUser  ? $lastUser->uid : 'QMA000000';
+    }
+
+     // Function to generate the next UID
+     public function generateNextUid($lastUid)
+     {
+         preg_match('/(QM[A-Z])(\d{6})/', $lastUid, $matches);
+
+         if (count($matches) === 3) {
+             $prefix = $matches[1];
+             $number = (int)$matches[2];
+
+             if ($number < 999999) {
+                 $number++;
+             } else {
+
+                 $prefix = 'Q' . chr(ord($prefix[1]) + 1);
+                 $number = 1;
+             }
+
+             $newUid = $prefix . str_pad($number, 6, '0', STR_PAD_LEFT);
+             return $newUid;
+         }
+
+         return null;
+     }
+
     protected function guard()
     {
         return Auth::guard('merchant');
@@ -351,10 +386,14 @@ class RegisterController extends Controller
      */
     protected function registered(Request $request, $user)
     {
-        $user->createQr();
-        $this->createUserWallets($user);
-        $this->createDeveloperApiReg($user);
-        $this->registerNotificationToAdmin($user);
+        try{
+            $user->createQr();
+            $this->createUserWallets($user);
+            $this->createDeveloperApiReg($user);
+            $this->registerNotificationToAdmin($user);
+        }catch(Exception $e){
+        }
+
         return redirect()->intended(route('merchant.dashboard'));
     }
 }

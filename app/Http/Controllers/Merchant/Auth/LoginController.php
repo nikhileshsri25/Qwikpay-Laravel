@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\Merchant\LoggedInUsers;
-
+use Exception;
 
 class LoginController extends Controller
 {
@@ -118,15 +118,20 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
-        $user->update([
-            'two_factor_verified'   => false,
-        ]);
-        $user->createQr();
-        $this->refreshUserWallets($user);
-        $this->createDeveloperApi($user);
-        $this->refreshSandboxWallets($user);
-        $this->createGatewaySetting($user);
-        $this->createLoginLog($user);
+        try{
+            $user->update([
+                'two_factor_verified'   => false,
+            ]);
+            $user->createQr();
+            $this->refreshUserWallets($user);
+            $this->createDeveloperApi($user);
+            $this->refreshSandboxWallets($user);
+            $this->createGatewaySetting($user);
+            $this->createLoginLog($user);
+
+        }catch(Exception $e){
+            dd($e);
+        }
         return redirect()->intended(route('merchant.dashboard'));
     }
 }

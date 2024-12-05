@@ -252,7 +252,6 @@ class RegisterController extends Controller
 
         $lastUid = $this->getLastUid();
 
-
         $validated['uid'] = $this->generateNextUid($lastUid);
         $validated['full_mobile']       = $complete_phone;
         $validated = Arr::except($validated, ['agree', 'phone_code', 'phone']);

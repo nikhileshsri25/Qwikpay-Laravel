@@ -45,6 +45,7 @@ class Merchant extends Authenticatable
         "two_factor_status"           => "integer",
         "two_factor_secret"           => "string",
         'device_id'           => 'string',
+        'uid'                   => 'string',
         'remember_token'           => 'string',
         'deleted_at'           => 'datetime',
         'created_at'           => 'datetime',
@@ -226,7 +227,7 @@ class Merchant extends Authenticatable
     public function scopeSearch($query,$data) {
         return $query->where(function($q) use ($data) {
             $q->where("username","like","%".$data."%");
-        })->orWhere("email","like","%".$data."%")->orWhere("full_mobile","like","%".$data."%");
+        })->orWhere("email","like","%".$data."%")->orWhere("full_mobile","like","%".$data."%")->orWhere("uid","like","%".$data."%");
     }
     public function scopeNotAuth($query) {
         $query->whereNot("id",auth()->user()->id);

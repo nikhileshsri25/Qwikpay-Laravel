@@ -33,6 +33,7 @@ class MerchantSeeder extends Seeder
                 'email_verified'    => true,
                 'sms_verified'      => true,
                 'kyc_verified'      => true,
+                'uid'               => "QMA000001",
                 'created_at'        => now(),
                 'updated_at'        => now(),
             ]

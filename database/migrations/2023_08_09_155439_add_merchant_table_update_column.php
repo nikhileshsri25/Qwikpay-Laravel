@@ -10,6 +10,7 @@ class AddMerchantTableUpdateColumn extends Migration
     {
         Schema::table('merchants', function (Blueprint $table) {
             $table->string('business_name')->nullable();
+            $table->string('uid')->nullable();
         });
     }
 
@@ -17,6 +18,7 @@ class AddMerchantTableUpdateColumn extends Migration
     {
         Schema::table('merchants', function (Blueprint $table) {
             $table->dropColumn('business_name');
+            $table->dropColumn('uid');
         });
     }
 }
