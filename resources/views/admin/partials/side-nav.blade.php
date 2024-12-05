@@ -49,16 +49,16 @@
                             'route'     => "admin.trx.settings.index",
                             'icon'      => "menu-icon las la-hand-holding-usd",
                         ],
-                        [
-                            'title'     => "Virtual Card Api",
-                            'route'     => "admin.virtual.card.api",
-                            'icon'      => "menu-icon las la-wallet",
-                        ],
-                        [
-                            'title'     => "PayLink Api",
-                            'route'     => "admin.gateway.api.index",
-                            'icon'      => "menu-icon las la-code",
-                        ],
+                        // [
+                        //     'title'     => "Virtual Card Api",
+                        //     'route'     => "admin.virtual.card.api",
+                        //     'icon'      => "menu-icon las la-wallet",
+                        // ],
+                        // [
+                        //     'title'     => "PayLink Api",
+                        //     'route'     => "admin.gateway.api.index",
+                        //     'icon'      => "menu-icon las la-code",
+                        // ],
                         [
                             'title'     => __("Gift Card Api"),
                             'route'     => "admin.gift.card.index",
@@ -67,7 +67,7 @@
                     ]
                 ])
                 {{-- manage Bill Pay & Mobile top Up Methods  --}}
-                @include('admin.components.side-nav.link-group',[
+                {{-- @include('admin.components.side-nav.link-group',[
                     'group_links'       => [
                         'dropdown'      => [
                             [
@@ -84,25 +84,25 @@
                                     ]
                                 ],
                             ],
-                            [
-                                'title'     => __("Mobile TopUp Method"),
-                                'icon'      => "menu-icon las la-mobile",
-                                'links'     => [
-                                    [
-                                        'title'     => "Automatic",
-                                        'route'     => "admin.mobile.topup.method.automatic.index",
-                                    ],
-                                    [
-                                        'title'     => "Manual",
-                                        'route'     => "admin.mobile.topup.method.manual.index",
-                                    ]
-                                ],
-                            ]
+                            // [
+                            //     'title'     => __("Mobile TopUp Method"),
+                            //     'icon'      => "menu-icon las la-mobile",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => "Automatic",
+                            //             'route'     => "admin.mobile.topup.method.automatic.index",
+                            //         ],
+                            //         [
+                            //             'title'     => "Manual",
+                            //             'route'     => "admin.mobile.topup.method.manual.index",
+                            //         ]
+                            //     ],
+                            // ]
 
                         ],
 
                     ]
-                ])
+                ]) --}}
 
 
                 {{-- Section Transaction & Logs --}}
@@ -154,97 +154,97 @@
                                     ]
                                 ],
                             ],
-                            [
-                                'title'     => __("Remittance"),
-                                'icon'      => "menu-icon las la-calculator",
-                                'links'     => [
-                                    [
-                                        'title'     => "Receviver Countries",
-                                        'route'     => "admin.remitance.countries",
-                                    ],
-                                    [
-                                        'title'     => "Bank Deposits",
-                                        'route'     => "admin.remitance.bank.deposit.index",
-                                    ],
-                                    [
-                                        'title'     => "Cash Pickups",
-                                        'route'     => "admin.remitance.cash.pickup.index",
-                                    ],
-                                    //logs
-                                    [
-                                        'title'     => "Pending Logs",
-                                        'route'     => "admin.remitance.pending",
-                                    ],
-                                    [
-                                        'title'     => "Completed Logs",
-                                        'route'     => "admin.remitance.complete",
-                                    ],
-                                    [
-                                        'title'     => "Canceled Logs",
-                                        'route'     => "admin.remitance.canceled",
-                                    ],
-                                    [
-                                        'title'     => "All Logs",
-                                        'route'     => "admin.remitance.index",
-                                    ]
+                            // [
+                            //     'title'     => __("Remittance"),
+                            //     'icon'      => "menu-icon las la-calculator",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => "Receviver Countries",
+                            //             'route'     => "admin.remitance.countries",
+                            //         ],
+                            //         [
+                            //             'title'     => "Bank Deposits",
+                            //             'route'     => "admin.remitance.bank.deposit.index",
+                            //         ],
+                            //         [
+                            //             'title'     => "Cash Pickups",
+                            //             'route'     => "admin.remitance.cash.pickup.index",
+                            //         ],
+                            //         //logs
+                            //         [
+                            //             'title'     => "Pending Logs",
+                            //             'route'     => "admin.remitance.pending",
+                            //         ],
+                            //         [
+                            //             'title'     => "Completed Logs",
+                            //             'route'     => "admin.remitance.complete",
+                            //         ],
+                            //         [
+                            //             'title'     => "Canceled Logs",
+                            //             'route'     => "admin.remitance.canceled",
+                            //         ],
+                            //         [
+                            //             'title'     => "All Logs",
+                            //             'route'     => "admin.remitance.index",
+                            //         ]
 
-                                ],
-                            ],
+                            //     ],
+                            // ],
 
-                             [
-                                'title'             => __("Bill Pay Logs"),
-                                'icon'              => "menu-icon las la-shopping-bag",
-                                'links'     => [
-                                    [
-                                        'title'     => "Pending Logs",
-                                        'route'     => "admin.bill.pay.pending",
-                                    ],
-                                    [
-                                        'title'     => "Processing Logs",
-                                        'route'     => "admin.bill.pay.processing",
-                                    ],
-                                    [
-                                        'title'     => "Completed Logs",
-                                        'route'     => "admin.bill.pay.complete",
-                                    ],
-                                    [
-                                        'title'     => "Canceled Logs",
-                                        'route'     => "admin.bill.pay.canceled",
-                                    ],
-                                    [
-                                        'title'     => "All Logs",
-                                        'route'     => "admin.bill.pay.index",
-                                    ]
+                            //  [
+                            //     'title'             => __("Bill Pay Logs"),
+                            //     'icon'              => "menu-icon las la-shopping-bag",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => "Pending Logs",
+                            //             'route'     => "admin.bill.pay.pending",
+                            //         ],
+                            //         [
+                            //             'title'     => "Processing Logs",
+                            //             'route'     => "admin.bill.pay.processing",
+                            //         ],
+                            //         [
+                            //             'title'     => "Completed Logs",
+                            //             'route'     => "admin.bill.pay.complete",
+                            //         ],
+                            //         [
+                            //             'title'     => "Canceled Logs",
+                            //             'route'     => "admin.bill.pay.canceled",
+                            //         ],
+                            //         [
+                            //             'title'     => "All Logs",
+                            //             'route'     => "admin.bill.pay.index",
+                            //         ]
 
-                                ],
-                            ],
-                            [
-                                'title'             =>__( "Mobile Topup"),
-                                'icon'              => "menu-icon las la-mobile",
-                                'links'     => [
-                                    [
-                                        'title'     => "Pending Logs",
-                                        'route'     => "admin.mobile.topup.pending",
-                                    ],
-                                    [
-                                        'title'     => "Processing Logs",
-                                        'route'     => "admin.mobile.topup.processing",
-                                    ],
-                                    [
-                                        'title'     => "Completed Logs",
-                                        'route'     => "admin.mobile.topup.complete",
-                                    ],
-                                    [
-                                        'title'     => "Canceled Logs",
-                                        'route'     => "admin.mobile.topup.canceled",
-                                    ],
-                                    [
-                                        'title'     => "All Logs",
-                                        'route'     => "admin.mobile.topup.index",
-                                    ]
+                            //     ],
+                            // ],
+                            // [
+                            //     'title'             =>__( "Mobile Topup"),
+                            //     'icon'              => "menu-icon las la-mobile",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => "Pending Logs",
+                            //             'route'     => "admin.mobile.topup.pending",
+                            //         ],
+                            //         [
+                            //             'title'     => "Processing Logs",
+                            //             'route'     => "admin.mobile.topup.processing",
+                            //         ],
+                            //         [
+                            //             'title'     => "Completed Logs",
+                            //             'route'     => "admin.mobile.topup.complete",
+                            //         ],
+                            //         [
+                            //             'title'     => "Canceled Logs",
+                            //             'route'     => "admin.mobile.topup.canceled",
+                            //         ],
+                            //         [
+                            //             'title'     => "All Logs",
+                            //             'route'     => "admin.mobile.topup.index",
+                            //         ]
 
-                                ],
-                            ],
+                            //     ],
+                            // ],
                             [
                                 'title'             => __("Send Money Log"),
                                 'icon'              => "menu-icon las la-paper-plane",
@@ -312,39 +312,39 @@
                                     ]
                                 ],
                             ],
-                            [
-                                'title'             => __("Virtual Card Logs"),
-                                'icon'              => "menu-icon las la-wallet",
-                                'links'     => [
+                            // [
+                            //     'title'             => __("Virtual Card Logs"),
+                            //     'icon'              => "menu-icon las la-wallet",
+                            //     'links'     => [
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.virtual.card.logs",
-                                    ]
-                                ],
-                            ],
-                            [
-                                'title'             => __("SPayment Link Logs"),
-                                'icon'              => "menu-icon las la-receipt",
-                                'links'     => [
-                                    [
-                                        'title'     => __("transaction Log"),
-                                        'route'     => "admin.payment.link.index",
-                                    ],
-                                    [
-                                        'title'     => "All Link",
-                                        'route'     => "admin.payment.link.all.link",
-                                    ],
-                                    [
-                                        'title'     => "Active Link",
-                                        'route'     => "admin.payment.link.active.link",
-                                    ],
-                                    [
-                                        'title'     => "Closed Link",
-                                        'route'     => "admin.payment.link.closed.link",
-                                    ],
-                                ],
-                            ],
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.virtual.card.logs",
+                            //         ]
+                            //     ],
+                            // ],
+                            // [
+                            //     'title'             => __("SPayment Link Logs"),
+                            //     'icon'              => "menu-icon las la-receipt",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => __("transaction Log"),
+                            //             'route'     => "admin.payment.link.index",
+                            //         ],
+                            //         [
+                            //             'title'     => "All Link",
+                            //             'route'     => "admin.payment.link.all.link",
+                            //         ],
+                            //         [
+                            //             'title'     => "Active Link",
+                            //             'route'     => "admin.payment.link.active.link",
+                            //         ],
+                            //         [
+                            //             'title'     => "Closed Link",
+                            //             'route'     => "admin.payment.link.closed.link",
+                            //         ],
+                            //     ],
+                            // ],
                             [
                                 'title'             => __("Gift Card Logs"),
                                 'icon'              => "menu-icon las la-gift",

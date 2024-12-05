@@ -1,8 +1,10 @@
 <?php
 
+
 use App\Http\Controllers\GlobalController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\User\AddMoneyController;
 use App\Http\Middleware\Admin\AppModeGuardApi;
 use Illuminate\Support\Facades\File;
 
@@ -19,7 +21,9 @@ Route::controller(GlobalController::class)->prefix('global')->name('global.')->g
     //webhook(Airtime(Reloadly))
     Route::post('mobile-topup/webhook', 'webhookInfo')->name('mobile.topup.webhook')->withoutMiddleware(['web','auth','verification.guard','user.google.two.factor']);
 });
-
+//zai gateway
+// Route::post('zai/webhook/response', 'zaiWebhookResponse')->name('zai.webhook.response')->withoutMiddleware(['web','auth','verification.guard','user.google.two.factor']);
+Route::post('/zai/webhook/response',[AddMoneyController::class,'zaiWebhookResponse'])->name('zai.webhook.response')->withoutMiddleware(['web']);
 // FileHolder Routes
 Route::post('/fileholder-upload',[FileController::class,'storeFile'])->name('fileholder.upload');
 Route::post('/fileholder-remove',[FileController::class,'removeFile'])->name('fileholder.remove');

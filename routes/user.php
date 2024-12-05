@@ -51,8 +51,8 @@ Route::prefix("user")->name("user.")->group(function(){
     //zai account
     Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
         Route::get('/','index')->name('index');
-        Route::get('connect','connectAccount')->name('connect');
-        Route::post('store','storeAccount')->name('store');
+        // Route::get('connect','connectAccount')->name('connect');
+        // Route::post('store','storeAccount')->name('store');
         Route::get('card','cardAccount')->name('card');
         Route::post('card/store', 'cardStore')->name('card.store');
     });
@@ -129,6 +129,9 @@ Route::prefix("user")->name("user.")->group(function(){
             //coingate
             Route::match(['get','post'],'coingate/success/response/{gateway}','coinGateSuccess')->name('coingate.payment.success');
             Route::match(['get','post'],"coingate/cancel/response/{gateway}",'coinGateCancel')->name('coingate.payment.cancel');
+
+
+
 
             //crypto
             Route::prefix('payment')->name('payment.')->group(function() {
