@@ -74,6 +74,7 @@ class PaymentGatewayConst {
     const TATUM                 = 'tatum';
     const PERFECT_MONEY         = 'perfect-money';
     const ZAI                   = 'zai';
+    const VOLT                  = 'volt';
 
 
     const SEND = "SEND";
@@ -120,7 +121,8 @@ class PaymentGatewayConst {
             self::COINGATE  => 'coingateInit',
             self::TATUM         => 'tatumInit',
             self::PERFECT_MONEY => 'perfectMoneyInit',
-            self::ZAI       => 'zaiInit'
+            self::ZAI       => 'zaiInit',
+            self::VOLT      => 'voltInit'
         ];
 
         if($alias == null) {
@@ -154,6 +156,7 @@ class PaymentGatewayConst {
             'isTatum'       => self::TATUM,
             'isRazorpay'        => self::RAZORPAY,
             'isPerfectMoney'    => self::PERFECT_MONEY,
+            'isVolt'         => self::VOLT
         ];
     }
 

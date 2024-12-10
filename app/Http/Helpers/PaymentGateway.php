@@ -24,11 +24,13 @@ use App\Traits\PaymentGateway\CoinGate;
 use Illuminate\Support\Facades\Route;
 use App\Traits\PaymentGateway\Tatum;
 use App\Traits\PaymentGateway\PerfectMoney;
+use App\Traits\PaymentGateway\Volt;
 use App\Traits\PaymentGateway\Zai;
+
 
 class PaymentGateway {
 
-    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai;
+    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai,Volt;
 
     protected $request_data;
     protected $output;
@@ -355,6 +357,10 @@ class PaymentGateway {
             if(method_exists(Zai::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
+        }elseif($type == 'volt'){
+            if(method_exists(Volt::class,$method_name)) {
+                return $this->$method_name($this->output);
+            }
         }else{
             if(method_exists(Paypal::class,$method_name)) {
                 return $this->$method_name($this->output);
@@ -465,7 +471,7 @@ class PaymentGateway {
     }
     public function handleCallback($reference,$callback_data,$gateway_name) {
         if($reference == PaymentGatewayConst::CALLBACK_HANDLE_INTERNAL) {
-            $gateway = PaymentGatewayModel::gateway($gateway_name)->first();
+            $gateway = PaymentGatewayModel::where('type', PaymentGatewayConst::AUTOMATIC)->gateway($gateway_name)->first();
             $callback_response_receive_method = $this->getCallbackResponseMethod($gateway);
             return $this->$callback_response_receive_method($callback_data, $gateway);
         }
@@ -567,6 +573,9 @@ class PaymentGateway {
                 return $response['PAYMENT_ID'] ?? "";
                 break;
             case PaymentGatewayConst::RAZORPAY:
+                return $response['token'] ?? "";
+                break;
+            case PaymentGatewayConst::VOLT:
                 return $response['token'] ?? "";
                 break;
             default:
