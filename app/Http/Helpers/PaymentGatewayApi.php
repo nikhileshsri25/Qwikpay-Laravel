@@ -24,11 +24,12 @@ use Illuminate\Support\Facades\Route;
 use App\Traits\PaymentGateway\Tatum;
 use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
 use App\Traits\PaymentGateway\PerfectMoney;
+use App\Traits\PaymentGateway\Volt;
 use App\Traits\PaymentGateway\Zai;
 
 class PaymentGatewayApi {
 
-    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai;
+    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai,Volt;
 
     protected $request_data;
     protected $output;
@@ -374,6 +375,10 @@ class PaymentGatewayApi {
             if(method_exists(Zai::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
+        }elseif($type == 'volt'){
+            if(method_exists(Volt::class,$method_name)) {
+                return $this->$method_name($this->output);
+            }
         }else{
             if(method_exists(Paypal::class,$method_name)) {
                 return $this->$method_name($this->output);
@@ -396,7 +401,7 @@ class PaymentGatewayApi {
         $method = $output['distribute'];
         $response = $this->$method($output);
         $output['response'] = $response;
-       
+
         if( $output['distribute'] == "pagaditoInitApi"){
             $parts = parse_url( $output['response']);
                 parse_str($parts['query'], $query);
@@ -605,6 +610,9 @@ class PaymentGatewayApi {
                 return $response['PAYMENT_ID'] ?? "";
                 break;
             case PaymentGatewayConst::RAZORPAY:
+                return $response['token'] ?? "";
+                break;
+            case PaymentGatewayConst::VOLT:
                 return $response['token'] ?? "";
                 break;
             default:

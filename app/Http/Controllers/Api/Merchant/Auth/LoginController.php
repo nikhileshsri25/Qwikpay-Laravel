@@ -129,6 +129,7 @@ class LoginController extends Controller
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }
+        $lastUid = $this->getLastUid();
         //Merchant Create
         $user = new Merchant();
         $user->firstname = isset($data['firstname']) ? $data['firstname'] : null;
@@ -140,6 +141,7 @@ class LoginController extends Controller
         $user->full_mobile =    $complete_phone;
         $user->password = Hash::make($data['password']);
         $user->username = $userName;
+        $user->uid      = $this->generateNextUid($lastUid);
         $user->address = [
             'address' => isset($data['address']) ? $data['address'] : '',
             'city' => isset($data['city']) ? $data['city'] : '',
@@ -187,6 +189,36 @@ class LoginController extends Controller
         return ApiHelpers::success($data,$message);
 
     }
+ //Function to get the last UID
+ public function getLastUid()
+ {
+     $lastUser  = Merchant::orderBy('uid', 'desc')->first();
+     return $lastUser  ? $lastUser->uid : 'QMA000000';
+ }
+
+  // Function to generate the next UID
+  public function generateNextUid($lastUid)
+  {
+      preg_match('/(QM[A-Z])(\d{6})/', $lastUid, $matches);
+
+      if (count($matches) === 3) {
+          $prefix = $matches[1];
+          $number = (int)$matches[2];
+
+          if ($number < 999999) {
+              $number++;
+          } else {
+
+              $prefix = 'Q' . chr(ord($prefix[1]) + 1);
+              $number = 1;
+          }
+
+          $newUid = $prefix . str_pad($number, 6, '0', STR_PAD_LEFT);
+          return $newUid;
+      }
+
+      return null;
+  }
     public function logout(){
         Auth::user()->token()->revoke();
         $message = ['success'=>[__('Logout Successfully!')]];

@@ -229,7 +229,7 @@ class AddMoneyController extends Controller
 
         $callback_token = $request->get('token');
         $callback_data = $request->all();
-        $temp_identifier = $callback_data['payload']['order']['entity']['receipt'];
+        $temp_identifier = $callback_data['payload']['order']['entity']['receipt']??$callback_data['data']['reference']?? $callback_data['reference']??$callback_token;
 
         $temp_data = TemporaryData::where('identifier', $temp_identifier)->first();
         $payment_type = $temp_data->data->type??PaymentGatewayConst::TYPEADDMONEY;

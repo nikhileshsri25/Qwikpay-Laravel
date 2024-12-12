@@ -131,6 +131,7 @@ class LoginController extends Controller
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }
+        $lastUid = $this->getLastUid();
         //User Create
         $user = new User();
         $user->firstname = isset($data['firstname']) ? $data['firstname'] : null;
@@ -141,6 +142,7 @@ class LoginController extends Controller
         $user->full_mobile =    $complete_phone;
         $user->password = Hash::make($data['password']);
         $user->username = $userName;
+        $user->uid = $this->generateNextUid($lastUid);
         // $user->image = 'default.png';
         $user->address = [
             'address' => isset($data['address']) ? $data['address'] : '',
@@ -188,6 +190,35 @@ class LoginController extends Controller
 
     }
 
+    //Function to get the last UID
+    public function getLastUid()
+    {
+        $lastUser  = User::orderBy('uid', 'desc')->first();
+        return $lastUser  ? $lastUser->uid : 'QUA000000';
+    }
+    // Function to generate the next UID
+    public function generateNextUid($lastUid)
+    {
+        preg_match('/(QU[A-Z])(\d{6})/', $lastUid, $matches);
+
+        if (count($matches) === 3) {
+            $prefix = $matches[1];
+            $number = (int)$matches[2];
+
+            if ($number < 999999) {
+                $number++;
+            } else {
+
+                $prefix = 'Q' . chr(ord($prefix[1]) + 1);
+                $number = 1;
+            }
+
+            $newUid = $prefix . str_pad($number, 6, '0', STR_PAD_LEFT);
+            return $newUid;
+        }
+
+        return null;
+    }
     public function logout(){
         Auth::user()->token()->revoke();
         $message = ['success'=>[__('Logout Successfully!')]];

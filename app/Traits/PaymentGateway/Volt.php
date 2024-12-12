@@ -16,6 +16,8 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use App\Constants\PaymentGatewayConst;
 use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Models\Transaction;
 use Illuminate\Http\Client\RequestException;
 use App\Notifications\User\AddMoney\ApprovedMail;
 
@@ -104,6 +106,7 @@ trait Volt{
         $grant_type_sample = ['grant_type', 'grant-type','grant type'];
         $client_id_sample = ['api key','api_key','client id','primary key'];
         $client_secret_sample = ['client_secret','client secret','secret','secret key','secret id'];
+        $notification_secret_sample = ['notification_secret','notification secret','notification-secret'];
         $sandbox_url_sample = ['Sandbox URL','sandbox-url','sandbox_url','fuzebox Url','fuzebox-url','Fuzebox_url'];
         $production_url_sample = ['Live URL','live-url','live_url','Production URL','production_url','production-url'];
 
@@ -112,6 +115,7 @@ trait Volt{
         $grant_type = PaymentGateway::getValueFromGatewayCredentials($gateway, $grant_type_sample);
         $client_id = PaymentGateway::getValueFromGatewayCredentials($gateway, $client_id_sample);
         $client_secret = PaymentGateway::getValueFromGatewayCredentials($gateway, $client_secret_sample);
+        $notification_secret = PaymentGateway::getValueFromGatewayCredentials($gateway, $notification_secret_sample);
         $sandbox_url = PaymentGateway::getValueFromGatewayCredentials($gateway, $sandbox_url_sample);
         $production_url = PaymentGateway::getValueFromGatewayCredentials($gateway, $production_url_sample);
 
@@ -136,6 +140,7 @@ trait Volt{
             'grant_type'            => $grant_type,
             'client_id'             => $client_id,
             'client_secret'         => $client_secret,
+            'notification_secret'   => $notification_secret,
             'url'                   => $url,
             'mode'                  => $mode
         ];
@@ -191,10 +196,14 @@ trait Volt{
      */
     public function voltSuccess($output){
         $output['capture']  = $output['tempData']['data']->response ?? "";
-        try{
-            $this->createVoltTransaction($output,PaymentGatewayConst::STATUSSUCCESS,false);
-        }catch(Exception $e){
-            throw new Exception($e->getMessage());
+        $output['callback_ref'] = $output['tempData']['identifier'];
+
+        if (!$this->searchWithReferenceInTransaction($output['callback_ref'])) {
+            try {
+                $this->createVoltTransaction($output,PaymentGatewayConst::STATUSPENDING,false);
+            } catch (Exception $e) {
+                throw new Exception($e->getMessage());
+            }
         }
     }
 
@@ -240,7 +249,7 @@ trait Volt{
             }
 
             $id = DB::table('transactions')->insertGetId([
-                'user_id'                   => $user->id,
+                'user_id'                       => $user->id,
                 'user_wallet_id'                => $output['wallet']->id,
                 'payment_gateway_currency_id'   => $output['currency']->id,
                 'type'                          => $output['type'],
@@ -374,6 +383,95 @@ trait Volt{
      * @param \App\Models\Admin\PaymentGateway $gateway
      */
     public function voltCallbackResponse(array $response_data, PaymentGatewayModel $gateway){
-        
+        $output = $this->output;
+        $reference = $response_data['reference'];
+        $status = $response_data['status'];
+
+        //verify signature START -----
+        $credentials = $this->getVoltCredentials(['gateway' => $gateway]);
+        $notification_secret = $credentials->notification_secret;
+
+        $user_agent = request()->header('user-agent') ?? '';
+        $volt_timed = request()->header('x-volt-timed') ?? '';
+        $volt_signed = request()->header('x-volt-signed') ?? '';
+        $body = request()->getContent() ?? '';
+
+        preg_match('/Volt\/([\d.]+)/', $user_agent, $matches);
+        $version = $matches[1] ?? '';
+        $check_string = "{$body}|{$volt_timed}|{$version}";
+        $hash = hash_hmac('sha256', $check_string, $notification_secret);
+
+        if($hash != $volt_signed){
+            return false;
+        }
+        // verify signature END -----------------------------
+
+        $temp_data = TemporaryData::where('identifier', $reference)->first();
+        // if transaction is already exists need to update status, balance & response data
+        $transaction = Transaction::where('callback_ref', $reference)->first();
+        if($temp_data){
+            $gateway_currency_id = $temp_data->data->currency ?? null;
+            $gateway_currency = PaymentGatewayCurrency::find($gateway_currency_id);
+            if($gateway_currency){
+                $requested_amount = $temp_data['data']->amount->requested_amount ?? 0;
+                $validator_data = [
+                    $this->currency_input_name      => $gateway_currency->alias,
+                    $this->amount_input             => $requested_amount
+                ];
+                $get_wallet_model = PaymentGatewayConst::registerWallet()[$temp_data->data->creator_guard];
+                $user_wallet = $get_wallet_model::find($temp_data->data->wallet_id);
+                $this->predefined_user_wallet = $user_wallet;
+                $this->predefined_guard = $user_wallet->user->modelGuardName();
+                $this->predefined_user = $user_wallet->user;
+                $this->output['tempData']  = $temp_data;
+            }
+            $this->request_data = $validator_data;
+            $this->gateway();
+        }
+
+        $output = $this->output;
+        $output['callback_ref'] = $reference;
+        $output['capture']      = $response_data;
+
+        if($transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS){
+            $update_data = json_decode(json_encode($transaction->details),true);
+            $update_data['gateway_response']    = $response_data;
+
+            if($status == "COMPLETED"){
+                $transaction->update([
+                    'status'    => PaymentGatewayConst::STATUSSUCCESS,
+                    'details'   => $update_data
+                ]);
+                $this->updateWalletBalanceVolt($output);
+            }elseif($status == "PENDING"){
+                $transaction->update([
+                    'status'        => PaymentGatewayConst::STATUSPENDING,
+                    'details'       => $update_data
+                ]);
+            }else{
+                $transaction->update([
+                    'status'        => PaymentGatewayConst::STATUSREJECTED,
+                    'details'       => $update_data
+                ]);
+            }
+
+        }
+
+        if(!$transaction){
+            if($status == "COMPLETED"){
+                $this->createVoltTransaction($output, PaymentGatewayConst::STATUSSUCCESS, false);
+            }elseif($status == "PENDING"){
+                $this->createVoltTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
+            }else{
+                $this->createVoltTransaction($output, PaymentGatewayConst::STATUSREJECTED, false);
+            }
+        }
+    }
+
+    //for api
+    public function voltInitApi($output = null){
+        if(!$output) $output = $this->output;
+        $credentials = $this->getVoltCredentials($output);
+        return $this->createVoltCheckout($credentials, $output);
     }
 }
