@@ -21,6 +21,7 @@ use Database\Seeders\Admin\CashPickup;
 use Database\Seeders\Admin\CountryRestrictionSeeder;
 use Database\Seeders\Admin\GatewayApiSeeder;
 use Database\Seeders\Admin\GiftCardApiSeeder;
+use Database\Seeders\Admin\KycApiSeeder;
 use Database\Seeders\Admin\LanguageSeeder;
 use Database\Seeders\Admin\MerchantConfigurationSeeder;
 use Database\Seeders\Admin\ModuleSettingSeeder;
@@ -28,6 +29,7 @@ use Database\Seeders\Admin\OnboardScreenSeeder;
 use Database\Seeders\Admin\PaymentGatewaySeeder;
 use Database\Seeders\Admin\ReceiverCountry;
 use Database\Seeders\Admin\ReloadlyTopUpSeeder;
+use Database\Seeders\Admin\RewardSystemSeeder;
 use Database\Seeders\Admin\RoleSeeder;
 use Database\Seeders\Admin\SetupEmailSeeder;
 use Database\Seeders\Admin\SetupPageSeeder;
@@ -84,6 +86,8 @@ class DatabaseSeeder extends Seeder
             MerchantConfigurationSeeder::class,
             ModuleSettingSeeder::class,
             GatewayApiSeeder::class,
+            KycApiSeeder::class,
+            RewardSystemSeeder::class,
             //user
             UserSeeder::class,
             UserWalletSeeder::class,
@@ -130,6 +134,8 @@ class DatabaseSeeder extends Seeder
         //     MerchantConfigurationSeeder::class,
         //     ModuleSettingSeeder::class,
         //     GatewayApiSeeder::class,
+        //     KycApiSeeder::class,
+        //     RewardSystemSeeder::class,
         //     //merchant
         //     MerchantSeeder::class,
         //     MerchantWalletSeeder::class,

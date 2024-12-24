@@ -37,4 +37,5 @@ Route::get("file/download/{path_source}/{name}",function($path_source,$file_name
 //Flutterwave withdraw callback url
 Route::controller(GlobalController::class)->group(function(){
     Route::post('flutterwave/withdraw_webhooks','webHookResponse')->name('webhook.response')->withoutMiddleware(['web']);
+    Route::post('digitalid/kyc-verification-status', 'kycWebhookResponse')->name('digitalid.webhook.response')->withoutMiddleware(['web']);
 });

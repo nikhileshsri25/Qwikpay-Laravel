@@ -23,7 +23,6 @@
         @endphp
         <div class="sidebar-menu-wrapper">
             <ul class="sidebar-menu">
-
                 @include('admin.components.side-nav.link',[
                     'route'     => 'admin.dashboard',
                     'title'     => "Dashboard",
@@ -49,11 +48,11 @@
                             'route'     => "admin.trx.settings.index",
                             'icon'      => "menu-icon las la-hand-holding-usd",
                         ],
-                        // [
-                        //     'title'     => "Virtual Card Api",
-                        //     'route'     => "admin.virtual.card.api",
-                        //     'icon'      => "menu-icon las la-wallet",
-                        // ],
+                        [
+                            'title'     => "Reward System",
+                            'route'     => "admin.reward.system.index",
+                            'icon'      => "menu-icon las la-wallet",
+                        ],
                         // [
                         //     'title'     => "PayLink Api",
                         //     'route'     => "admin.gateway.api.index",
@@ -63,6 +62,11 @@
                             'title'     => __("Gift Card Api"),
                             'route'     => "admin.gift.card.index",
                             'icon'      => "menu-icon las la-gift",
+                        ],
+                        [
+                            'title'     => __("KYC Api"),
+                            'route'     => "admin.kyc.api.index",
+                            'icon'      => "menu-icon las la-code",
                         ],
                     ]
                 ])

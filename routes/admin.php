@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\CountryRestrictionController;
 use App\Http\Controllers\Admin\CryptoAssetController;
 use App\Http\Controllers\Admin\ExtensionsController;
 use App\Http\Controllers\Admin\GatewayApiController;
+use App\Http\Controllers\Admin\KycApiController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\MakePaymentController;
 use App\Http\Controllers\Admin\MerchantCareController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Admin\ProfitLogsController;
 use App\Http\Controllers\Admin\PushNotificationController;
 use App\Http\Controllers\Admin\RemitanceController;
 use App\Http\Controllers\Admin\RequestMoneyController;
+use App\Http\Controllers\Admin\RewardSystemController;
 use App\Http\Controllers\Admin\SendMoneyController;
 use App\Http\Controllers\Admin\ServerInfoController;
 use App\Http\Controllers\Admin\SetupBillPayController;
@@ -95,6 +97,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('index', 'index')->name('index');
         Route::put('charges/update', 'trxChargeUpdate')->name('charges.update');
     });
+
+    //reward system
+    Route::controller(RewardSystemController::class)->prefix('reward-system')->name('reward.system.')->group(function () {
+        Route::get('index', 'index')->name('index');
+        Route::put('update', 'updateSystem')->name('update');
+    });
     // virtual card api
     // Route::controller(VirtualCardController::class)->prefix('virtual-card')->name('virtual.card.')->group(function () {
     //     Route::get('api/settings', 'cardApi')->name('api');
@@ -106,6 +114,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::controller(GiftCardController::class)->prefix('gift-card')->name('gift.card.')->group(function () {
         Route::get('api/settings', 'index')->name('index');
         Route::put('api/update', 'updateCredentials')->name('api.update');
+    });
+
+    //Kyc Api
+    Route::controller(KycApiController::class)->prefix('kyc-api')->name('kyc.api.')->group(function () {
+        Route::get('api/settings', 'index')->name('index');
+        Route::put('api/update', 'updateCredentials')->name('update');
     });
     //PayLink Link Api
     // Route::controller(GatewayApiController::class)->prefix('gateway-api')->name('gateway.api.')->group(function () {

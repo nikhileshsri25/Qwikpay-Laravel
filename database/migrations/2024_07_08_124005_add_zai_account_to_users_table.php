@@ -23,6 +23,7 @@ return new class extends Migration
             $table->longText('zai_payid')->nullable();
             $table->string('zai_wallet_reference')->nullable();
             $table->string('uid')->nullable();
+            $table->decimal('reward_point', 28, 8)->nullable();
         });
     }
 

@@ -168,5 +168,8 @@ class GlobalController extends Controller
         logger("Mobile Top Up Success!", ['custom_identifier' => $custom_identifier, 'status' => $response_data ['data']['status']]);
     }
 
+    public function kycWebhookResponse(Request $request){
+        $response_data = $request->all();
+    }
 
 }

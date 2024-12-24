@@ -2,29 +2,34 @@
 
 namespace App\Http\Controllers\User\Auth;
 
-use App\Http\Controllers\Controller;
+use Exception;
+use Carbon\Carbon;
+use App\Models\User;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+use Illuminate\Support\Arr;
+use App\Models\Admin\KycApi;
+use Illuminate\Http\Request;
 use App\Constants\GlobalConst;
 use App\Models\Admin\SetupKyc;
-use App\Providers\Admin\BasicSettingsProvider;
-use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\RegistersUsers;
-use Illuminate\Support\Arr;
+use App\Models\UserAuthorization;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Traits\User\RegisteredUsers;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Session;
+use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Auth\Events\Registered;
-use App\Models\User;
-use App\Models\UserAuthorization;
-use App\Notifications\User\Auth\SendVerifyCode;
-use App\Traits\User\RegisteredUsers;
-use App\Traits\AdminNotifications\AuthNotifications;
-use Exception;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
-use App\Traits\ControlDynamicInputFields;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Http\Client\Exception\RequestException;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Session;
+use App\Providers\Admin\BasicSettingsProvider;
+use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Validation\ValidationException;
+use App\Notifications\User\Auth\SendVerifyCode;
+use App\Traits\AdminNotifications\AuthNotifications;
 
 class RegisterController extends Controller
 {
@@ -100,7 +105,7 @@ class RegisterController extends Controller
         try {
             if ($basic_settings->email_verification == false) {
                 Session::put('register_email', $validated['email']);
-                return redirect()->route("user.register.kyc");
+                return redirect()->route("user.register.form");
             }
             DB::table("user_authorizations")->insert($data);
             Session::put('register_email', $validated['email']);
@@ -142,7 +147,7 @@ class RegisterController extends Controller
             return redirect()->route('user.register')->with(['error' => [__('Something went wrong! Please try again.')]]);
         }
 
-        return redirect()->route("user.register.kyc")->with(['success' => [__('Otp successfully verified')]]);
+        return redirect()->route("user.register.form")->with(['success' => [__('Otp successfully verified')]]);
     }
     public function resendCode()
     {
@@ -184,29 +189,22 @@ class RegisterController extends Controller
         }
         return redirect()->route('user.email.verify', $data['token'])->with(['success' => [__('Verification code resend success')]]);
     }
-    public function registerKyc(Request $request)
+    public function registerView(Request $request)
     {
         $basic_settings   = $this->basic_settings;
         $email =   session()->get('register_email');
         if ($email == null) {
             return redirect()->route('user.register');
         }
-        $kyc_fields = [];
-        if ($basic_settings->kyc_verification == true) {
-            $user_kyc = SetupKyc::userKyc()->first();
-            if (!$user_kyc) return back();
-            $kyc_data = $user_kyc->fields;
-            $kyc_fields = [];
-            if ($kyc_data) {
-                $kyc_fields = array_reverse($kyc_data);
-            }
-        }
 
-        $page_title = __("User Registration KYC");
+
+
+        $page_title = __("User Registration");
         return view('user.auth.register-kyc', compact(
             'page_title',
             'email',
-            'kyc_fields'
+            // 'api',
+            // 'url'
 
         ));
     }
@@ -222,12 +220,6 @@ class RegisterController extends Controller
     {
         $basic_settings             = $this->basic_settings;
         $validated = $this->validator($request->all())->validate();
-        if ($basic_settings->kyc_verification == true) {
-            $user_kyc_fields = SetupKyc::userKyc()->first()->fields ?? [];
-            $validation_rules = $this->generateValidationRules($user_kyc_fields);
-            $kyc_validated = Validator::make($request->all(), $validation_rules)->validate();
-            $get_values = $this->registerPlaceValueWithFields($user_kyc_fields, $kyc_validated);
-        }
 
         try {
             $validated['phone_code'] = get_country_phone_code($validated['country']);
@@ -269,33 +261,56 @@ class RegisterController extends Controller
             'address' => '',
         ];
         $data = event(new Registered($user = $this->create($validated)));
-        if ($data && $basic_settings->kyc_verification == true) {
-            $create = [
-                'user_id'       => $user->id,
-                'data'          => json_encode($get_values),
-                'created_at'    => now(),
-            ];
-
-            DB::beginTransaction();
-            try {
-                DB::table('user_kyc_data')->updateOrInsert(["user_id" => $user->id], $create);
-                $user->update([
-                    'kyc_verified'  => GlobalConst::PENDING,
-                ]);
-                DB::commit();
-            } catch (Exception $e) {
-                DB::rollBack();
-                $user->update([
-                    'kyc_verified'  => GlobalConst::DEFAULT,
-                ]);
-
-                return back()->with(['error' => [__('Something went wrong! Please try again.')]]);
-            }
-        }
         $request->session()->forget('register_info');
         $this->guard()->login($user);
-
         return $this->registered($request, $user);
+    }
+
+
+    public function verifyKyc()
+    {
+        $basic_settings   = $this->basic_settings;
+        $page_title = __("Verify Kyc");
+        if ($basic_settings->kyc_verification == true) {
+            $api = KycApi::first();
+            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
+        }
+
+        return view('user.auth.kyc-verification', compact(
+            'page_title',
+            'api',
+            'url'
+        ));
+    }
+
+    public function submitKyc(Request $request)
+    {
+        $basic_settings   = $this->basic_settings;
+        if ($basic_settings->kyc_verification == true) {
+            $data = $request->all();
+            $api = KycApi::first();
+            $api_url = $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url;
+            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
+            $raw_key = $api->credentials->public_key;
+            $client_id = $api->credentials->client_id;
+            $client_secret = $api->credentials->client_secret;
+            $token = base64_encode($client_id . ':' . $client_secret);
+            $redirectUri = $url . '/oauth2/echo';
+            $grantType = 'authorization_code';
+            $grantCode = $data['code'];
+            $formatted_key = chunk_split($raw_key, 64, "\n");
+            $public_key = "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
+            $response = Http::asForm()->withHeaders([
+                'Authorization' => "Basic $token"
+            ])->post("$api_url/oauth2/token", [
+                'redirect_uri' => $redirectUri,
+                'grant_type' => $grantType,
+                'code' => $grantCode,
+            ]);
+
+            $decoded = JWT::decode($response['id_token'], new Key($public_key, 'RS256'));
+            dd($response->json(),$decoded);
+        }
     }
 
 
@@ -386,9 +401,13 @@ class RegisterController extends Controller
      */
     protected function registered(Request $request, $user)
     {
+        $basic_settings = $this->basic_settings;
         $user->createQr();
         $this->createUserWallets($user);
         $this->registerNotificationToAdmin($user);
+        if ($basic_settings->kyc_verification == true) {
+            return redirect()->route('user.kyc');
+        }
         return redirect()->intended(route('user.dashboard'));
     }
 }

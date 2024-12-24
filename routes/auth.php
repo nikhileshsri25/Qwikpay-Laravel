@@ -47,7 +47,9 @@ Route::name('user.')->group(function(){
     Route::get('email/verify/{token}',[AuthorizationController::class,"showMailFormBeforRegister"])->name('email.verify')->middleware(['user.registration.permission']);
     Route::post('verify/code/{token}',[UserRegisterController::class,"verifyCode"])->name('verify.code')->middleware(['user.registration.permission']);
     Route::get('resend/code',[UserRegisterController::class,"resendCode"])->name('resend.code')->middleware(['user.registration.permission']);
-    Route::get('register/kyc',[UserRegisterController::class,"registerKyc"])->name('register.kyc')->middleware(['user.registration.permission']);
+    Route::get('register/form',[UserRegisterController::class,"registerView"])->name('register.form')->middleware(['user.registration.permission']);
+    Route::get('verify/kyc',[UserRegisterController::class,"verifyKyc"])->name('kyc')->middleware(['user.registration.permission']);
+    Route::post('submit/kyc',[UserRegisterController::class,"submitKyc"])->name('kyc.submit')->middleware(['user.registration.permission']);
 
     // recovery password by email
     Route::controller(UserForgotPasswordController::class)->prefix("password")->name("password.")->group(function(){
