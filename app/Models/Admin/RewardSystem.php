@@ -12,8 +12,8 @@ class RewardSystem extends Model
 
     protected $casts = [
         'reward_rate'       => 'double',
-        'redeem_rate'       => 'double',
-        'min_limit'         => 'double'
+        'min_limit'         => 'double',
+        'redeem_link'       => 'string'
     ];
 
 }

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->decimal('reward_rate', 28, 8)->default(0);
             $table->decimal('min_limit', 28, 8)->default(0);
-            $table->decimal('redeem_rate', 28, 8)->default(0);
+            $table->string('redeem_link')->nullable();
             $table->timestamps();
         });
     }

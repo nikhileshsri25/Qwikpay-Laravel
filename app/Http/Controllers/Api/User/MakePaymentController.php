@@ -48,7 +48,7 @@ class MakePaymentController extends Controller
                 'percent_charge' => getAmount($data->percent_charge, 2),
                 'min_limit' => getAmount($data->min_limit, 2),
                 'max_limit' => getAmount($data->max_limit, 2),
-                'reward_rate' => get_amount($reward_setting->reward_rate, 2),
+                'reward_rate' => getAmount($reward_setting->reward_rate,2),
             ];
         })->first();
         $transactions = Transaction::auth()->makePayment()->latest()->take(10)->get()->map(function ($item) {
@@ -173,7 +173,7 @@ class MakePaymentController extends Controller
         $reward_setting = RewardSystem::first();
         $user = auth()->user();
         $amount = $request->amount;
-        $reward_point = $amount * $reward_setting->reward_rate ?? 0;
+        $reward_point = $amount * $reward_setting->reward_rate;
         $makePaymentCharge = TransactionSetting::where('slug', 'make-payment')->where('status', 1)->first();
         $userWallet = UserWallet::where('user_id', $user->id)->active()->first();
         if (!$userWallet) {
@@ -227,10 +227,10 @@ class MakePaymentController extends Controller
 
             $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
             $user->update([
-                'reward_point'  => $reward_point,
+                'reward_point'  => $user->reward_point + $reward_point,
             ]);
             if ($sender) {
-                $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver);
+                $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver, $reward_point);
             }
             try {
                 if ($basic_setting->email_notification == true) {
@@ -311,7 +311,7 @@ class MakePaymentController extends Controller
             'balance'   => $afterCharge,
         ]);
     }
-    public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver)
+    public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver, $reward_point)
     {
         DB::beginTransaction();
         try {
@@ -320,6 +320,7 @@ class MakePaymentController extends Controller
                 'percent_charge'    => $percent_charge,
                 'fixed_charge'      => $fixedCharge,
                 'total_charge'      => $total_charge,
+                'reward_point'      => $reward_point,
                 'created_at'        => now(),
             ]);
             DB::commit();

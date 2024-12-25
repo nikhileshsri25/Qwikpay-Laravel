@@ -16,8 +16,8 @@ class RewardSystemSeeder extends Seeder
     public function run()
     {
         $reward_systems = array(
-            array('id' => '1','reward_rate' => '1.00000000','min_limit' => '10.00000000','redeem_rate' => '1.00000000','created_at' => now(),'updated_at' => now())
-          );
+            array('id' => '1','reward_rate' => '1.00000000','min_limit' => '10.00000000','redeem_link' => 'https://rewards.qwikpay.com.au/','created_at' => now(),'updated_at' => now())
+        );
 
         RewardSystem::insert($reward_systems);
     }

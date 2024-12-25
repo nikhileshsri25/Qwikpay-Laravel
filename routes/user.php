@@ -25,6 +25,7 @@ use App\Http\Controllers\User\PaymentLinkController;
 use App\Http\Controllers\User\TransactionController;
 use App\Http\Controllers\User\VirtualcardController;
 use App\Http\Controllers\User\ReceiveMoneyController;
+use App\Http\Controllers\User\RewardPointController;
 use App\Http\Controllers\User\StripeVirtualController;
 use App\Http\Controllers\User\StrowalletVirtualController;
 use App\Http\Controllers\User\SudoVirtualCardController;
@@ -81,6 +82,12 @@ Route::prefix("user")->name("user.")->group(function(){
             Route::get('/','index')->name('index');
             Route::post('confirmed','confirmed')->name('confirmed')->middleware("kyc.verification.guard");
             Route::post('check/agent','checkAgent')->name('check');
+        });
+    });
+    //Reward Point
+    Route::middleware('module:reward-system')->group(function(){
+        Route::controller(RewardPointController::class)->prefix('reward-point')->name('reward.point.')->group(function(){
+            Route::get('/','index')->name('index');
         });
     });
      //Receive Money

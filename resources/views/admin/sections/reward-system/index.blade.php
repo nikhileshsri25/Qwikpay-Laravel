@@ -51,12 +51,8 @@
                             </div>
                             <div class="col-xxl-4 col-xl-4 col-lg-4 form-group">
                                 <div class="form-group">
-                                    <label>{{ __("Redeem Rate") }}</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text append ">1 &nbsp; <span class="default-currency">{{ get_default_currency_code($default_currency) }}</span> = </span>
-                                        <input type="te" class="form--control" value="{{ old("redeem_rate", $settings->redeem_rate) }}" name="redeem_rate">
-                                        <span class="input-group-text">{{ __("Point") }}</span>
-                                    </div>
+                                    <label for="">{{ __("Redeem Link") }}*</label>
+                                    <input type="text" class="form--control" name="redeem_link" value="{{ old("redeem_link",$settings->redeem_link ?? "") }}">
                                 </div>
                             </div>
                         </div>

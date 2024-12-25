@@ -346,6 +346,21 @@
                             <div class="preview-list-left">
                                 <div class="preview-list-user-wrapper">
                                     <div class="preview-list-user-icon">
+                                        <i class="las la-hand-point-up"></i>
+                                    </div>
+                                    <div class="preview-list-user-content">
+                                        <span>{{ __("Reward Point") }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preview-list-right">
+                                <span>{{ get_amount($item->charge->reward_point,'') }}</span>
+                            </div>
+                        </div>
+                        <div class="preview-list-item">
+                            <div class="preview-list-left">
+                                <div class="preview-list-user-wrapper">
+                                    <div class="preview-list-user-icon">
                                         <i class="lab la-get-pocket"></i>
                                     </div>
                                     <div class="preview-list-user-content">

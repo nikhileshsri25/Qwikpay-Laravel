@@ -62,7 +62,7 @@ class MakePaymentController extends Controller
         $reward_setting = RewardSystem::first();
         $user = userGuard()['user'];
         $amount = $request->amount;
-        $reward_point = $amount * $reward_setting->reward_rate ?? 0;
+        $reward_point = $amount * $reward_setting->reward_rate;
         $makePaymentCharge = TransactionSetting::where('slug', 'make-payment')->where('status', 1)->first();
         $userWallet = UserWallet::where('user_id', $user->id)->first();
         if (!$userWallet) {
@@ -101,10 +101,10 @@ class MakePaymentController extends Controller
             $trx_id = $this->trx_id;
             $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
             $user->update([
-                'reward_point'  => $reward_point,
+                'reward_point'  => $user->reward_point + $reward_point,
             ]);
             if ($sender) {
-                $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver);
+                $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver, $reward_point);
             }
             //Sender notifications
             try {
@@ -193,7 +193,7 @@ class MakePaymentController extends Controller
             'balance'   => $afterCharge,
         ]);
     }
-    public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver)
+    public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver, $reward_point)
     {
         DB::beginTransaction();
         try {
@@ -202,6 +202,7 @@ class MakePaymentController extends Controller
                 'percent_charge'    => $percent_charge,
                 'fixed_charge'      => $fixedCharge,
                 'total_charge'      => $total_charge,
+                'reward_point'      => $reward_point,
                 'created_at'        => now(),
             ]);
             DB::commit();

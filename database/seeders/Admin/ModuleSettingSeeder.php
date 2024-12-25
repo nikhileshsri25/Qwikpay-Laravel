@@ -6,6 +6,7 @@ use App\Constants\ModuleSetting;
 use App\Models\Admin\ModuleSetting as AdminModuleSetting;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use PhpParser\Node\Expr\AssignOp\Mod;
 
 class ModuleSettingSeeder extends Seeder
 {
@@ -28,6 +29,7 @@ class ModuleSettingSeeder extends Seeder
             ModuleSetting::BILL_PAY                 => 'Bill Pay',
             ModuleSetting::MOBILE_TOPUP             => 'Mobile Topup',
             ModuleSetting::REQUEST_MONEY            => 'Request Money',
+            ModuleSetting::REWARD_SYSTEM            => 'Reward System',
             ModuleSetting::PAY_LINK                 => 'Pay Link',
             ModuleSetting::AGENTMONEYOUT            => 'Money Out',
             ModuleSetting::GIFTCARDS                => 'Gift Cards',
@@ -39,7 +41,13 @@ class ModuleSettingSeeder extends Seeder
                 'admin_id'          => 1,
                 'slug'              => $slug,
                 'user_type'         => "USER",
-                'status'            => true,
+                'status'            => in_array($slug, [
+                    ModuleSetting::VIRTUAL_CARD,
+                    ModuleSetting::BILL_PAY,
+                    ModuleSetting::MOBILE_TOPUP,
+                    ModuleSetting::PAY_LINK,
+                    ModuleSetting::REMITTANCE_MONEY
+                ]) ? false : true,
                 'created_at'        => now(),
             ];
         }

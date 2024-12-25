@@ -19,6 +19,22 @@
                             <span class="menu-title">{{ __("Dashboard") }}</span>
                         </a>
                     </li>
+                    @if(module_access('reward-system',$module)->status)
+                    <li class="sidebar-menu-item">
+                        <a href="{{ setRoute('user.reward.point.index') }}">
+                            <i class="menu-icon fas fa-hand-point-up"></i>
+                            <span class="menu-title">{{ __("Reward System") }}</span>
+                        </a>
+                    </li>
+                    @endif
+                    @if(module_access('send-money',$module)->status)
+                    <li class="sidebar-menu-item">
+                        <a href="{{ setRoute('user.send.money.index') }}">
+                            <i class="menu-icon fas fa-paper-plane"></i>
+                            <span class="menu-title">{{ __("Send Money") }}</span>
+                        </a>
+                    </li>
+                    @endif
                     @if(module_access('send-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.send.money.index') }}">

@@ -13,6 +13,7 @@ class TransactionCharge extends Model
         'percent_charge' => 'double',
         'fixed_charge' => 'double',
         'total_charge' => 'double',
+        'reward_point' => 'double'
     ];
 
     public function transactions()

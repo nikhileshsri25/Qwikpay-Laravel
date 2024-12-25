@@ -19,6 +19,7 @@ return new class extends Migration
             $table->decimal('percent_charge', 28, 8)->default(0);
             $table->decimal('fixed_charge', 28, 8)->default(0);
             $table->decimal('total_charge', 28, 8)->default(0);
+            $table->decimal('reward_point', 28, 8)->default(0);
             $table->timestamps();
 
             $table->foreign("transaction_id")->references("id")->on("transactions")->onDelete("cascade")->onUpdate("cascade");

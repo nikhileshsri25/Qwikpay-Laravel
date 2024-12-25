@@ -21,7 +21,7 @@ class RewardSystemController extends Controller
     public function updateSystem(Request $request){
         $validator = Validator::make($request->all(), [
             'reward_rate'               => 'required|numeric',
-            'redeem_rate'               => 'required|numeric',
+            'redeem_link'               => 'required|url',
             'min_limit'                 => 'required|numeric'
         ]);
 
