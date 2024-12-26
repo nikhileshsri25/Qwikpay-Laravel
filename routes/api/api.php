@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\User\TransactionController;
 use App\Http\Controllers\Api\User\UserController;
 use App\Http\Controllers\Api\User\VirtualCardController;
 use App\Http\Controllers\Api\User\RequestMoneyController;
+use App\Http\Controllers\Api\User\RewardPointController;
 use App\Http\Controllers\Api\User\StrowalletVirtualCardController;
 use App\Http\Controllers\Api\User\ZaiAccountController;
 use App\Http\Helpers\Api\Helpers;
@@ -53,7 +54,7 @@ Route::get('/clear-cache', function() {
 Route::get('get/basic/data', function() {
     $basic_settings = BasicSettingsProvider::get();
     $user_kyc = SetupKyc::userKyc()->first();
-    $data =[
+    $data = [
         'email_verification' => $basic_settings->email_verification,
         'kyc_verification' => $basic_settings->kyc_verification,
         'mobile_code' => getDialCode(),
@@ -88,6 +89,8 @@ Route::prefix('user')->group(function(){
     });
 
     Route::post('register',[LoginController::class,'register'])->middleware(['user.registration.permission']);
+    Route::get('kyc/form', [LoginController::class,'kycForm'])->name('api.user.kyc.form')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    Route::post('kyc/form/verification', [LoginController::class,'kycFormSubmit'])->name('api.user.kyc.submit')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
     Route::post('login',[LoginController::class,'login']);
 
     //forget password for email
@@ -207,6 +210,10 @@ Route::prefix('user')->group(function(){
                 Route::get('/','index');
             });
 
+            //Reward Point
+            Route::controller(RewardPointController::class)->prefix('reward-point')->group(function (){
+                Route::get('/','index');
+            });
             //zai account
             Route::controller(ZaiAccountController::class)->prefix('zai-account')->group(function(){
                 Route::get('info','index');

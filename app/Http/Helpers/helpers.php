@@ -1874,9 +1874,7 @@ function get_gateway_image($gateway_id){
     }else{
         $image = files_asset_path('profile-default');
     }
-
     return $image;
-
 }
 function get_gateway_name($gateway_id){
     $gateway = PaymentGateway::where('id',$gateway_id)->first();

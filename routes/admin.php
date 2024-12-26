@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\PaymentLinkController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProfitLogsController;
 use App\Http\Controllers\Admin\PushNotificationController;
+use App\Http\Controllers\Admin\ReferralSettingsController;
 use App\Http\Controllers\Admin\RemitanceController;
 use App\Http\Controllers\Admin\RequestMoneyController;
 use App\Http\Controllers\Admin\RewardSystemController;
@@ -102,6 +103,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::controller(RewardSystemController::class)->prefix('reward-system')->name('reward.system.')->group(function () {
         Route::get('index', 'index')->name('index');
         Route::put('update', 'updateSystem')->name('update');
+    });
+
+    //Referral Settings
+    Route::controller(ReferralSettingsController::class)->prefix('referral-settings')->name('referral.settings.')->group(function () {
+        Route::get('index', 'index')->name('index');
+        Route::put('update', 'updateSettings')->name('update');
     });
     // virtual card api
     // Route::controller(VirtualCardController::class)->prefix('virtual-card')->name('virtual.card.')->group(function () {

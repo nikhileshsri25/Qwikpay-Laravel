@@ -35,14 +35,6 @@
                         </a>
                     </li>
                     @endif
-                    @if(module_access('send-money',$module)->status)
-                    <li class="sidebar-menu-item">
-                        <a href="{{ setRoute('user.send.money.index') }}">
-                            <i class="menu-icon fas fa-paper-plane"></i>
-                            <span class="menu-title">{{ __("Send Money") }}</span>
-                        </a>
-                    </li>
-                    @endif
                     @if(module_access('receive-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.receive.money.index') }}">

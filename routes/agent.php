@@ -86,7 +86,6 @@ Route::prefix("agent")->name("agent.")->group(function(){
                 Route::post('check-operator','checkOperator')->name('check.operator');
                 Route::post('pay','payAutomatic')->name('pay')->middleware('kyc.verification.guard');
             });
-
         });
     });
 

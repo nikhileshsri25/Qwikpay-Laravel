@@ -28,6 +28,7 @@ use Database\Seeders\Admin\ModuleSettingSeeder;
 use Database\Seeders\Admin\OnboardScreenSeeder;
 use Database\Seeders\Admin\PaymentGatewaySeeder;
 use Database\Seeders\Admin\ReceiverCountry;
+use Database\Seeders\Admin\ReferralSettingsSeeder;
 use Database\Seeders\Admin\ReloadlyTopUpSeeder;
 use Database\Seeders\Admin\RewardSystemSeeder;
 use Database\Seeders\Admin\RoleSeeder;
@@ -88,6 +89,7 @@ class DatabaseSeeder extends Seeder
             GatewayApiSeeder::class,
             KycApiSeeder::class,
             RewardSystemSeeder::class,
+            ReferralSettingsSeeder::class,
             //user
             UserSeeder::class,
             UserWalletSeeder::class,

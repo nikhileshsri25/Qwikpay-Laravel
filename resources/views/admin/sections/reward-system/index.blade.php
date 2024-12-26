@@ -31,10 +31,10 @@
                         <div class="row">
                             <div class="col-xxl-4 col-xl-4 col-lg-4 form-group">
                                 <div class="form-group">
-                                    <label>{{ __("Reward Rate") }}</label>
+                                    <label>{{ __("Reward Rate") }}*</label>
                                     <div class="input-group">
                                         <span class="input-group-text append ">1 &nbsp; <span class="default-currency">{{ get_default_currency_code($default_currency) }}</span> = </span>
-                                        <input type="te" class="form--control" value="{{ old("reward_rate", $settings->reward_rate) }}" name="reward_rate">
+                                        <input type="text" class="form--control" value="{{ old("reward_rate", $settings->reward_rate) }}" name="reward_rate">
                                         <span class="input-group-text">{{ __("Point") }}</span>
                                     </div>
                                 </div>
@@ -42,7 +42,7 @@
                             <div class="col-xxl-4 col-xl-4 col-lg-4 form-group">
                                 <div class="form-group">
                                     @include('admin.components.form.input-amount',[
-                                        'label'         => __("Minimum Limit"),
+                                        'label'         => __("Minimum Limit").'*',
                                         'name'          => "min_limit",
                                         'value'         => old("min_limit",$settings->min_limit),
                                         'currency'      => get_default_currency_code(),

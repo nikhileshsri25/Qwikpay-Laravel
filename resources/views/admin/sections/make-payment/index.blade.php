@@ -39,6 +39,7 @@
                         <th>{{ __("Receiver") }}</th>
                         <th>{{ __("Sender Amount") }}</th>
                         <th>{{ __("Receiver Amount") }}</th>
+                        <th>{{ __("Reward Point") }}</th>
                         <th>{{ __("charge") }}</th>
                         <th>{{ __("Payable") }}</th>
                         <th>{{ __(("Status")) }}</th>
@@ -63,6 +64,7 @@
                             </td>
                             <td>{{ get_amount($item->request_amount,get_default_currency_code(),2) }}</td>
                             <td>{{ get_amount($item->request_amount,get_default_currency_code(),2) }}</td>
+                            <td>{{ get_amount($item->charge->reward_point) }}</td>
                             <td>{{ get_amount($item->charge->total_charge,get_default_currency_code(),2) }}</td>
                             <td>{{ get_amount($item->payable,get_default_currency_code(),2) }}</td>
                             <td>
@@ -72,7 +74,7 @@
 
                         </tr>
                     @empty
-                         @include('admin.components.alerts.empty',['colspan' => 11])
+                         @include('admin.components.alerts.empty',['colspan' => 12])
                     @endforelse
                 </tbody>
             </table>

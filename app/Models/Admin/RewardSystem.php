@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class RewardSystem extends Model
 {
     use HasFactory;
+
     protected $guarded = ['id'];
 
     protected $casts = [

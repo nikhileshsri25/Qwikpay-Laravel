@@ -48,10 +48,20 @@
                             'route'     => "admin.trx.settings.index",
                             'icon'      => "menu-icon las la-hand-holding-usd",
                         ],
+                        // [
+                        //     'title'     => "Virtual Card Api",
+                        //     'route'     => "admin.virtual.card.api",
+                        //     'icon'      => "menu-icon las la-wallet",
+                        // ],
                         [
-                            'title'     => "Reward System",
+                            'title'     => __("Reward System"),
                             'route'     => "admin.reward.system.index",
                             'icon'      => "menu-icon las la-wallet",
+                        ],
+                        [
+                            'title'     => __("Referral Settings"),
+                            'route'     => "admin.referral.settings.index",
+                            'icon'      => "menu-icon las la-network-wired",
                         ],
                         // [
                         //     'title'     => "PayLink Api",

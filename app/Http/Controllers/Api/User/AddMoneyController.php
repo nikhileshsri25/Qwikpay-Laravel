@@ -232,7 +232,7 @@ class AddMoneyController extends Controller
                         'method' => "get",
                     ];
                     $message =  ['success'=>[__('Add Money Inserted Successfully')]];
-                    return Helpers::success($message, $data);
+                    return Helpers::success($data, $message);
                 }elseif($temData->type == PaymentGatewayConst::COINGATE) {
                     $payment_informations =[
                         'trx' =>  $temData->identifier,
