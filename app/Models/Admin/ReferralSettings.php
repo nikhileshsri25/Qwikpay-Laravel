@@ -14,6 +14,7 @@ class ReferralSettings extends Model
     protected $casts = [
         'load_amount' => 'double',
         'require_transactions' => 'double',
-        'per_trx_min_amount' => 'double'
+        'per_trx_min_amount' => 'double',
+        'refer_bonus' => 'double',
     ];
 }

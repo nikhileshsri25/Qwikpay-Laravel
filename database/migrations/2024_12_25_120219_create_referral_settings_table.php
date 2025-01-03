@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('load_amount', 28,8)->default(0);
             $table->decimal('require_transactions', 28,8)->default(0);
             $table->decimal('per_trx_min_amount', 28,8)->default(0);
+            $table->decimal('refer_bonus', 28,8)->default(0);
             $table->timestamps();
         });
     }

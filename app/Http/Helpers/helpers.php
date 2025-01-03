@@ -1442,9 +1442,9 @@ function generate_random_string($length) {
 }
 
 
-function generate_random_string_number($length = 12)
+function generate_random_string_number($length = 12, $prefix = "")
 {
-    $characters = 'ABCDEFGHJKMNOPQRSTUVWXYZ123456789abcdefghijklmnopqrstuvwxyz';
+    $characters = 'ABCDEFGHJKMNOPQRSTUVWXYZ123456789';
     $charactersLength = strlen($characters);
     $randomString = '';
     for ($i = 0; $i < $length; $i++) {
@@ -1453,16 +1453,17 @@ function generate_random_string_number($length = 12)
     return $randomString;
 }
 
-function generate_unique_string($table,$column,$length = 10) {
-    do{
-       $generate_rand_string = generate_random_string_number($length);
-       $unique = DB::table($table)->where($column,$generate_rand_string)->exists();
-       $loop = false;
-       if($unique) {
-        $loop = true;
-       }
-       $unique_string = $generate_rand_string;
-    }while($loop);
+function generate_unique_string($table, $column, $length = 10, $prefix = "")
+{
+    do {
+        $generate_rand_string = generate_random_string_number($length, $prefix);
+        $unique = DB::table($table)->where($column, $generate_rand_string)->exists();
+        $loop = false;
+        if ($unique) {
+            $loop = true;
+        }
+        $unique_string = $generate_rand_string;
+    } while ($loop);
 
     return $unique_string;
 }

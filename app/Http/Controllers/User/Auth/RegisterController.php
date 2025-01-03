@@ -58,8 +58,12 @@ class RegisterController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function showRegistrationForm()
+    public function showRegistrationForm($refer = null)
     {
+        if ($refer && !User::where('refer_code', $refer)->exists()) {
+            $refer = "";
+        }
+        Session::put('refer', $refer);
         $client_ip = request()->ip() ?? false;
         $user_country = geoip()->getLocation($client_ip)['country'] ?? "";
 
@@ -120,6 +124,7 @@ class RegisterController extends Controller
             DB::rollBack();
             return back()->with(['error' => [__('Something went wrong! Please try again.')]]);
         };
+
         return redirect()->route('user.email.verify', $data['token'])->with(['success' => [__('Verification code sended to your email address.')]]);
     }
     public function verifyCode(Request $request, $token)
@@ -189,20 +194,20 @@ class RegisterController extends Controller
         }
         return redirect()->route('user.email.verify', $data['token'])->with(['success' => [__('Verification code resend success')]]);
     }
-    public function registerView(Request $request)
+    public function registerView()
     {
         $basic_settings   = $this->basic_settings;
         $email =   session()->get('register_email');
+        $refer = session()->get('refer');
+
         if ($email == null) {
             return redirect()->route('user.register');
         }
-
-
-
         $page_title = __("User Registration");
         return view('user.auth.register-kyc', compact(
             'page_title',
             'email',
+            'refer'
             // 'api',
             // 'url'
 
@@ -253,6 +258,7 @@ class RegisterController extends Controller
         $validated['kyc_verified']      = ($basic_settings->kyc_verification == true) ? false : true;
         $validated['password']          = Hash::make($validated['password']);
         $validated['username']          = $userName;
+        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8,'number');
         $validated['address']           = [
             'country' => $validated['country'],
             'city' => $validated['city'],
@@ -262,6 +268,8 @@ class RegisterController extends Controller
         ];
         $data = event(new Registered($user = $this->create($validated)));
         $request->session()->forget('register_info');
+        // session()->forget('register_email');
+        // session()->forget('refer');
         $this->guard()->login($user);
         return $this->registered($request, $user);
     }
@@ -309,7 +317,7 @@ class RegisterController extends Controller
             ]);
 
             $decoded = JWT::decode($response['id_token'], new Key($public_key, 'RS256'));
-            dd($response->json(),$decoded);
+            dd($response->json(), $decoded);
         }
     }
 
@@ -401,13 +409,21 @@ class RegisterController extends Controller
      */
     protected function registered(Request $request, $user)
     {
-        $basic_settings = $this->basic_settings;
-        $user->createQr();
-        $this->createUserWallets($user);
-        $this->registerNotificationToAdmin($user);
-        if ($basic_settings->kyc_verification == true) {
-            return redirect()->route('user.kyc');
+        try {
+            $basic_settings = $this->basic_settings;
+            $user->createQr();
+            $this->createUserWallets($user);
+            $this->createAsReferUserIfExists($request, $user);
+            $this->registerNotificationToAdmin($user);
+            // if ($basic_settings->kyc_verification == true) {
+            //     return redirect()->route('user.kyc');
+            // }
+        } catch (Exception $e) {
+            $this->guard()->logout();
+            $user->delete();
+            return redirect()->back()->with(['error' => [__('Something went wrong! Please try again')]]);
         }
+
         return redirect()->intended(route('user.dashboard'));
     }
 }

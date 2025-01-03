@@ -126,15 +126,19 @@ class LoginController extends Controller
             return ApiHelpers::validation($error);
         }
         $mobile_validate = User::where('mobile', $mobile)->orWhere('full_mobile',$complete_phone)->first();
+
         if($mobile_validate){
             $error = ['error'=>[__('Mobile number already exist')]];
             return ApiHelpers::validation($error);
         }
+
         $userName = make_username($data['firstname'],$data['lastname']);
         $check_user_name = User::where('username',$userName)->first();
+
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }
+
         $lastUid = $this->getLastUid();
         //User Create
         $user = new User();
@@ -272,7 +276,6 @@ class LoginController extends Controller
         Auth::user()->token()->revoke();
         $message = ['success'=>[__('Logout Successfully!')]];
         return ApiHelpers::onlysuccess($message);
-
     }
     public function createQr($user){
 		$user = $user;

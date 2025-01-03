@@ -71,7 +71,6 @@ class AddMoneyController extends Controller
         try{
             PaymentGatewayHelper::init($checkTempData)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive();
         }catch(Exception $e) {
-
             return back()->with(['error' => [__('Something went wrong! Please try again.')]]);
         }
         return redirect()->route("user.add.money.index")->with(['success' => [__("Successfully Added Money")]]);

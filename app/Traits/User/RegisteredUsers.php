@@ -2,9 +2,12 @@
 
 namespace App\Traits\User;
 
-use App\Models\Admin\Currency;
-use App\Models\UserWallet;
 use Exception;
+use App\Models\UserWallet;
+use Illuminate\Http\Request;
+use App\Models\Admin\Currency;
+use App\Models\User;
+use App\Models\User\ReferredUser;
 
 trait RegisteredUsers {
     protected function createUserWallets($user) {
@@ -33,5 +36,24 @@ trait RegisteredUsers {
 
     protected function breakAuthentication($error) {
         return back()->with(['error' => [$error]]);
+    }
+
+
+    protected function createAsReferUserIfExists(Request $request, $user) {
+        if($request->has('refer') && $request->refer != null && User::where('refer_code',trim($request->refer))->exists()) {
+            $refer_user = User::where('refer_code',trim($request->refer))->first();
+            $refer_user_id = $refer_user->id; // who refer this new user
+            try{
+                ReferredUser::create([
+                    'refer_user_id'     => $refer_user_id,
+                    'new_user_id'       => $user->id,
+                    'created_at'        => now(),
+                ]);
+
+                // $this->referUserActions($refer_user); // who refer the new user
+            }catch(Exception $e) {
+                throw new Exception($e);
+            }
+        }
     }
 }

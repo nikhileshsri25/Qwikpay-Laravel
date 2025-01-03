@@ -18,9 +18,10 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('currency_id');
             $table->decimal('balance', 28, 8);
+            $table->decimal('promotional_balance', 28, 8)->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
-            
+
             $table->foreign("currency_id")->references("id")->on("currencies")->onDelete("cascade")->onUpdate("cascade");
             $table->foreign("user_id")->references("id")->on("users")->onDelete("cascade")->onUpdate("cascade");
         });

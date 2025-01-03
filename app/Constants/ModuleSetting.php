@@ -17,6 +17,7 @@ class ModuleSetting {
     const AGENTMONEYOUT = "money-out";
     const GIFTCARDS = "gift-cards";
     const REWARD_SYSTEM = "reward-system";
+    const REFERRAL_SYSTEM = "referral-system";  
 
     const MERCHANT_RECEIVE_MONEY = "merchant-receive-money";
     const MERCHANT_WITHDRAW_MONEY = "merchant-withdraw-money";

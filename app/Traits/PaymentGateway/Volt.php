@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Traits\PaymentGateway;
 
 use Exception;
@@ -17,13 +18,21 @@ use Illuminate\Support\Facades\Http;
 use App\Constants\PaymentGatewayConst;
 use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
 use App\Models\Admin\PaymentGatewayCurrency;
+use App\Models\Admin\ReferralSettings;
 use App\Models\Transaction;
+use App\Models\User;
+use App\Models\User\ReferredUser;
 use Illuminate\Http\Client\RequestException;
 use App\Notifications\User\AddMoney\ApprovedMail;
+use App\Traits\User\ReferBonus;
 
-trait Volt{
-    public function voltInit($output){
-        if(!$output) $output = $this->output;
+trait Volt
+{
+    use ReferBonus;
+
+    public function voltInit($output)
+    {
+        if (!$output) $output = $this->output;
 
         $credentials = $this->getVoltCredentials($output);
 
@@ -35,8 +44,9 @@ trait Volt{
      * @param object $credentials
      * @param array $output
      */
-    public function createVoltCheckout(object $credentials, array $output){
-        $amount = get_amount($output['amount']->total_amount,null,2);
+    public function createVoltCheckout(object $credentials, array $output)
+    {
+        $amount = get_amount($output['amount']->total_amount, null, 2);
         $currency_code  = $output['currency']->currency_code;
         $user = auth()->guard(get_auth_guard())->user();
         $user_email = $user->email;
@@ -54,7 +64,7 @@ trait Volt{
             'amount'                    => get_amount($amount, null, 2) * 100,
             'type'                      => "OTHER",
             'uniqueReference'           => $temp_record_token,
-            'additionalDescription'     =>  ucwords(remove_special_char($output['type']," ")) . " With " . $output['gateway']->name,
+            'additionalDescription'     =>  ucwords(remove_special_char($output['type'], " ")) . " With " . $output['gateway']->name,
             'shopper'                   => [
                 'reference'             => $user->uid,
                 'email'                 => $user_email,
@@ -93,22 +103,22 @@ trait Volt{
 
 
         return redirect()->away($redirect_url);
-
     }
 
-    public function getVoltCredentials($output){
+    public function getVoltCredentials($output)
+    {
         $gateway = $output['gateway'] ?? null;
 
-        if(!$gateway) throw new Exception(__("Payment gateway not available"));
+        if (!$gateway) throw new Exception(__("Payment gateway not available"));
 
         $username_sample = ['Username', 'username'];
         $password_sample = ['Password', 'password'];
-        $grant_type_sample = ['grant_type', 'grant-type','grant type'];
-        $client_id_sample = ['api key','api_key','client id','primary key'];
-        $client_secret_sample = ['client_secret','client secret','secret','secret key','secret id'];
-        $notification_secret_sample = ['notification_secret','notification secret','notification-secret'];
-        $sandbox_url_sample = ['Sandbox URL','sandbox-url','sandbox_url','fuzebox Url','fuzebox-url','Fuzebox_url'];
-        $production_url_sample = ['Live URL','live-url','live_url','Production URL','production_url','production-url'];
+        $grant_type_sample = ['grant_type', 'grant-type', 'grant type'];
+        $client_id_sample = ['api key', 'api_key', 'client id', 'primary key'];
+        $client_secret_sample = ['client_secret', 'client secret', 'secret', 'secret key', 'secret id'];
+        $notification_secret_sample = ['notification_secret', 'notification secret', 'notification-secret'];
+        $sandbox_url_sample = ['Sandbox URL', 'sandbox-url', 'sandbox_url', 'fuzebox Url', 'fuzebox-url', 'Fuzebox_url'];
+        $production_url_sample = ['Live URL', 'live-url', 'live_url', 'Production URL', 'production_url', 'production-url'];
 
         $username = PaymentGateway::getValueFromGatewayCredentials($gateway, $username_sample);
         $password = PaymentGateway::getValueFromGatewayCredentials($gateway, $password_sample);
@@ -126,9 +136,9 @@ trait Volt{
             PaymentGatewayConst::ENV_PRODUCTION => PaymentGatewayConst::ENV_PRODUCTION,
         ];
 
-        if(array_key_exists($mode, $gateway_register_mode)){
+        if (array_key_exists($mode, $gateway_register_mode)) {
             $mode = $gateway_register_mode[$mode];
-        }else{
+        } else {
             $mode = PaymentGatewayConst::ENV_SANDBOX;
         }
 
@@ -148,7 +158,8 @@ trait Volt{
         return $credentials;
     }
 
-    public function getVoltAccessToken(object $credentials){
+    public function getVoltAccessToken(object $credentials)
+    {
         $url = $credentials->url . '/oauth';
 
         $body = [
@@ -165,10 +176,10 @@ trait Volt{
         })->json();
 
         return $response['access_token'] ?? null;
-
     }
 
-    public function voltJunkInsert($response, $temp_identifier){
+    public function voltJunkInsert($response, $temp_identifier)
+    {
         $output = $this->output;
 
         $data = [
@@ -194,13 +205,14 @@ trait Volt{
      * callback success response
      * @param array $output
      */
-    public function voltSuccess($output){
+    public function voltSuccess($output)
+    {
         $output['capture']  = $output['tempData']['data']->response ?? "";
         $output['callback_ref'] = $output['tempData']['identifier'];
 
         if (!$this->searchWithReferenceInTransaction($output['callback_ref'])) {
             try {
-                $this->createVoltTransaction($output,PaymentGatewayConst::STATUSPENDING,false);
+                $this->createVoltTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
             } catch (Exception $e) {
                 throw new Exception($e->getMessage());
             }
@@ -208,43 +220,46 @@ trait Volt{
     }
 
 
-    public function createVoltTransaction($output, $status, $temp_remove = true){
+    public function createVoltTransaction($output, $status, $temp_remove = true)
+    {
         $basic_setting = BasicSettings::first();
-        if($this->predefined_user) {
+        if ($this->predefined_user) {
             $user = $this->predefined_user;
-        }else {
+        } else {
             $user = auth()->guard(get_auth_guard())->user();
         }
         $trx_id = 'AM' . getTrxNum();
-        $inserted_id = $this->insertRecordVolt($output,$trx_id, $status);
-        $this->insertChargesVolt($output,$inserted_id);
-        $this->insertDeviceVolt($output,$inserted_id);
+        $inserted_id = $this->insertRecordVolt($output, $trx_id, $status);
+        $this->insertChargesVolt($output, $inserted_id);
+        $this->insertDeviceVolt($output, $inserted_id);
 
-        if($temp_remove) $this->removeTempDataVolt($output);
+        if ($temp_remove) $this->removeTempDataVolt($output);
 
-        if($this->requestIsApiUser()) {
+        if ($this->requestIsApiUser()) {
             // logout user
             $api_user_login_guard = $this->output['api_login_guard'] ?? null;
-            if($api_user_login_guard != null) {
+            if ($api_user_login_guard != null) {
                 auth()->guard($api_user_login_guard)->logout();
             }
         }
-         try{
-            if( $basic_setting->email_notification == true){
-                $user->notify(new ApprovedMail($user,$output,$trx_id));
+        try {
+            if ($basic_setting->email_notification == true) {
+                $user->notify(new ApprovedMail($user, $output, $trx_id));
             }
-        }catch(Exception $e){}
+        } catch (Exception $e) {
+        }
     }
 
 
-    public function insertRecordVolt($output, $trx_id, $status){
+    public function insertRecordVolt($output, $trx_id, $status)
+    {
         $trx_id = $trx_id;
         DB::beginTransaction();
 
-        try{
-            if($this->predefined_user){
+        try {
+            if ($this->predefined_user) {
                 $user = $this->predefined_user;
-            }else{
+            } else {
                 $user = auth()->guard(get_auth_guard())->user();
             }
 
@@ -257,42 +272,44 @@ trait Volt{
                 'request_amount'                => $output['amount']->requested_amount,
                 'payable'                       => $output['amount']->total_amount,
                 'available_balance'             => $output['wallet']->balance + $output['amount']->requested_amount,
-                'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY," ")) . " With " . $output['gateway']->name,
+                'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY, " ")) . " With " . $output['gateway']->name,
                 'details'                       => json_encode(['gateway_response' => $output['capture']]),
                 'status'                        => $status,
                 'callback_ref'                  => $output['callback_ref'] ?? null,
-                'attribute'                     =>PaymentGatewayConst::SEND,
+                'attribute'                     => PaymentGatewayConst::SEND,
                 'created_at'                    => now()
             ]);
 
-            if($status === PaymentGatewayConst::STATUSSUCCESS){
+            if ($status === PaymentGatewayConst::STATUSSUCCESS) {
                 $this->updateWalletBalanceVolt($output);
             }
 
             DB::commit();
-        }catch(Exception $e){
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
         return $id;
     }
 
-    public function updateWalletBalanceVolt($output){
+    public function updateWalletBalanceVolt($output)
+    {
         $update_amount = $output['wallet']->balance + $output['amount']->requested_amount;
         $output['wallet']->update([
             'balance'       => $update_amount,
         ]);
     }
 
-    public function insertChargesVolt($output, $id){
-        if($this->predefined_user) {
+    public function insertChargesVolt($output, $id)
+    {
+        if ($this->predefined_user) {
             $user = $this->predefined_user;
-        }else {
+        } else {
             $user = auth()->guard(get_auth_guard())->user();
         }
 
         DB::beginTransaction();
-        try{
+        try {
             DB::table('transaction_charges')->insert([
                 'transaction_id'    => $id,
                 'percent_charge'    => $output['amount']->percent_charge,
@@ -303,12 +320,12 @@ trait Volt{
 
             DB::commit();
 
-             //notification
-             $notification_content = [
+            //notification
+            $notification_content = [
                 'title'         => __("Add Money"),
-                'message'       => __("Your Wallet")." (".$output['wallet']->currency->code.")  ".__("balance  has been added")." ".$output['amount']->requested_amount.' '. $output['wallet']->currency->code,
+                'message'       => __("Your Wallet") . " (" . $output['wallet']->currency->code . ")  " . __("balance  has been added") . " " . $output['amount']->requested_amount . ' ' . $output['wallet']->currency->code,
                 'time'          => Carbon::now()->diffForHumans(),
-                'image'         =>  get_image($user->image,'user-profile')
+                'image'         =>  get_image($user->image, 'user-profile')
             ];
 
             UserNotification::create([
@@ -316,13 +333,14 @@ trait Volt{
                 'user_id'  =>  $user->id,
                 'message'   => $notification_content,
             ]);
-        }catch(Exception $e){
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
     }
 
-    public function insertDeviceVolt($output, $id){
+    public function insertDeviceVolt($output, $id)
+    {
         $client_ip = request()->ip() ?? false;
         $location = geoip()->getLocation($client_ip);
         $agent = new Agent();
@@ -333,9 +351,9 @@ trait Volt{
         $mac = "";
 
         DB::beginTransaction();
-        try{
+        try {
             DB::table("transaction_devices")->insert([
-                'transaction_id'=> $id,
+                'transaction_id' => $id,
                 'ip'            => $client_ip,
                 'mac'           => $mac,
                 'city'          => $location['city'] ?? "",
@@ -347,19 +365,21 @@ trait Volt{
                 'os'            => $agent->platform() ?? "",
             ]);
             DB::commit();
-        }catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
     }
 
 
-    public function removeTempDataVolt($output) {
-        TemporaryData::where("identifier",$output['tempData']['identifier'])->delete();
+    public function removeTempDataVolt($output)
+    {
+        TemporaryData::where("identifier", $output['tempData']['identifier'])->delete();
     }
 
 
-    public function isVolt($gateway){
+    public function isVolt($gateway)
+    {
         $search_keyword = ['Volt', 'volt', 'volt gateway', 'volt payment gateway'];
         $gateway_name = $gateway->name;
 
@@ -377,12 +397,13 @@ trait Volt{
     }
 
 
-     /**
+    /**
      * volt webhook response
      * @param array $response_data
      * @param \App\Models\Admin\PaymentGateway $gateway
      */
-    public function voltCallbackResponse(array $response_data, PaymentGatewayModel $gateway){
+    public function voltCallbackResponse(array $response_data, PaymentGatewayModel $gateway)
+    {
         $output = $this->output;
         $reference = $response_data['reference'];
         $status = $response_data['status'];
@@ -401,7 +422,7 @@ trait Volt{
         $check_string = "{$body}|{$volt_timed}|{$version}";
         $hash = hash_hmac('sha256', $check_string, $notification_secret);
 
-        if($hash != $volt_signed){
+        if ($hash != $volt_signed) {
             return false;
         }
         // verify signature END -----------------------------
@@ -409,10 +430,10 @@ trait Volt{
         $temp_data = TemporaryData::where('identifier', $reference)->first();
         // if transaction is already exists need to update status, balance & response data
         $transaction = Transaction::where('callback_ref', $reference)->first();
-        if($temp_data){
+        if ($temp_data) {
             $gateway_currency_id = $temp_data->data->currency ?? null;
             $gateway_currency = PaymentGatewayCurrency::find($gateway_currency_id);
-            if($gateway_currency){
+            if ($gateway_currency) {
                 $requested_amount = $temp_data['data']->amount->requested_amount ?? 0;
                 $validator_data = [
                     $this->currency_input_name      => $gateway_currency->alias,
@@ -433,44 +454,50 @@ trait Volt{
         $output['callback_ref'] = $reference;
         $output['capture']      = $response_data;
 
-        if($transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS){
-            $update_data = json_decode(json_encode($transaction->details),true);
+        if ($transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS) {
+            $update_data = json_decode(json_encode($transaction->details), true);
             $update_data['gateway_response']    = $response_data;
-
-            if($status == "COMPLETED"){
+            if ($this->predefined_user) {
+                $user = $this->predefined_user;
+            } else {
+                $user = auth()->guard(get_auth_guard())->user();
+            }
+            if ($status == "COMPLETED") {
                 $transaction->update([
                     'status'    => PaymentGatewayConst::STATUSSUCCESS,
                     'details'   => $update_data
                 ]);
+                $this->checkForReferBonus($user, $output);
                 $this->updateWalletBalanceVolt($output);
-            }elseif($status == "PENDING"){
+            } elseif ($status == "PENDING") {
                 $transaction->update([
                     'status'        => PaymentGatewayConst::STATUSPENDING,
                     'details'       => $update_data
                 ]);
-            }else{
+            } else {
                 $transaction->update([
                     'status'        => PaymentGatewayConst::STATUSREJECTED,
                     'details'       => $update_data
                 ]);
             }
-
         }
 
-        if(!$transaction){
-            if($status == "COMPLETED"){
+        if (!$transaction) {
+            if ($status == "COMPLETED") {
+                $this->checkForReferBonus($user, $output['wallet']);
                 $this->createVoltTransaction($output, PaymentGatewayConst::STATUSSUCCESS, false);
-            }elseif($status == "PENDING"){
+            } elseif ($status == "PENDING") {
                 $this->createVoltTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
-            }else{
+            } else {
                 $this->createVoltTransaction($output, PaymentGatewayConst::STATUSREJECTED, false);
             }
         }
     }
 
     //for api
-    public function voltInitApi($output = null){
-        if(!$output) $output = $this->output;
+    public function voltInitApi($output = null)
+    {
+        if (!$output) $output = $this->output;
         $credentials = $this->getVoltCredentials($output);
         return $this->createVoltCheckout($credentials, $output);
     }

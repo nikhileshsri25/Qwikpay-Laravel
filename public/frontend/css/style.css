@@ -11223,3 +11223,305 @@ input[type=number] {
   .dashboard-dropdown-btn:hover .dropdown-btn-list {
     display: block;
   }
+  .level-search-area {
+    position: relative;
+}
+.level-search-area input {
+    background: transparent;
+    border-radius: 8px;
+    height: 35px;
+    padding: 10px;
+    padding-left: 32px;
+    font-size: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.0392156863);
+    color: black !important;
+}
+.level-search-area button,
+.level-search-area input[type="button"],
+.level-search-area input[type="reset"],
+.level-search-area input[type="submit"] {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+    font-size: 16px;
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
+    color: #fff;
+    background: transparent;
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+}
+
+.level-search-area button:hover,
+.level-search-area input[type="button"]:hover,
+.level-search-area input[type="reset"]:hover,
+.level-search-area input[type="submit"]:hover {
+    color: var(--primary-color);
+}
+
+.my-status-card {
+    height: 100%;
+    background: var(--secondary-color);
+    padding: 20px;
+    border-radius: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.0392156863);
+    text-align: center;
+}
+
+.my-status-card .thumb-area-wrapper {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.my-status-card .thumb-area-wrapper .thumb-area {
+    position: relative;
+    width: 150px;
+    height: auto;
+}
+
+.my-status-card .thumb-area-wrapper .thumb-area img {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.0392156863);
+    border-radius: 50%;
+}
+
+.my-status-card .thumb-area-wrapper .thumb-area .avatar-level-badge {
+    position: absolute;
+    bottom: 20px;
+    right: 0;
+    display: inline-block;
+    padding: 0px 15px;
+    border-radius: 30px;
+    background: rgb(170, 14, 14);
+}
+
+.my-status-card .thumb-area-wrapper .thumb-area .avatar-level-badge span {
+    color: #fff;
+}
+
+.my-status-card
+    .thumb-area-wrapper
+    .thumb-area
+    .avatar-level-badge
+    span:first-child {
+    font-size: 18px;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.my-status-card
+    .thumb-area-wrapper
+    .thumb-area
+    .avatar-level-badge
+    span:last-child {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.my-status-card .my-status-list li {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.0392156863);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.my-status-card .my-status-list li:last-child {
+    margin-bottom: 0;
+}
+
+@media only screen and (max-width: 575px) {
+    .my-status-card .my-status-list li {
+        font-size: 12px;
+    }
+}
+
+.my-status-card .my-status-list li span button,
+.my-status-card .my-status-list li span input[type="button"],
+.my-status-card .my-status-list li span input[type="reset"],
+.my-status-card .my-status-list li span input[type="submit"] {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--primary-color);
+    font-size: 15px;
+    margin-left: 5px;
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+}
+
+.my-status-card .my-status-list li span button:hover,
+.my-status-card .my-status-list li span input[type="button"]:hover,
+.my-status-card .my-status-list li span input[type="reset"]:hover,
+.my-status-card .my-status-list li span input[type="submit"]:hover {
+    color: white;
+}
+
+.my-status-card .refer-link-wrapper {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.my-status-card .refer-link-wrapper .title {
+    color: #fff;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.0392156863);
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+
+.my-status-card .refer-link-wrapper .refer-link {
+    display: block;
+    font-size: 14px;
+    color: #fff;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.0392156863);
+}
+
+.my-status-card .refer-link-wrapper .refer-btn-list {
+    padding-top: 10px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    margin: -5px;
+}
+
+.my-status-card .refer-link-wrapper .refer-btn-list li {
+    margin: 5px;
+}
+
+.my-status-card .refer-link-wrapper .refer-btn-list li .refer-btn {
+    margin: 0;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.0392156863);
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 17px;
+    -webkit-transition: all 0.3s;
+    transition: all 0.3s;
+}
+
+.my-status-card .refer-link-wrapper .refer-btn-list li .refer-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.my-status-card .account-level-wrapper {
+    text-align: start;
+}
+
+.my-status-card .account-level-wrapper .title {
+    color: #fff;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.my-status-card .account-level-wrapper .account-level-item {
+    background: rgba(255, 255, 255, 0.0392156863);
+    padding: 20px;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.my-status-card
+    .account-level-wrapper
+    .account-level-item
+    .account-level-header {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    margin-top: -30px;
+    margin-bottom: 20px;
+}
+
+.my-status-card
+    .account-level-wrapper
+    .account-level-item
+    .account-level-header
+    span {
+    padding: 0 20px;
+    border-radius: 30px;
+    background: rgb(170, 14, 14);
+    color: #fff;
+    font-style: oblique;
+    font-weight: 600;
+}
+
+.my-status-card .account-level-item.off {
+    opacity: 0.3;
+}
+
+.my-status-card .account-level-item.curent {
+    border-color: var(--primary-color);
+}
+
+.my-status-card .account-level-item .content .level-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.my-status-card .account-level-item .content ul {
+    padding-left: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.0392156863);
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+}
+
+.my-status-card .account-level-item .content ul li {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7019607843);
+    margin-bottom: 5px;
+}
+
+.my-status-card .account-level-item .content ul li span {
+    float: right;
+    color: var(--primary-color);
+}
+
+.my-status-card .account-level-item .content ul li:last-child {
+    margin-bottom: 0;
+}
+
+.my-status-card .account-level-item .progress {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    font-size: 8px;
+    background-color: rgba(255, 255, 255, 0.0392156863);
+    border-radius: 30px;
+}
+
+.my-status-card .account-level-item .progress-bar {
+    background-color: var(--primary-color);
+}

@@ -12,11 +12,12 @@ class UserWallet extends Model
 
     use HasFactory;
     public $timestamps = true;
-    protected $fillable = ['balance', 'status','user_id','currency_id','created_at','updated_at'];
+    protected $fillable = ['balance', 'promotional_balance','status','user_id','currency_id','created_at','updated_at'];
     protected $casts = [
         'user_id' => 'integer',
         'currency_id' => 'integer',
         'balance' => 'double',
+        'promotional_balance' => 'double',
         'status' => 'integer',
     ];
 

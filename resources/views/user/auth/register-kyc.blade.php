@@ -11,8 +11,8 @@
 
 @section('content')
     <!--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        Start acount
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
+            Start acount
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
     <section class="account kyc">
         <div id="body-overlay" class="body-overlay"></div>
         <div class="account-area">
@@ -70,7 +70,7 @@
                                 'value' => old('zip_code', auth()->user()->address->zip ?? ''),
                             ])
                         </div>
-                        <div class="col-xl-12 col-lg-12 form-group">
+                        <div class="col-lg-6 col-md-4 form-group">
                             <div class="input-group">
                                 <div class="input-group-text phone-code">+</div>
                                 <input class="phone-code" type="hidden" name="phone_code" value="" />
@@ -78,13 +78,14 @@
                                     name="phone" value="">
                             </div>
                         </div>
+                        <div class="col-lg-6 col-md-4 form-group">
+                            <input type="text" class="form--control" name="refer" placeholder="{{ __("Enter Referral Code") }}" value="{{ old('refer', $refer ?? "") }}">
+                        </div>
                         <div class="col-lg-6 col-md-4 form-group show_hide_password" id="">
                             <input type="password" class="form--control"
                                 name="password"placeholder="{{ __('enter Password') }}" required>
                             <a href="javascript:void(0)" class="show-pass"><i class="fa fa-eye-slash"
                                     aria-hidden="true"></i></a>
-
-
                         </div>
                         <div class="col-lg-6 col-md-4 form-group show_hide_password-2" id="">
                             <input type="password" class="form--control"
@@ -125,8 +126,8 @@
         </div>
     </section>
     <!--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        End acount
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
+            End acount
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-->
 
     <ul class="bg-bubbles">
         <li></li>

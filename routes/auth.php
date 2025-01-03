@@ -41,7 +41,6 @@ Route::name('user.')->group(function(){
     Route::get('login',[UserLoginController::class,"showLoginForm"])->name('login');
     Route::post('login',[UserLoginController::class,"login"])->name('login.submit');
 
-    Route::get('register',[UserRegisterController::class,"showRegistrationForm"])->name('register')->middleware(['user.registration.permission']);
     Route::post('register',[UserRegisterController::class,"register"])->name('register.submit')->middleware(['user.registration.permission']);
     Route::post('send/verify-code',[UserRegisterController::class,"sendVerifyCode"])->name('send.code')->middleware(['user.registration.permission']);
     Route::get('email/verify/{token}',[AuthorizationController::class,"showMailFormBeforRegister"])->name('email.verify')->middleware(['user.registration.permission']);
@@ -50,6 +49,7 @@ Route::name('user.')->group(function(){
     Route::get('register/form',[UserRegisterController::class,"registerView"])->name('register.form')->middleware(['user.registration.permission']);
     Route::get('verify/kyc',[UserRegisterController::class,"verifyKyc"])->name('kyc')->middleware(['user.registration.permission']);
     Route::post('submit/kyc',[UserRegisterController::class,"submitKyc"])->name('kyc.submit')->middleware(['user.registration.permission']);
+    Route::get('register/{refer?}',[UserRegisterController::class,"showRegistrationForm"])->name('register')->middleware(['user.registration.permission']);
 
     // recovery password by email
     Route::controller(UserForgotPasswordController::class)->prefix("password")->name("password.")->group(function(){

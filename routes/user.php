@@ -25,6 +25,8 @@ use App\Http\Controllers\User\PaymentLinkController;
 use App\Http\Controllers\User\TransactionController;
 use App\Http\Controllers\User\VirtualcardController;
 use App\Http\Controllers\User\ReceiveMoneyController;
+use App\Http\Controllers\User\ReferralSettingsController;
+use App\Http\Controllers\User\ReferralSystemController;
 use App\Http\Controllers\User\RewardPointController;
 use App\Http\Controllers\User\StripeVirtualController;
 use App\Http\Controllers\User\StrowalletVirtualController;
@@ -88,6 +90,14 @@ Route::prefix("user")->name("user.")->group(function(){
     Route::middleware('module:reward-system')->group(function(){
         Route::controller(RewardPointController::class)->prefix('reward-point')->name('reward.point.')->group(function(){
             Route::get('/','index')->name('index');
+        });
+    });
+
+    //referral system
+    Route::middleware('module:referral-system')->group(function(){
+        Route::controller(ReferralSystemController::class)->prefix('referral-system')->name('referral.system.')->group(function(){
+            Route::get('/','index')->name('index');
+            Route::post('search', 'search')->name('search');
         });
     });
      //Receive Money

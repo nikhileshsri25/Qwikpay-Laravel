@@ -27,6 +27,14 @@
                         </a>
                     </li>
                     @endif
+                    @if(module_access('referral-system',$module)->status)
+                    <li class="sidebar-menu-item">
+                        <a href="{{ setRoute('user.referral.system.index') }}">
+                            <i class="menu-icon fas fa-network-wired"></i>
+                            <span class="menu-title">{{ __("Referral System") }}</span>
+                        </a>
+                    </li>
+                    @endif
                     @if(module_access('send-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.send.money.index') }}">

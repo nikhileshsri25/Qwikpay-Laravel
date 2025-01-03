@@ -16,7 +16,7 @@ class ReferralSettingsSeeder extends Seeder
     public function run()
     {
         $referral_settings = array(
-            array('id' => '1','load_amount' => '50.00000000','require_transactions' => '3.00000000','per_trx_min_amount' => '10.00000000','created_at' => now(),'updated_at' => now())
+            array('id' => '1','load_amount' => '50.00000000','require_transactions' => '3.00000000','per_trx_min_amount' => '10.00000000','refer_bonus' => '10.00000000','created_at' => now(),'updated_at' => now())
           );
         ReferralSettings::insert($referral_settings);
     }

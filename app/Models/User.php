@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Constants\GlobalConst;
+use App\Models\User\ReferredUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -53,6 +54,9 @@ class User extends Authenticatable
         'zai_payid'                 => 'object',
         'uid'                       => 'string',
         'reward_point'              => 'double',
+        'refer_code'                => 'string',
+        'payment_condition'         => 'integer',
+        'total_merchant_payments'   => 'integer',
         'stripe_card_holders'       => 'object',
         'stripe_connected_account'  => 'object',
         'remember_token'            => 'string',
@@ -115,6 +119,11 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserKycData::class);
     }
+
+    public function referUsers() {
+        return $this->hasMany(ReferredUser::class,'refer_user_id','id');
+    }
+
 
     public function getFullnameAttribute()
     {

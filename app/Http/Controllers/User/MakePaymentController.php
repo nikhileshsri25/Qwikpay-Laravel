@@ -21,11 +21,16 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Models\Admin\ReferralSettings;
 use App\Models\Admin\RewardSystem;
+use App\Models\User;
+use App\Models\User\ReferredUser;
 use App\Notifications\Admin\ActivityNotification;
+use App\Traits\User\ReferBonus;
 
 class MakePaymentController extends Controller
 {
+    use ReferBonus;
     protected  $trx_id;
     public function __construct()
     {
@@ -37,7 +42,8 @@ class MakePaymentController extends Controller
         $makePaymentCharge = TransactionSetting::where('slug', 'make-payment')->where('status', 1)->first();
         $reward_setting = RewardSystem::first();
         $transactions = Transaction::auth()->makePayment()->latest()->take(10)->get();
-        return view('user.sections.make-payment.index', compact("page_title", 'makePaymentCharge', 'transactions','reward_setting'));
+
+        return view('user.sections.make-payment.index', compact("page_title", 'makePaymentCharge', 'transactions', 'reward_setting'));
     }
     public function checkUser(Request $request)
     {
@@ -99,6 +105,7 @@ class MakePaymentController extends Controller
 
         try {
             $trx_id = $this->trx_id;
+            $this->checkAndUpdateMerchantPayments($user, $amount, $receiver);
             $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
@@ -128,6 +135,7 @@ class MakePaymentController extends Controller
             if ($receiverTrans) {
                 $this->insertReceiverCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $receiverTrans, $receiver);
             }
+
             try {
                 if ($basic_setting->email_notification == true) {
                     //Receiver notifications
@@ -147,9 +155,12 @@ class MakePaymentController extends Controller
 
             return redirect()->route("user.make.payment.index")->with(['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]]);
         } catch (Exception $e) {
+            dd($e);
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
     }
+
+
 
     //sender transaction
     public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver)
@@ -262,7 +273,6 @@ class MakePaymentController extends Controller
                 'created_at'                    => now(),
             ]);
             $this->updateReceiverWalletBalance($receiverWallet, $recipient_amount);
-
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();

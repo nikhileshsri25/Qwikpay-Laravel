@@ -18,7 +18,8 @@ class ReferralSettingsController extends Controller
         $validated = $request->validate([
             'load_amount' => 'required|numeric',
             'require_transactions' => 'required|numeric',
-            'per_trx_min_amount' => 'required|numeric'
+            'per_trx_min_amount' => 'required|numeric',
+            'refer_bonus' => 'required|numeric',
         ]);
 
         $referral_settings = ReferralSettings::first();

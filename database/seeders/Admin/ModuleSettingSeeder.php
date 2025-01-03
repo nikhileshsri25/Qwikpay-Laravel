@@ -30,6 +30,7 @@ class ModuleSettingSeeder extends Seeder
             ModuleSetting::MOBILE_TOPUP             => 'Mobile Topup',
             ModuleSetting::REQUEST_MONEY            => 'Request Money',
             ModuleSetting::REWARD_SYSTEM            => 'Reward System',
+            ModuleSetting::REFERRAL_SYSTEM          => 'Referral System',
             ModuleSetting::PAY_LINK                 => 'Pay Link',
             ModuleSetting::AGENTMONEYOUT            => 'Money Out',
             ModuleSetting::GIFTCARDS                => 'Gift Cards',

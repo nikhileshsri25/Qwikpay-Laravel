@@ -23,7 +23,10 @@ return new class extends Migration
             $table->longText('zai_payid')->nullable();
             $table->string('zai_wallet_reference')->nullable();
             $table->string('uid')->nullable();
+            $table->string('refer_code')->nullable();
             $table->decimal('reward_point', 28, 8)->nullable();
+            $table->boolean('payment_condition')->default(false);
+            $table->integer('total_merchant_payments')->default(0);
         });
     }
 
@@ -42,6 +45,10 @@ return new class extends Migration
             $table->dropColumn('zai_payid');
             $table->dropColumn('zai_wallet_reference');
             $table->dropColumn('uid');
+            $table->dropColumn('refer_code');
+            $table->dropColumn('reward_point');
+            $table->dropColumn('payment_condition');
+            $table->dropColumn('total_merchant_payments');
         });
     }
 };
