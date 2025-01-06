@@ -26,6 +26,7 @@ class UserWalletSeeder extends Seeder
                     'user_id'       => $user_id,
                     'currency_id'   => $currency_id,
                     'balance'       => 1000,
+                    'promotional_balance' => 0,
                     'status'        => true,
                 ];
             }

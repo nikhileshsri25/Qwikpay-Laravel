@@ -25,7 +25,6 @@ use App\Http\Controllers\User\PaymentLinkController;
 use App\Http\Controllers\User\TransactionController;
 use App\Http\Controllers\User\VirtualcardController;
 use App\Http\Controllers\User\ReceiveMoneyController;
-use App\Http\Controllers\User\ReferralSettingsController;
 use App\Http\Controllers\User\ReferralSystemController;
 use App\Http\Controllers\User\RewardPointController;
 use App\Http\Controllers\User\StripeVirtualController;
@@ -119,6 +118,9 @@ Route::prefix("user")->name("user.")->group(function(){
             Route::post('/status', 'status')->name('status')->middleware('kyc.verification.guard');
         });
     });
+
+    Route::get('/user/get-wallet-balance', [WalletController::class, 'getWalletBalance'])->name('get.wallet.balance');
+
     Route::controller(WalletController::class)->prefix("wallets")->name("wallets.")->group(function(){
         Route::get("/","index")->name("index");
         Route::post("balance","balance")->name("balance");

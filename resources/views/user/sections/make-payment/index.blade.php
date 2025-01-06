@@ -40,6 +40,21 @@
                                                     class="limit-show">--</span></code>
                                         </div>
                                     </div>
+                                    <div class="col-xl-12 col-lg-12 form-group">
+                                        <label>{{ __('Wallet Type') }} <span class="text--base">*</span></label>
+                                        @php
+                                            $old_wallet_type = old('wallet_type');
+                                        @endphp
+                                        <select class="form--control  select2" name="wallet_type">
+                                            <option selected disabled>{{ __('Choose One') }}</option>
+                                            <option value="c_balance"
+                                                @if ($old_wallet_type == 'c_balance') @selected(true) @endif>
+                                                {{ __('Wallet Balance') }}</option>
+                                            <option value="p_balance"
+                                                @if ($old_wallet_type == 'p_balance') @selected(true) @endif>
+                                                {{ __('Promotional Balance') }}</option>
+                                        </select>
+                                    </div>
                                     <div class="col-xxl-6 col-xl-12 col-lg-6 form-group paste-wrapper">
                                         <label>{{ __('email Address') }} ({{ __('Merchant') }})<span
                                                 class="text--base">*</span></label>
@@ -70,7 +85,7 @@
                                             </select>
                                         </div>
                                         <code
-                                            class="d-block mt-10 text-end text--warning balance-show">{{ __('Available Balance') }}
+                                            class="d-block mt-10 text-end text--warning balance-show" id="available-balance">{{ __('Available Balance') }}
                                             {{ authWalletBalance() }} {{ get_default_currency_code() }}</code>
                                     </div>
 
@@ -301,6 +316,22 @@
             enterLimit();
 
         });
+
+        $("select[name=wallet_type]").change(function() {
+        updateAvailableBalance();
+        });
+
+        function updateAvailableBalance() {
+            let walletType = $("select[name=wallet_type]").val();
+            $.ajax({
+                url: "{{ route('user.get.wallet.balance') }}",
+                type: "GET",
+                data: { target:defualCurrency,wallet_type: walletType },
+                success: function(response) {
+                    $("#available-balance").html(`{{ __('Available Balance') }} ${response.balance} {{ get_default_currency_code() }}`);
+                }
+            });
+        }
 
         function getLimit() {
             var currencyCode = acceptVar().currencyCode;

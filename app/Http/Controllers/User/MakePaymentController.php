@@ -60,9 +60,10 @@ class MakePaymentController extends Controller
 
     public function confirmed(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'amount' => 'required|numeric|gt:0',
-            'email' => 'required|email'
+            'email' => 'required|email',
+            'wallet_type'       => 'required|string|in:c_balance,p_balance'
         ]);
         $basic_setting = BasicSettings::first();
         $reward_setting = RewardSystem::first();
@@ -99,14 +100,22 @@ class MakePaymentController extends Controller
         $total_charge = $fixedCharge + $percent_charge;
         $payable = $total_charge + $amount;
         $recipient = $amount;
-        if ($payable > $userWallet->balance) {
-            return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+        
+        if($validated['wallet_type'] == 'c_balance'){
+            if ($payable > $userWallet->balance) {
+                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+            }
+        }else if($validated['wallet_type'] == 'p_balance'){
+            if ($payable > $userWallet->promotional_balance) {
+                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+            }
         }
+
 
         try {
             $trx_id = $this->trx_id;
             $this->checkAndUpdateMerchantPayments($user, $amount, $receiver);
-            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
+            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $validated['wallet_type']);
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
             ]);
@@ -155,7 +164,6 @@ class MakePaymentController extends Controller
 
             return redirect()->route("user.make.payment.index")->with(['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]]);
         } catch (Exception $e) {
-            dd($e);
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
     }
@@ -163,14 +171,19 @@ class MakePaymentController extends Controller
 
 
     //sender transaction
-    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver)
+    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $wallet_type)
     {
         $trx_id = $trx_id;
         $authWallet = $userWallet;
-        $afterCharge = ($authWallet->balance - $payable);
+        if($wallet_type == 'c_balance'){
+            $afterCharge = ($authWallet->balance - $payable);
+        }else if($wallet_type == 'p_balance'){
+            $afterCharge = ($authWallet->promotional_balance - $payable);
+        }
         $details = [
             'recipient_amount' => $recipient,
             'receiver' => $receiver,
+            'wallet_type' => $wallet_type == 'c_balance' ? 'Wallet Balance' : 'Promotional Balance',
         ];
         DB::beginTransaction();
         try {
@@ -185,11 +198,11 @@ class MakePaymentController extends Controller
                 'available_balance'             => $afterCharge,
                 'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEMAKEPAYMENT, " ")) . " To " . $receiver->fullname,
                 'details'                       => json_encode($details),
-                'attribute'                      => PaymentGatewayConst::SEND,
+                'attribute'                     => PaymentGatewayConst::SEND,
                 'status'                        => true,
                 'created_at'                    => now(),
             ]);
-            $this->updateSenderWalletBalance($authWallet, $afterCharge);
+            $this->updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type);
 
             DB::commit();
         } catch (Exception $e) {
@@ -198,11 +211,17 @@ class MakePaymentController extends Controller
         }
         return $id;
     }
-    public function updateSenderWalletBalance($authWallet, $afterCharge)
+    public function updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type)
     {
-        $authWallet->update([
-            'balance'   => $afterCharge,
-        ]);
+        if($wallet_type == 'c_balance'){
+            $authWallet->update([
+                'balance'   => $afterCharge,
+            ]);
+        }else if($wallet_type == 'p_balance'){
+            $authWallet->update([
+                'promotional_balance'   => $afterCharge,
+            ]);
+        }
     }
     public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver, $reward_point)
     {
@@ -258,8 +277,8 @@ class MakePaymentController extends Controller
         DB::beginTransaction();
         try {
             $id = DB::table("transactions")->insertGetId([
-                'merchant_id'                       => $receiver->id,
-                'merchant_wallet_id'                => $receiverWallet->id,
+                'merchant_id'                   => $receiver->id,
+                'merchant_wallet_id'            => $receiverWallet->id,
                 'payment_gateway_currency_id'   => null,
                 'type'                          => PaymentGatewayConst::TYPEMAKEPAYMENT,
                 'trx_id'                        => $trx_id,
@@ -268,7 +287,7 @@ class MakePaymentController extends Controller
                 'available_balance'             => $recipient_amount,
                 'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEMAKEPAYMENT, " ")) . " From " . $user->fullname,
                 'details'                       => json_encode($details),
-                'attribute'                      => PaymentGatewayConst::RECEIVED,
+                'attribute'                     => PaymentGatewayConst::RECEIVED,
                 'status'                        => true,
                 'created_at'                    => now(),
             ]);

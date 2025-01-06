@@ -20,6 +20,7 @@ trait LoggedInUsers {
                 'user_id'       => $user->id,
                 'currency_id'   => $item,
                 'balance'       => 0,
+                'promotional_balance' => 0,
                 'status'        => true,
                 'created_at'    => now(),
             ];

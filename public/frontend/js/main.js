@@ -789,7 +789,7 @@ function makeSearchItemXmlRequest(searchText, tableElement, URL) {
         //     $(tableElement).parent().find(".search-result-table").html(response);
         // }
     }).fail(function (response) {
-        throwMessage('error', ["Something went worng! Please try again."]);
+        throwMessage('error', ["Something went wrong! Please try again."]);
     });
 }
 

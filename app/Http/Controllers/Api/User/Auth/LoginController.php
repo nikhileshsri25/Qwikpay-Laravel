@@ -94,7 +94,8 @@ class LoginController extends Controller
             'city'       => 'required|string|max:150',
             'phone_code'    => 'required|string|max:10',
             'phone'         => 'required|string|max:20',
-            'zip_code'         => 'required|string|max:8',
+            'zip_code'      => 'required|string|max:8',
+            'refer'         => 'nullable|string|exists:users,refer_code',
             'agree'         =>  $agree,
 
         ]);
@@ -138,7 +139,7 @@ class LoginController extends Controller
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }
-
+        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8,'number');
         $lastUid = $this->getLastUid();
         //User Create
         $user = new User();
@@ -149,6 +150,7 @@ class LoginController extends Controller
         $user->mobile_code =  $mobile_code;
         $user->full_mobile =    $complete_phone;
         $user->password = Hash::make($data['password']);
+        $user->refer_code = $validated['refer_code'];
         $user->username = $userName;
         $user->uid = $this->generateNextUid($lastUid);
         // $user->image = 'default.png';
@@ -190,6 +192,7 @@ class LoginController extends Controller
         //    }
         $token = $user->createToken('user_token')->accessToken;
         $this->createUserWallets($user);
+        $this->createAsReferUserIfExists($request, $user);
         $this->createQr($user);
         $this->registerNotificationToAdminApi($user,'api',"USER");
         $data = ['token' => $token, 'user' => $user, 'url'  => route('api.user.kyc.form')];

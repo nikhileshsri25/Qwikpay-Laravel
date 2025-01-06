@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\User\MoneyOutController;
 use App\Http\Controllers\Api\User\PaymentLinkController;
 use App\Http\Controllers\Api\User\ReceiveMoneyController;
 use App\Http\Controllers\Api\User\RecipientController;
+use App\Http\Controllers\Api\User\ReferralSystemController;
 use App\Http\Controllers\Api\User\RemittanceController;
 use App\Http\Controllers\Api\User\SecurityController;
 use App\Http\Controllers\Api\User\SendMoneyController;
@@ -208,6 +209,12 @@ Route::prefix('user')->group(function(){
             //Receive Money
             Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->group(function(){
                 Route::get('/','index');
+            });
+
+            //Referral System
+            Route::controller(ReferralSystemController::class)->prefix('referral-system')->group(function(){
+                Route::get('/','index');
+                // Route::post('search','search');
             });
 
             //Reward Point

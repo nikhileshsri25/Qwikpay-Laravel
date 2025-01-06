@@ -18,6 +18,7 @@ trait RegisteredUsers {
                 'user_id'       => $user->id,
                 'currency_id'   => $currency_id,
                 'balance'       => 0,
+                'promotional_balance' => 0,
                 'status'        => true,
                 'created_at'    => now(),
             ];

@@ -22,7 +22,6 @@ class ReferralSystemController extends Controller
             'page_title',
             'refer_users',
             'auth_user'
-
         ));
     }
 

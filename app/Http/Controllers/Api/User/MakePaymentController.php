@@ -22,6 +22,7 @@ use App\Http\Helpers\PushNotificationHelper;
 use App\Models\Admin\RewardSystem;
 use App\Notifications\User\MakePayment\ReceiverMail;
 use App\Notifications\User\MakePayment\SenderMail;
+use App\Traits\User\ReferBonus;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Validator;
 
 class MakePaymentController extends Controller
 {
+    use ReferBonus;
     protected  $trx_id;
     public function __construct()
     {
@@ -91,14 +93,20 @@ class MakePaymentController extends Controller
         $userWallet = UserWallet::where('user_id', $user->id)->get()->map(function ($data) {
             return [
                 'balance' => getAmount($data->balance, 2),
+                'promotional_balance' => getAmount($data->promotional_balance, 2),
                 'currency' => get_default_currency_code(),
             ];
         })->first();
+        $wallet_type = [
+            'balance' => 'c_balance',
+            'promotional_balance' => 'p_balance',
+        ];
         $data = [
             'base_curr' => get_default_currency_code(),
             'base_curr_rate' => get_default_currency_rate(),
             'makePaymentcharge' => (object)$makePaymentcharge,
             'userWallet' =>  (object)$userWallet,
+            'wallet_type' => (object)$wallet_type,
             'transactions'   => $transactions,
         ];
         $message =  ['success' => [__('Make Payment Information')]];
@@ -163,12 +171,14 @@ class MakePaymentController extends Controller
     {
         $validator = Validator::make(request()->all(), [
             'amount' => 'required|numeric|gt:0',
-            'email' => 'required|email'
+            'email' => 'required|email',
+            'wallet_type'       => 'required|string|in:c_balance,p_balance',
         ]);
         if ($validator->fails()) {
             $error =  ['error' => $validator->errors()->all()];
             return Helpers::validation($error);
         }
+        $validated = $validator->validated();
         $basic_setting = BasicSettings::first();
         $reward_setting = RewardSystem::first();
         $user = auth()->user();
@@ -208,12 +218,18 @@ class MakePaymentController extends Controller
         $total_charge = $fixedCharge + $percent_charge;
         $payable = $total_charge + $amount;
         $recipient = $amount;
-        if ($payable > $userWallet->balance) {
-            $error = ['error' => [__('Sorry, insufficient balance')]];
-            return Helpers::error($error);
+        if($validated['wallet_type'] == 'c_balance'){
+            if ($payable > $userWallet->balance) {
+                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+            }
+        }else if($validated['wallet_type'] == 'p_balance'){
+            if ($payable > $userWallet->promotional_balance) {
+                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+            }
         }
         try {
             $trx_id = $this->trx_id;
+            $this->checkAndUpdateMerchantPayments($user, $amount, $receiver);
             //sender notifications
             $notifyDataSender = [
                 'trx_id'  => $trx_id,
@@ -225,7 +241,7 @@ class MakePaymentController extends Controller
                 'status'  => __("success"),
             ];
 
-            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
+            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $validated['wallet_type']);
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
             ]);
@@ -269,14 +285,19 @@ class MakePaymentController extends Controller
     }
 
     //sender transaction
-    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver)
+    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $wallet_type)
     {
         $trx_id = $trx_id;
         $authWallet = $userWallet;
-        $afterCharge = ($authWallet->balance - $payable);
+        if($wallet_type == 'c_balance'){
+            $afterCharge = ($authWallet->balance - $payable);
+        }else if($wallet_type == 'p_balance'){
+            $afterCharge = ($authWallet->promotional_balance - $payable);
+        }
         $details = [
             'recipient_amount' => $recipient,
             'receiver' => $receiver,
+            'wallet_type' => $wallet_type == 'c_balance' ? 'Wallet Balance' : 'Promotional Balance',
         ];
         DB::beginTransaction();
         try {
@@ -295,7 +316,7 @@ class MakePaymentController extends Controller
                 'status'                        => true,
                 'created_at'                    => now(),
             ]);
-            $this->updateSenderWalletBalance($authWallet, $afterCharge);
+            $this->updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type);
 
             DB::commit();
         } catch (Exception $e) {
@@ -305,11 +326,17 @@ class MakePaymentController extends Controller
         }
         return $id;
     }
-    public function updateSenderWalletBalance($authWalle, $afterCharge)
+    public function updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type)
     {
-        $authWalle->update([
-            'balance'   => $afterCharge,
-        ]);
+        if($wallet_type == 'c_balance'){
+            $authWallet->update([
+                'balance'   => $afterCharge,
+            ]);
+        }else if($wallet_type == 'p_balance'){
+            $authWallet->update([
+                'promotional_balance'   => $afterCharge,
+            ]);
+        }
     }
     public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver, $reward_point)
     {
@@ -323,6 +350,7 @@ class MakePaymentController extends Controller
                 'reward_point'      => $reward_point,
                 'created_at'        => now(),
             ]);
+            
             DB::commit();
 
             //notification
