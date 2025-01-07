@@ -17,14 +17,9 @@
 
 @section('content')
     <div class="body-wrapper">
-        <div class="dashboard-area mt-10">
-            <div class="dashboard-header-wrapper">
-                <h3 class="title">{{ __(@$page_title) }}</h3>
-            </div>
-        </div>
         <div class="row mb-30-none">
-            <div class="row">
-                <div class="col-xxl-5 col-xl-4 col-lg-8 col-md-12 mb-30">
+            <div class="row justify-content-center">
+                <div class="col-lg-5 col-md-12 mb-30">
                     <div class="my-status-card">
                         <div class="thumb-area-wrapper">
                             <div class="thumb-area">

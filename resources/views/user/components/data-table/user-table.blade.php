@@ -1,8 +1,8 @@
 <table class="custom-table user-search-table">
     <thead>
         <tr>
-            <th>{{ __("User Name") }}</th>
-            <th>{{ __("Refer Code") }}</th>
+            <th>{{ __('User Name') }}</th>
+            <th>{{ __('Refer Code') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -12,7 +12,12 @@
                 <td>{{ $item->user->refer_code }}</td>
             </tr>
         @empty
-            <td colspan="100%" class="text-center">{{ __("No data found!") }}</td>
+            <tr>
+                <td colspan="2">
+                    <div class="alert alert-primary text-center w-100" style="margin-top: 37.5px">{{ __('No data found!') }}
+                    </div>
+                </td>
+            </tr>
         @endforelse
     </tbody>
 </table>
