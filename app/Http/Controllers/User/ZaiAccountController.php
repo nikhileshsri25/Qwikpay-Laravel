@@ -23,35 +23,6 @@ class ZaiAccountController extends Controller
         return view('user.sections.zai-account.index',compact('page_title','user','mode'));
     }
 
-    // public function connectAccount(){
-    //     $page_title = __("Connect with your Zai account");
-    //     return view('user.sections.zai-account.connect',compact('page_title'));
-    // }
-
-    // public function storeAccount(Request $request){
-    //     $validator = Validator::make($request->all(), [
-    //         'account'       => "required|string"
-    //     ]);
-
-    //     $validated = $validator->validate();
-
-    //     $user = auth()->user();
-    //     $gateway = PaymentGateway::active()->where('slug',PaymentGatewayConst::add_money_slug())->where('alias',PaymentGatewayConst::ZAI)->first();
-    //     $credentials = $gateway->credentials;
-    //     $mode = $gateway->env;
-
-    //     try{
-    //         $user->zai_account = $validated['account'];
-    //         $user->zai_credentials_env = strtolower($mode);
-    //         $user->save();
-    //     }catch(Exception $e) {
-    //         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
-    //     }
-
-    //     return redirect()->route('user.zai.account.index')->with(['success' => [__('Zai user id stored successfully')]]);
-
-    // }
-
     public function cardAccount(){
         $page_title = __("Card Information");
         $user = auth()->user();

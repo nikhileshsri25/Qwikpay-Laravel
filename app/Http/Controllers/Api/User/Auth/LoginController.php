@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\User\Auth;
 use App\Constants\GlobalConst;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\Api\Helpers as ApiHelpers;
+use App\Http\Helpers\Response;
 use App\Models\Admin\KycApi;
 use App\Models\Admin\SetupKyc;
 use App\Models\User;
@@ -27,32 +28,33 @@ use Illuminate\Support\Facades\Http;
 
 class LoginController extends Controller
 {
-    use  LoggedInUsers ,RegisteredUsers,ControlDynamicInputFields,AuthNotifications;
+    use  LoggedInUsers, RegisteredUsers, ControlDynamicInputFields, AuthNotifications;
     protected $basic_settings;
 
     public function __construct()
     {
         $this->basic_settings = BasicSettingsProvider::get();
     }
-    public function login(Request $request){
+    public function login(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|max:50',
             'password' => 'required|min:6',
         ]);
 
-        if($validator->fails()){
-            $error =  ['error'=>$validator->errors()->all()];
+        if ($validator->fails()) {
+            $error =  ['error' => $validator->errors()->all()];
             return ApiHelpers::validation($error);
         }
 
-        $user = User::where('email',$request->email)->first();
-        if(!$user){
-            $error = ['error'=>[__("User doesn't exists.")]];
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            $error = ['error' => [__("User doesn't exists.")]];
             return ApiHelpers::validation($error);
         }
         if (Hash::check($request->password, $user->password)) {
-            if($user->status == 0){
-                $error = ['error'=>[__('Account Has been Suspended')]];
+            if ($user->status == 0) {
+                $error = ['error' => [__('Account Has been Suspended')]];
                 return ApiHelpers::validation($error);
             }
             $user->two_factor_verified = false;
@@ -62,27 +64,26 @@ class LoginController extends Controller
             $this->createQr($user);
             $token = $user->createToken('user_token')->accessToken;
 
-            $data = ['token' => $token, 'user' => $user, ];
-            $message =  ['success'=>[__('Login Successful')]];
-            return ApiHelpers::success($data,$message);
-
+            $data = ['token' => $token, 'user' => $user,];
+            $message =  ['success' => [__('Login Successful')]];
+            return ApiHelpers::success($data, $message);
         } else {
-            $error = ['error'=>[__('Incorrect Password')]];
+            $error = ['error' => [__('Incorrect Password')]];
             return ApiHelpers::error($error);
         }
-
     }
 
-    public function register(Request $request){
+    public function register(Request $request)
+    {
         $basic_settings = $this->basic_settings;
         $password_rule = "required|string|min:6|confirmed";
-        if($basic_settings->secure_password) {
-            $password_rule = ["required","confirmed",Password::min(8)->letters()->mixedCase()->numbers()->symbols()->uncompromised()];
+        if ($basic_settings->secure_password) {
+            $password_rule = ["required", "confirmed", Password::min(8)->letters()->mixedCase()->numbers()->symbols()->uncompromised()];
         }
-        if( $basic_settings->agree_policy){
-            $agree ='required';
-        }else{
-            $agree ='';
+        if ($basic_settings->agree_policy) {
+            $agree = 'required';
+        } else {
+            $agree = '';
         }
 
         $validator = Validator::make($request->all(), [
@@ -99,8 +100,8 @@ class LoginController extends Controller
             'agree'         =>  $agree,
 
         ]);
-        if($validator->fails()){
-            $error =  ['error'=>$validator->errors()->all()];
+        if ($validator->fails()) {
+            $error =  ['error' => $validator->errors()->all()];
             return ApiHelpers::validation($error);
         }
         // if($basic_settings->kyc_verification == true){
@@ -121,25 +122,25 @@ class LoginController extends Controller
         $complete_phone =  $mobile_code . $mobile;
 
 
-        $email = User::orWhere('email',$data['email'])->first();
-        if($email){
-            $error = ['error'=>[__('Email address already exist')]];
+        $email = User::orWhere('email', $data['email'])->first();
+        if ($email) {
+            $error = ['error' => [__('Email address already exist')]];
             return ApiHelpers::validation($error);
         }
-        $mobile_validate = User::where('mobile', $mobile)->orWhere('full_mobile',$complete_phone)->first();
+        $mobile_validate = User::where('mobile', $mobile)->orWhere('full_mobile', $complete_phone)->first();
 
-        if($mobile_validate){
-            $error = ['error'=>[__('Mobile number already exist')]];
+        if ($mobile_validate) {
+            $error = ['error' => [__('Mobile number already exist')]];
             return ApiHelpers::validation($error);
         }
 
-        $userName = make_username($data['firstname'],$data['lastname']);
-        $check_user_name = User::where('username',$userName)->first();
+        $userName = make_username($data['firstname'], $data['lastname']);
+        $check_user_name = User::where('username', $userName)->first();
 
-        if($check_user_name){
-            $userName = $userName.'-'.rand(123,456);
+        if ($check_user_name) {
+            $userName = $userName . '-' . rand(123, 456);
         }
-        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8,'number');
+        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8, 'number');
         $lastUid = $this->getLastUid();
         //User Create
         $user = new User();
@@ -158,7 +159,7 @@ class LoginController extends Controller
             'address' => isset($data['address']) ? $data['address'] : '',
             'city' => isset($data['city']) ? $data['city'] : '',
             'zip' => isset($data['zip_code']) ? $data['zip_code'] : '',
-            'country' =>isset($data['country']) ? $data['country'] : '',
+            'country' => isset($data['country']) ? $data['country'] : '',
             'state' => isset($data['state']) ? $data['state'] : '',
         ];
         $user->status = 1;
@@ -194,57 +195,109 @@ class LoginController extends Controller
         $this->createUserWallets($user);
         $this->createAsReferUserIfExists($request, $user);
         $this->createQr($user);
-        $this->registerNotificationToAdminApi($user,'api',"USER");
-        $data = ['token' => $token, 'user' => $user, 'url'  => route('api.user.kyc.form')];
-        $message =  ['success'=>[__('Registration Successful')]];
-        return ApiHelpers::success($data,$message);
-
+        $this->registerNotificationToAdminApi($user, 'api', "USER");
+        $data = ['token' => $token, 'user' => $user, 'url'  => route('api.user.kyc.form',$user->id)];
+        $message =  ['success' => [__('Registration Successful')]];
+        return ApiHelpers::success($data, $message);
     }
 
 
     //kyc form
-    public function kycForm(){
+    public function kycForm($id)
+    {
         $basic_settings   = $this->basic_settings;
         $page_title = __("Verify Kyc");
-        if ($basic_settings->kyc_verification == true) {
-            $api = KycApi::first();
-            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
-        }
-
+        $api = KycApi::first();
+        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
+        $user_id = $id;
         return view('user.auth.kyc-verification-api', compact(
             'page_title',
             'api',
-            'url'
+            'url',
+            'user_id'
         ));
     }
 
-    public function kycFormSubmit(Request $request){
-        $basic_settings   = $this->basic_settings;
-        if ($basic_settings->kyc_verification == true) {
-            $data = $request->all();
-            $api = KycApi::first();
-            $api_url = $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url;
-            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
-            $raw_key = $api->credentials->public_key;
-            $client_id = $api->credentials->client_id;
-            $client_secret = $api->credentials->client_secret;
-            $token = base64_encode($client_id . ':' . $client_secret);
-            $redirectUri = $url . '/oauth2/echo';
-            $grantType = 'authorization_code';
-            $grantCode = $data['code'];
-            $formatted_key = chunk_split($raw_key, 64, "\n");
-            $public_key = "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
-            $response = Http::asForm()->withHeaders([
-                'Authorization' => "Basic $token"
-            ])->post("$api_url/oauth2/token", [
-                'redirect_uri' => $redirectUri,
-                'grant_type' => $grantType,
-                'code' => $grantCode,
-            ]);
+    public function kycFormSubmit(Request $request)
+    {
+        try {
+            $basic_settings = $this->basic_settings;
+            if (!$basic_settings->kyc_verification) {
+                return Response::error(['KYC verification is disabled'], [], 403);
+            }
 
-            $decoded = JWT::decode($response['id_token'], new Key($public_key, 'RS256'));
-            dd($response->json(),$decoded);
+            if (!$request->has('code')) {
+                return Response::error(['Authorization code is required'], [], 422);
+            }
+
+            if (!$request->has('user_id')) {
+                return Response::error(['User ID not found'], [], 422);
+            }
+
+            $api = KycApi::first();
+            if (!$api) {
+                return Response::error(['KYC API configuration not found'], [], 500);
+            }
+
+            $api_config = $this->getKycApiConfig($api);
+            $response = $this->makeKycApiRequest($api_config, $request->code);
+            if (!isset($response['id_token'])) {
+                return Response::error(['Invalid response from KYC provider'], [], 500);
+            }
+            $user = User::active()->where('id', $request->user_id)->first();
+            try {
+                $decoded = JWT::decode($response['id_token'], new Key($api_config['public_key'], 'RS256'));
+                $user->update([
+                    'kyc_verified' => GlobalConst::APPROVED,
+                    'digital_id_response' => $decoded
+                ]);
+
+                return Response::success(['KYC verification successful']);
+            } catch (Exception $e) {
+                return Response::error(['Invalid token received'], [], 500);
+            }
+        } catch (Exception $e) {
+            return Response::error([$e->getMessage()], [], 500);
         }
+    }
+
+    public function kycSuccess(){
+        return Response::success(['KYC verification successful']);
+    }
+
+    public function kycFailed(){
+        return Response::error(['KYC verification failed. Please try again later'], [], 500);
+    }
+
+    private function getKycApiConfig($api)
+    {
+        return [
+            'api_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url,
+            'sdk_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url,
+            'client_id' => $api->credentials->client_id,
+            'client_secret' => $api->credentials->client_secret,
+            'public_key' => $this->formatPublicKey($api->credentials->public_key)
+        ];
+    }
+
+    private function formatPublicKey($raw_key)
+    {
+        $formatted_key = chunk_split($raw_key, 64, "\n");
+        return "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
+    }
+
+    private function makeKycApiRequest($config, $code)
+    {
+        $token = base64_encode($config['client_id'] . ':' . $config['client_secret']);
+        $redirect_uri = $config['sdk_url'] . '/oauth2/echo';
+
+        return Http::asForm()
+            ->withHeaders(['Authorization' => "Basic $token"])
+            ->post($config['api_url'] . '/oauth2/token', [
+                'redirect_uri' => $redirect_uri,
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+            ])->json();
     }
     //Function to get the last UID
     public function getLastUid()
@@ -275,22 +328,23 @@ class LoginController extends Controller
 
         return null;
     }
-    public function logout(){
+    public function logout()
+    {
         Auth::user()->token()->revoke();
-        $message = ['success'=>[__('Logout Successfully!')]];
+        $message = ['success' => [__('Logout Successfully!')]];
         return ApiHelpers::onlysuccess($message);
     }
-    public function createQr($user){
-		$user = $user;
-	    $qrCode = $user->qrCode()->first();
+    public function createQr($user)
+    {
+        $user = $user;
+        $qrCode = $user->qrCode()->first();
         $in['user_id'] = $user->id;;
         $in['qr_code'] =  $user->email;
-	    if(!$qrCode){
+        if (!$qrCode) {
             UserQrCode::create($in);
-	    }else{
+        } else {
             $qrCode->fill($in)->save();
         }
-	    return $qrCode;
-	}
-
+        return $qrCode;
+    }
 }

@@ -52,6 +52,7 @@ class User extends Authenticatable
         'zai_wallet_account'        => 'string',
         'zai_wallet_reference'      => 'string',
         'zai_payid'                 => 'object',
+        'digital_id_response'       => 'object',
         'uid'                       => 'string',
         'reward_point'              => 'double',
         'refer_code'                => 'string',

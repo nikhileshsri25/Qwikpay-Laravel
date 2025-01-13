@@ -115,6 +115,7 @@ Route::prefix('merchant')->group(function(){
                 Route::get('/{slug?}','index');
 
             });
+            
              //google-2fa
             Route::controller(SecurityController::class)->prefix("security")->group(function(){
                 Route::get('google/2fa/status','google2FA');

@@ -12,6 +12,7 @@ use App\Http\Controllers\User\BillPayController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\AddMoneyController;
 use App\Http\Controllers\User\AgentMoneyOutController;
+use App\Http\Controllers\User\BankInfoController;
 use App\Http\Controllers\User\MoneyOutController;
 use App\Http\Controllers\User\SecurityController;
 use App\Http\Controllers\User\DashboardController;
@@ -53,8 +54,8 @@ Route::prefix("user")->name("user.")->group(function(){
     //zai account
     Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
         Route::get('/','index')->name('index');
-        Route::get('card','cardAccount')->name('card');
-        Route::post('card/store', 'cardStore')->name('card.store');
+        Route::get('card','cardAccount')->name('card')->middleware("kyc.verification.guard");
+        Route::post('card/store', 'cardStore')->name('card.store')->middleware("kyc.verification.guard");
     });
      //Request Money
     Route::middleware('module:request-money')->group(function(){
@@ -73,7 +74,7 @@ Route::prefix("user")->name("user.")->group(function(){
     Route::middleware('module:send-money')->group(function(){
         Route::controller(SendMoneyController::class)->prefix('send-money')->name('send.money.')->group(function(){
             Route::get('/','index')->name('index');
-            Route::post('confirmed','confirmed')->name('confirmed');
+            Route::post('confirmed','confirmed')->name('confirmed')->middleware("kyc.verification.guard");
             Route::post('user/exist','checkUser')->name('check.exist');
         });
     });
@@ -99,7 +100,16 @@ Route::prefix("user")->name("user.")->group(function(){
             Route::post('search', 'search')->name('search');
         });
     });
-     //Receive Money
+    //bank information
+    Route::middleware('module:bank-information')->group(function(){
+        Route::controller(BankInfoController::class)->prefix('bank-info')->name('bank.info.')->group(function(){
+            Route::get('/','index')->name('index');
+            Route::post('store', 'store')->name('store');
+            Route::post('update', 'update')->name('update');
+            Route::delete('delete', 'delete')->name('delete');
+        });
+    });
+    //Receive Money
     Route::middleware('module:receive-money')->group(function(){
         Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->name('receive.money.')->group(function(){
             Route::get('/','index')->name('index');

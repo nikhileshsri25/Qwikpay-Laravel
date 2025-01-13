@@ -19,6 +19,14 @@
                             <span class="menu-title">{{ __("Dashboard") }}</span>
                         </a>
                     </li>
+                    @if(module_access('merchant-bank-information',$module)->status)
+                    <li class="sidebar-menu-item">
+                        <a href="{{ setRoute('merchant.bank.info.index') }}">
+                            <i class="menu-icon fas fa-university"></i>
+                            <span class="menu-title">{{ __("Bank Information") }}</span>
+                        </a>
+                    </li>
+                    @endif
                     @if(module_access('merchant-receive-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('merchant.receive.money.index') }}">

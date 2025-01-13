@@ -486,7 +486,7 @@ trait Zai{
 
     }
     public function processZaiCardAccount($card_account, $identifier){
-        $user = User::auth()->first();
+        $user = auth()->user();
         $user->zai_card_account = $card_account;
         $user->save();
         $temp_data = TemporaryData::where('identifier', $identifier)->first();

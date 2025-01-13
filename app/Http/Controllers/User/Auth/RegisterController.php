@@ -15,6 +15,7 @@ use App\Models\Admin\SetupKyc;
 use App\Models\UserAuthorization;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Helpers\Response;
 use App\Traits\User\RegisteredUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -258,7 +259,7 @@ class RegisterController extends Controller
         $validated['kyc_verified']      = ($basic_settings->kyc_verification == true) ? false : true;
         $validated['password']          = Hash::make($validated['password']);
         $validated['username']          = $userName;
-        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8,'number');
+        $validated['refer_code']        = generate_unique_string("users", "refer_code", 8, 'number');
         $validated['address']           = [
             'country' => $validated['country'],
             'city' => $validated['city'],
@@ -279,10 +280,8 @@ class RegisterController extends Controller
     {
         $basic_settings   = $this->basic_settings;
         $page_title = __("Verify Kyc");
-        if ($basic_settings->kyc_verification == true) {
-            $api = KycApi::first();
-            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
-        }
+        $api = KycApi::first();
+        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
 
         return view('user.auth.kyc-verification', compact(
             'page_title',
@@ -293,32 +292,72 @@ class RegisterController extends Controller
 
     public function submitKyc(Request $request)
     {
-        $basic_settings   = $this->basic_settings;
-        if ($basic_settings->kyc_verification == true) {
-            $data = $request->all();
+        try {
+            $basic_settings = $this->basic_settings;
+            if (!$basic_settings->kyc_verification) {
+                return Response::error(['KYC verification is disabled'], [], 403);
+            }
+
+            if (!$request->has('code')) {
+                return Response::error(['Grant code is required'], [], 422);
+            }
+
+            $user = auth()->user();
             $api = KycApi::first();
-            $api_url = $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url;
-            $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
-            $raw_key = $api->credentials->public_key;
-            $client_id = $api->credentials->client_id;
-            $client_secret = $api->credentials->client_secret;
-            $token = base64_encode($client_id . ':' . $client_secret);
-            $redirectUri = $url . '/oauth2/echo';
-            $grantType = 'authorization_code';
-            $grantCode = $data['code'];
-            $formatted_key = chunk_split($raw_key, 64, "\n");
-            $public_key = "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
-            $response = Http::asForm()->withHeaders([
-                'Authorization' => "Basic $token"
-            ])->post("$api_url/oauth2/token", [
-                'redirect_uri' => $redirectUri,
-                'grant_type' => $grantType,
-                'code' => $grantCode,
+            if (!$api) {
+                return Response::error(['KYC API configuration not found'], [], 500);
+            }
+
+            // Set API configurations
+            $api_config = [
+                'api_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url,
+                'sdk_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url,
+                'client_id' => $api->credentials->client_id,
+                'client_secret' => $api->credentials->client_secret,
+                'public_key' => $this->formatPublicKey($api->credentials->public_key)
+            ];
+
+            $response = $this->makeKycApiRequest($api_config, $request->code);
+            if (!isset($response['id_token'])) {
+                return Response::error(['Invalid response from KYC provider'], [], 500);
+            }
+
+            try {
+                $decoded = JWT::decode($response['id_token'], new Key($api_config['public_key'], 'RS256'));
+            } catch (Exception $e) {
+                return Response::error(['Invalid token received'], [], 500);
+            }
+
+            $user->update([
+                'kyc_verified' => GlobalConst::APPROVED,
+                'digital_id_response' => $decoded
             ]);
 
-            $decoded = JWT::decode($response['id_token'], new Key($public_key, 'RS256'));
-            dd($response->json(), $decoded);
+            Session::flash('success', [__("KYC verification successful!")]);
+            return Response::success(['KYC verification successful!']);
+        } catch (Exception $e) {
+            return Response::error([$e->getMessage()], [], 500);
         }
+    }
+
+    private function formatPublicKey($raw_key)
+    {
+        $formatted_key = chunk_split($raw_key, 64, "\n");
+        return "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
+    }
+
+    private function makeKycApiRequest($config, $code)
+    {
+        $token = base64_encode($config['client_id'] . ':' . $config['client_secret']);
+        $redirect_uri = $config['sdk_url'] . '/oauth2/echo';
+
+        return Http::asForm()
+            ->withHeaders(['Authorization' => "Basic $token"])
+            ->post($config['api_url'] . '/oauth2/token', [
+                'redirect_uri' => $redirect_uri,
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+            ]);
     }
 
 
@@ -415,15 +454,14 @@ class RegisterController extends Controller
             $this->createUserWallets($user);
             $this->createAsReferUserIfExists($request, $user);
             $this->registerNotificationToAdmin($user);
-            // if ($basic_settings->kyc_verification == true) {
-            //     return redirect()->route('user.kyc');
-            // }
+            if ($basic_settings->kyc_verification) {
+                return redirect()->route('user.kyc');
+            }
+            return redirect()->intended(route('user.dashboard'));
         } catch (Exception $e) {
             $this->guard()->logout();
             $user->delete();
             return redirect()->back()->with(['error' => [__('Something went wrong! Please try again')]]);
         }
-
-        return redirect()->intended(route('user.dashboard'));
     }
 }

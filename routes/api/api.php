@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\User\AgentMoneyOutController;
 use App\Http\Controllers\Api\User\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\User\Auth\LoginController;
 use App\Http\Controllers\Api\User\AuthorizationController;
+use App\Http\Controllers\Api\User\BankInfoController;
 use App\Http\Controllers\Api\User\BillPayController;
 use App\Http\Controllers\Api\User\GiftCardController;
 use App\Http\Controllers\Api\User\MakePaymentController;
@@ -90,8 +91,10 @@ Route::prefix('user')->group(function(){
     });
 
     Route::post('register',[LoginController::class,'register'])->middleware(['user.registration.permission']);
-    Route::get('kyc/form', [LoginController::class,'kycForm'])->name('api.user.kyc.form')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    Route::get('kyc/form/{id}', [LoginController::class,'kycForm'])->name('api.user.kyc.form')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
     Route::post('kyc/form/verification', [LoginController::class,'kycFormSubmit'])->name('api.user.kyc.submit')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    Route::get('kyc/response/success', [LoginController::class,'kycSuccess'])->name('api.user.kyc.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    Route::get('kyc/response/failed', [LoginController::class,'kycFailed'])->name('api.user.kyc.failed')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
     Route::post('login',[LoginController::class,'login']);
 
     //forget password for email
@@ -217,6 +220,14 @@ Route::prefix('user')->group(function(){
                 // Route::post('search','search');
             });
 
+            //bank information
+            Route::controller(BankInfoController::class)->prefix('bank-info')->group(function(){
+                Route::get('/','index');
+                Route::post('store', 'store');
+                Route::post('update', 'update');
+                Route::post('delete','delete');
+            });
+
             //Reward Point
             Route::controller(RewardPointController::class)->prefix('reward-point')->group(function (){
                 Route::get('/','index');
@@ -233,7 +244,7 @@ Route::prefix('user')->group(function(){
                 Route::get('info','sendMoneyInfo');
                 Route::post('exist','checkUser');
                 Route::post('qr/scan','qrScan');
-                Route::post('confirmed','confirmedSendMoney');
+                Route::post('confirmed','confirmedSendMoney')->middleware('api.kyc');
             });
              //Agent Money Out
             Route::controller(AgentMoneyOutController::class)->prefix('money-out')->group(function(){

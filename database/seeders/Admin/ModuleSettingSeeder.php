@@ -34,6 +34,7 @@ class ModuleSettingSeeder extends Seeder
             ModuleSetting::PAY_LINK                 => 'Pay Link',
             ModuleSetting::AGENTMONEYOUT            => 'Money Out',
             ModuleSetting::GIFTCARDS                => 'Gift Cards',
+            ModuleSetting::BANK_INFORMATION         => 'Bank Information',
 
         ];
         $create = [];
@@ -59,7 +60,8 @@ class ModuleSettingSeeder extends Seeder
             ModuleSetting::MERCHANT_WITHDRAW_MONEY              => 'Merchant Withdraw Money',
             ModuleSetting::MERCHANT_APIKEY                      => 'Merchant API Key',
             ModuleSetting::MERCHANT_GATEWAY                     => 'Merchant Gateway Settings',
-            ModuleSetting::MERCHANT_PAY_LINK                    => 'Merchant Pay Link'
+            ModuleSetting::MERCHANT_PAY_LINK                    => 'Merchant Pay Link',
+            ModuleSetting::MERCHANT_BANK_INFORMATION            => 'Merchant Bank Information',
 
         ];
         $create = [];

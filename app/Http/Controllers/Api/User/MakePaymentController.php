@@ -220,11 +220,14 @@ class MakePaymentController extends Controller
         $recipient = $amount;
         if($validated['wallet_type'] == 'c_balance'){
             if ($payable > $userWallet->balance) {
-                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+                $error = ['error' => [__('Sorry, insufficient balance')]];
+                return Helpers::error($error);
+
             }
         }else if($validated['wallet_type'] == 'p_balance'){
             if ($payable > $userWallet->promotional_balance) {
-                return back()->with(['error' => [__('Sorry, insufficient balance')]]);
+                $error = ['error' => [__('Sorry, insufficient balance')]];
+                return Helpers::error($error);
             }
         }
         try {
@@ -350,7 +353,7 @@ class MakePaymentController extends Controller
                 'reward_point'      => $reward_point,
                 'created_at'        => now(),
             ]);
-            
+
             DB::commit();
 
             //notification

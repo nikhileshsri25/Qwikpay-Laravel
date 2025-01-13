@@ -345,6 +345,10 @@ class UserController extends Controller
             'pay_link' => module_access_api('pay-link'),
             'money_out' => module_access_api('money-out'),
             'gift_cards' => module_access_api('gift-cards'),
+            'reward-system' => module_access_api('reward-system'),
+            'referral-system' => module_access_api('referral-system'),
+            'bank-information' => module_access_api('bank-information')
+
         ];
 
         $cardCreateCharge = TransactionSetting::where('slug','virtual_card')->where('status',1)->get()->map(function($data){

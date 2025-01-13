@@ -9,6 +9,7 @@ use Pusher\PushNotifications\PushNotifications;
 use App\Http\Controllers\Merchant\DashboardController;
 use App\Http\Controllers\Merchant\DeveloperApiController;
 use App\Http\Controllers\Merchant\GatewaySettingController;
+use App\Http\Controllers\Merchant\MerchantBankInfoController;
 use App\Http\Controllers\Merchant\MoneyOutController;
 use App\Http\Controllers\Merchant\PaymentLinkController;
 use App\Http\Controllers\Merchant\ProfileController;
@@ -30,10 +31,19 @@ Route::prefix("merchant")->name("merchant.")->group(function(){
         Route::delete('delete/account','deleteAccount')->name('delete.account');
     });
 
-     //Receive Money
+    //Receive Money
     Route::middleware('module:merchant-receive-money')->group(function(){
         Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->name('receive.money.')->group(function(){
             Route::get('/','index')->name('index');
+        });
+    });
+    //bank information
+    Route::middleware('module:merchant-bank-information')->group(function(){
+        Route::controller(MerchantBankInfoController::class)->prefix('bank-info')->name('bank.info.')->group(function(){
+            Route::get('/','index')->name('index');
+            Route::post('store', 'store')->name('store');
+            Route::post('update', 'update')->name('update');
+            Route::delete('delete', 'delete')->name('delete');
         });
     });
      //Pay Link

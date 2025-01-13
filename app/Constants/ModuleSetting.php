@@ -17,13 +17,15 @@ class ModuleSetting {
     const AGENTMONEYOUT = "money-out";
     const GIFTCARDS = "gift-cards";
     const REWARD_SYSTEM = "reward-system";
-    const REFERRAL_SYSTEM = "referral-system";  
+    const REFERRAL_SYSTEM = "referral-system";
+    const BANK_INFORMATION = "bank-information";
 
     const MERCHANT_RECEIVE_MONEY = "merchant-receive-money";
     const MERCHANT_WITHDRAW_MONEY = "merchant-withdraw-money";
     const MERCHANT_APIKEY = "merchant-api-key";
     const MERCHANT_GATEWAY = "merchant-gateway-settings";
     const MERCHANT_PAY_LINK = "merchant-pay-link";
+    const MERCHANT_BANK_INFORMATION = "merchant-bank-information";
 
     const AGENT_RECEIVE_MONEY = "agent-receive-money";
     const AGENT_ADD_MONEY = "agent-add-money";

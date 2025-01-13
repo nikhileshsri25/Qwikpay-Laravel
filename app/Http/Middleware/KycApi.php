@@ -29,12 +29,19 @@ class KycApi
         }
         if($kyc_verification_status) {
             $user = auth()->user();
-            if($user->kyc_verified === GlobalConst::DEFAULT) {
-                return  Response::error([__('Please submit kyc information!')]);
-            }else if($user->kyc_verified == GlobalConst::PENDING) {
-                return  Response::error([__('Your KYC information is pending. Please wait for admin confirmation.')]);
-            }elseif($user->kyc_verified == GlobalConst::REJECTED){
-                return  Response::error([__('Your KYC information is rejected. Please submit again your information to admin.')]);
+            if ($guard === 'USER') {
+                if ($user->kyc_verified === GlobalConst::UNVERIFIED) {
+                    $url = route('api.user.kyc.form',$user->id);
+                    return Response::error([__('Please submit kyc information!')],['url' => $url]);
+                }
+            } else {
+                if ($user->kyc_verified === GlobalConst::DEFAULT) {
+                    return Response::error([__('Please submit kyc information!')]);
+                } elseif ($user->kyc_verified == GlobalConst::PENDING) {
+                    return Response::error([__('Your KYC information is pending. Please wait for admin confirmation.')]);
+                } elseif ($user->kyc_verified == GlobalConst::REJECTED) {
+                    return Response::error([__('Your KYC information is rejected. Please submit again your information to admin.')]);
+                }
             }
         }
         return $next($request);

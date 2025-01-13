@@ -35,6 +35,14 @@
                         </a>
                     </li>
                     @endif
+                    @if(module_access('bank-information',$module)->status)
+                    <li class="sidebar-menu-item">
+                        <a href="{{ setRoute('user.bank.info.index') }}">
+                            <i class="menu-icon fas fa-university"></i>
+                            <span class="menu-title">{{ __("Bank Information") }}</span>
+                        </a>
+                    </li>
+                    @endif
                     @if(module_access('send-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.send.money.index') }}">

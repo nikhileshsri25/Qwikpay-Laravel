@@ -43,7 +43,7 @@ class KycVerificationGuard
                      $type = "error";
                 }
                 if(auth()->guard("web")->check()) {
-                    return redirect()->route("user.profile.index")->with([$type??"warning" => [$smg]]);
+                    return redirect()->route("user.kyc")->with([$type??"warning" => [$smg]]);
                 }else if(auth()->guard("merchant")->check()) {
                     return redirect()->route("merchant.profile.index")->with([$type??"warning" => [$smg]]);
                 }else if(auth()->guard("agent")->check()) {
