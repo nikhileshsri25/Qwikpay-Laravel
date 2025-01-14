@@ -99,6 +99,7 @@
     <div class="custom-card mt-15">
         <div class="card-header">
             <h6 class="title">{{ __("User Overview") }}</h6>
+            <a href="{{ setRoute('admin.users.bank.information',encrypt($user->id)) }}" class="bg--info title">{{ __("Bank Information") }}</a>
         </div>
         <div class="card-body">
             <form class="card-form">

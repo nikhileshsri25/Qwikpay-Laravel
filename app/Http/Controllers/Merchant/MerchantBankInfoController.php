@@ -13,7 +13,7 @@ class MerchantBankInfoController extends Controller
     public function index()
     {
         $page_title = __("Bank Information");
-        $bank_info = MerchantBankInfo::all();
+        $bank_info = MerchantBankInfo::auth()->get();
 
         return view('merchant.sections.bank-info.index', compact(
             'page_title',
@@ -34,7 +34,7 @@ class MerchantBankInfoController extends Controller
         if ($validator->fails()) return back()->withErrors($validator)->withInput()->with('modal', 'bank-info-add');
 
         $validated = $validator->validate();
-
+        $validated['merchant_id'] = auth()->user()->id;
         try {
             MerchantBankInfo::create($validated);
         }catch (Exception $e) {

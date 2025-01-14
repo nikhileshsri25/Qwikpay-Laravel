@@ -13,7 +13,7 @@ class BankInfoController extends Controller
 {
     public function index()
     {
-        $bank_info = BankInfo::get();
+        $bank_info = BankInfo::auth()->get();
         $data = [
             'bank_info' => $bank_info
         ];
@@ -38,7 +38,7 @@ class BankInfoController extends Controller
         }
 
         $validated = $validator->validate();
-
+        $validated['user_id'] = auth()->user()->id;
         try {
             BankInfo::create($validated);
         } catch (Exception $e) {

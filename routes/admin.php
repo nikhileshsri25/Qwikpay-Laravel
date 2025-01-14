@@ -318,6 +318,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('email-user', 'emailAllUsers')->name('email.users');
         Route::post('email-users/send', 'sendMailUsers')->name('email.users.send')->middleware("mail");
         Route::get('details/{username}', 'userDetails')->name('details');
+        Route::get('bank/information/{id}', 'bankInformation')->name('bank.information');
         Route::post('details/update/{username}', 'userDetailsUpdate')->name('details.update');
         Route::get('login/logs/{username}', 'loginLogs')->name('login.logs');
         Route::get('mail/logs/{username}', 'mailLogs')->name('mail.logs');
@@ -340,6 +341,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('email-merchants', 'emailAllUsers')->name('email.merchants');
         Route::post('email-merchants/send', 'sendMailUsers')->name('email.merchants.send')->middleware("mail");
         Route::get('details/{username}', 'userDetails')->name('details');
+        Route::get('bank/information/{id}', 'bankInformation')->name('bank.information');
         Route::post('details/update/{username}', 'userDetailsUpdate')->name('details.update');
         Route::get('login/logs/{username}', 'loginLogs')->name('login.logs');
         Route::get('mail/logs/{username}', 'mailLogs')->name('mail.logs');

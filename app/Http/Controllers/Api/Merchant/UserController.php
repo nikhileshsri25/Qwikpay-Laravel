@@ -128,7 +128,8 @@ class UserController extends Controller
             'withdraw_money' => module_access_merchant_api('merchant-withdraw-money'),
             'developer_api_key' => module_access_merchant_api('merchant-api-key'),
             'gateway_setting' => module_access_merchant_api('merchant-gateway-settings'),
-            'pay_link' => module_access_merchant_api('merchant-pay-link')
+            'pay_link' => module_access_merchant_api('merchant-pay-link'),
+            'merchant-bank-information' => module_access_merchant_api('merchant-bank-information'),
         ];
         $basic_settings = BasicSettingsProvider::get();
         if(!$basic_settings) {

@@ -31,4 +31,8 @@ class MerchantBankInfo extends Model
 
         return json_encode($data);
     }
+
+    public function scopeAuth($query) {
+        $query->where("merchant_id",auth()->user()->id);
+    }
 }

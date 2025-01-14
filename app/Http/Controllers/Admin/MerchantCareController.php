@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Http\Helpers\Response;
 use App\Models\Admin\AdminNotification;
 use App\Models\Admin\BasicSettings;
+use App\Models\Merchant\MerchantBankInfo;
 use App\Models\Merchants\Merchant;
 use App\Models\Merchants\MerchantLoginLog;
 use App\Models\Merchants\MerchantMailLog;
@@ -193,6 +194,17 @@ class MerchantCareController extends Controller
 
         return back()->with(['success' => [__("Profile Information Updated Successfully!")]]);
     }
+
+    public function bankInformation($id){
+        $page_title = __("Bank Information");
+        $user_id = decrypt($id);
+        $bank_info = MerchantBankInfo::where('merchant_id',$user_id)->get();
+        return view('admin.sections.merchant-care.bank-info', compact(
+            'page_title',
+            'bank_info'
+        ));
+    }
+
     public function kycDetails($username) {
         $user = Merchant::where("username",$username)->first();
         if(!$user) return back()->with(['error' => [__("Oops! Merchant doesn't exists")]]);

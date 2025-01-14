@@ -15,12 +15,15 @@ return new class extends Migration
     {
         Schema::create('merchant_bank_infos', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('merchant_id');
             $table->string('bank_name');
             $table->string('account_name');
             $table->string('bsb_number');
             $table->string('account_number');
             $table->string('payid')->nullable();
             $table->timestamps();
+
+            $table->foreign("merchant_id")->references("id")->on("merchants")->onDelete("cascade")->onUpdate("cascade");
         });
     }
 

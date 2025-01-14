@@ -31,4 +31,8 @@ class BankInfo extends Model
         return json_encode($data);
     }
 
+    public function scopeAuth($query) {
+        $query->where("user_id",auth()->user()->id);
+    }
+
 }

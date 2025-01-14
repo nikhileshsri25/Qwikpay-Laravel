@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Merchant\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\Merchant\AuthorizationController;
 use App\Http\Controllers\Api\Merchant\DeveloperApiController;
 use App\Http\Controllers\Api\Merchant\GatewaySettingController;
+use App\Http\Controllers\Api\Merchant\MerchantBankInfoController;
 use App\Http\Controllers\Api\Merchant\MoneyOutController;
 use App\Http\Controllers\Api\Merchant\PaymentLinkController;
 use App\Http\Controllers\Api\Merchant\UserController;
@@ -93,6 +94,14 @@ Route::prefix('merchant')->group(function(){
                 Route::get('/','index');
             });
 
+            //Merchant bank info
+            Route::controller(MerchantBankInfoController::class)->prefix('bank-info')->group(function  (){
+                Route::get('/','index');
+                Route::post('store', 'store');
+                Route::post('update', 'update');
+                Route::post('delete','delete');
+            });
+
              //Money Out
             Route::controller(MoneyOutController::class)->prefix('withdraw')->group(function(){
                 Route::get('info','moneyOutInfo');
@@ -115,7 +124,7 @@ Route::prefix('merchant')->group(function(){
                 Route::get('/{slug?}','index');
 
             });
-            
+
              //google-2fa
             Route::controller(SecurityController::class)->prefix("security")->group(function(){
                 Route::get('google/2fa/status','google2FA');

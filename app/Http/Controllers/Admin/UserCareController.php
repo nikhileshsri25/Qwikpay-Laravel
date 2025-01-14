@@ -21,6 +21,7 @@ use App\Http\Helpers\Response;
 use App\Models\Admin\AdminNotification;
 use App\Models\Admin\BasicSettings;
 use App\Models\Transaction;
+use App\Models\User\BankInfo;
 use App\Models\UserNotification;
 use App\Models\UserWallet;
 use App\Notifications\Kyc\Approved;
@@ -194,6 +195,16 @@ class UserCareController extends Controller
 
     }
 
+
+    public function bankInformation($id){
+        $page_title = __("Bank Information");
+        $user_id = decrypt($id);
+        $bank_info = BankInfo::where('user_id',$user_id)->get();
+        return view('admin.sections.user-care.bank-info', compact(
+            'page_title',
+            'bank_info'
+        ));
+    }
     public function sendMail(Request $request, $username)
     {
         $request->merge(['username' => $username]);

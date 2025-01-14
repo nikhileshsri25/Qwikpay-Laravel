@@ -13,7 +13,7 @@ class BankInfoController extends Controller
     public function index()
     {
         $page_title = __("Bank Information");
-        $bank_info = BankInfo::all();
+        $bank_info = BankInfo::auth()->get();
 
         return view('user.sections.bank-info.index', compact(
             'page_title',
@@ -34,7 +34,7 @@ class BankInfoController extends Controller
         if ($validator->fails()) return back()->withErrors($validator)->withInput()->with('modal', 'bank-info-add');
 
         $validated = $validator->validate();
-
+        $validated['user_id'] = auth()->user()->id;
         try {
             BankInfo::create($validated);
         }catch (Exception $e) {
