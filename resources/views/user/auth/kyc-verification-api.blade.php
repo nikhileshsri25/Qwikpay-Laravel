@@ -65,7 +65,7 @@
                                 _token: '{{ csrf_token() }}'
                             },
                             success: function(response) {
-                                console.log(response);
+                                window.location.href = '{{ route('api.user.kyc.success') }}';
                             },
                             error: function(xhr, status, error) {
                                 console.error(xhr.responseText);

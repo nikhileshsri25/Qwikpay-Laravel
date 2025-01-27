@@ -289,6 +289,7 @@
                 return false;
             }
         }
+
         function getFees() {
             var sender_currency = acceptVar().currencyCode;
             var percent = acceptVar().currencyPercentCharge;
@@ -296,7 +297,12 @@
             if (charges == false) {
                 return false;
             }
-            $(".fees-show").html("{{ __('charge') }}: " + parseFloat(charges.fixed).toFixed(presion) + " " + sender_currency + " + " + parseFloat(charges.percent).toFixed(presion) + "% = " + parseFloat(charges.total).toFixed(presion) + " " + sender_currency);
+
+            if (parseFloat(charges.total) > 0) {
+                $(".fees-show").html("{{ __('charge') }}: " + parseFloat(charges.fixed).toFixed(presion) + " " + sender_currency + " + " + parseFloat(charges.percent).toFixed(presion) + "% = " + parseFloat(charges.total).toFixed(presion) + " " + sender_currency);
+            } else {
+                $(".fees-show").html("");
+            }
         }
         function activeItems(){
             var selectedVal = acceptVar().selectedVal.val();
@@ -319,7 +325,11 @@
                 // Fees
                 var charges = feesCalculation();
                 // console.log(total_charge + "--");
-                $('.fees').text(charges.total + " " + sender_currency);
+                if (parseFloat(charges.total) > 0) {
+                    $('.fees').text(charges.total + " " + sender_currency);
+                } else {
+                    $('.fees').text("");
+                }
 
                 // will get amount
                 // var willGet = parseFloat(senderAmount) - parseFloat(charges.total);
