@@ -103,8 +103,6 @@ trait Volt
             return $this->get();
         }
 
-
-
         return redirect()->away($redirect_url);
     }
 

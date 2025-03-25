@@ -7,6 +7,7 @@ use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Models\TemporaryData;
 use App\Models\Transaction;
+use App\Traits\PaymentGateway\Azupay;
 use App\Traits\PaymentGateway\Paypal;
 use App\Traits\PaymentGateway\Stripe;
 use App\Traits\PaymentGateway\Manual;
@@ -30,7 +31,7 @@ use App\Traits\PaymentGateway\Zai;
 
 class PaymentGateway {
 
-    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai,Volt;
+    use Paypal, Stripe, Manual, FlutterwaveTrait, RazorTrait, PagaditoTrait, SslcommerzTrait, CoinGate, Tatum, PerfectMoney, Zai, Volt, Azupay;
 
     protected $request_data;
     protected $output;
@@ -361,6 +362,10 @@ class PaymentGateway {
             if(method_exists(Volt::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
+        }elseif($type == 'azupay'){
+            if(method_exists(Azupay::class,$method_name)) {
+                return $this->$method_name($this->output);
+            }
         }else{
             if(method_exists(Paypal::class,$method_name)) {
                 return $this->$method_name($this->output);
@@ -576,6 +581,9 @@ class PaymentGateway {
                 return $response['token'] ?? "";
                 break;
             case PaymentGatewayConst::VOLT:
+                return $response['token'] ?? "";
+                break;
+            case PaymentGatewayConst::AZUPAY:
                 return $response['token'] ?? "";
                 break;
             default:
