@@ -176,18 +176,21 @@ class NotificationHelper {
                 'title'         => $this->push_notification_data['title'],
                 'desc'          => $this->push_notification_data['desc'],
                 'user_guard'    => $this->push_notification_data['user_guard'],
+                'fav'           => $this->push_notification_data['fav']
             ])->send();
         }elseif(isset($this->push_notification_data['from']) && $this->push_notification_data['from'] === 'api'){
             (new PushNotificationHelper())->prepareApi($admin_ids, [
                 'user_type'     => $this->push_notification_data['user_type'],
                 'title'         => $this->push_notification_data['title'],
                 'desc'          => $this->push_notification_data['desc'],
+                'fav'           => $this->push_notification_data['fav']
             ])->send();
         }else{
             (new PushNotificationHelper())->prepare($admin_ids, [
                 'user_type' => $this->push_notification_data['user_type'],
                 'title'     => $this->push_notification_data['title'],
                 'desc'      => $this->push_notification_data['desc'],
+                'fav'       => $this->push_notification_data['fav']
             ])->send();
         }
 

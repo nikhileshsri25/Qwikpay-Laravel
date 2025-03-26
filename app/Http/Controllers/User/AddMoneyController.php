@@ -225,7 +225,6 @@ class AddMoneyController extends Controller
         return redirect()->route("user.add.money.index")->with(['error' => [__('Add money cancelled')]]);
     }
     public function callback(Request $request,$gateway){
-
         $callback_token = $request->get('token');
         $callback_data = $request->all();
         $temp_identifier = $callback_data['payload']['order']['entity']['receipt']??$callback_data['data']['reference']?? $callback_data['reference']??$callback_token;

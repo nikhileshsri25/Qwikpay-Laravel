@@ -17,12 +17,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use App\Constants\PaymentGatewayConst;
 use App\Http\Helpers\NotificationHelper;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Models\Transaction;
 use Illuminate\Http\Client\RequestException;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\AddMoney\ApprovedMail;
+use App\Traits\TransactionAgent;
+use App\Traits\User\ReferBonus;
 
 trait Azupay
 {
+    use ReferBonus, TransactionAgent;
 
     public function azupayInit($output)
     {
@@ -187,7 +192,7 @@ trait Azupay
         $inserted_id = $this->insertRecordAzupay($output, $trx_id, $status);
         $this->insertChargesAzupay($output, $inserted_id);
         $this->insertDeviceAzupay($output, $inserted_id);
-        $this->adminAzupayNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
+        $this->adminNotification($trx_id, $output, $status);
 
         if($temp_remove){
             $this->removeTempDataAzupay($output);
@@ -257,7 +262,7 @@ trait Azupay
     }
 
     public function insertChargesAzupay($output, $id){
-        if($this->predefiend_user){
+        if($this->predefined_user){
             $user = $this->predefined_user;
         } else {
             $user = auth()->guard(get_auth_guard())->user();
@@ -322,65 +327,6 @@ trait Azupay
         }
     }
 
-    public function adminAzupayNotification($trx_id, $output, $status){
-        if(!empty($this->predefined_user)) {
-            $user = $this->predefined_user;
-        }elseif(Auth::guard(userGuard()['guard'])->check()){
-            $user = auth()->guard(userGuard()['guard'])->user();
-        }
-        $exchange_rate = " 1 ". $output['amount']['default_currency'].' = '. get_amount($output['amount']['sender_cur_rate'],$output['amount']['sender_cur_code']);
-        if($status == PaymentGatewayConst::STATUSSUCCESS){
-            $status ="success";
-        }elseif($status == PaymentGatewayConst::STATUSPENDING){
-            $status ="Pending";
-        }elseif($status == PaymentGatewayConst::STATUSHOLD){
-            $status ="Hold";
-        }elseif($status == PaymentGatewayConst::STATUSWAITING){
-            $status ="Waiting";
-        }elseif($status == PaymentGatewayConst::STATUSPROCESSING){
-            $status ="Processing";
-        }
-
-        $notification_content = [
-            //email notification
-            'subject' =>__('Add Money')." (".userGuard()['type'].")",
-            'greeting' =>__("Add Money Via!")." ".$output['currency']['name'],
-            'email_content' =>__("web_trx_id")." : ".$trx_id."<br>".__("request Amount")." : ".get_amount($output['amount']['requested_amount'],$output['amount']['default_currency'])."<br>".__("Exchange Rate")." : ". $exchange_rate."<br>".__("Fees & Charges")." : ". get_amount($output['amount']['will_get'],$output['amount']['default_currency'])."<br>".__("Total Payable Amount")." : ".get_amount($output['amount']['total_amount'],$output['amount']['sender_cur_code'])."<br>".__("Status")." : ".__($status),
-            //push notification
-            'push_title' =>  __('Add Money')." (".userGuard()['type'].")",
-            'push_content' => __('web_trx_id')." ".$trx_id." ". __('Add Money').' '.$output['amount']['requested_amount'].' '.$output['amount']['default_currency'].' '.__('By').' '.$output['currency']['name'].' ('.$user->username.')',
-
-            //admin db notification
-            'notification_type' =>  NotificationConst::ADD_MONEY,
-            'trx_id' =>  $trx_id,
-            'admin_db_title' =>  'Add Money'." (".userGuard()['type'].")",
-            'admin_db_message' => 'Add Money'.' '.$output['amount']['requested_amount'].' '.$output['amount']['default_currency'].' '.'By'.' '. $output['currency']['name'].' ('.$user->username.')'
-        ];
-
-        try{
-            //notification
-            (new NotificationHelper())->admin(['admin.add.money.index','admin.add.money.pending','admin.add.money.complete','admin.add.money.canceled','admin.add.money.details','admin.add.money.approved','admin.add.money.rejected','admin.add.money.export.data'])
-                                    ->mail(ActivityNotification::class, [
-                                        'subject'   => $notification_content['subject'],
-                                        'greeting'  => $notification_content['greeting'],
-                                        'content'   => $notification_content['email_content'],
-                                    ])
-                                    ->push([
-                                        'user_type' => "admin",
-                                        'title' => $notification_content['push_title'],
-                                        'desc'  => $notification_content['push_content'],
-                                    ])
-                                    ->adminDbContent([
-                                        'type' => $notification_content['notification_type'],
-                                        'title' => $notification_content['admin_db_title'],
-                                        'message'  => $notification_content['admin_db_message'],
-                                    ])
-                                    ->send();
-
-
-        }catch(Exception $e) {}
-    }
-
     public function removeTempDataAzupay($output){
         TemporaryData::where("identifier", $output['tempData']['identifier'])->delete();
     }
@@ -400,5 +346,68 @@ trait Azupay
             }
         }
         return false;
+    }
+
+    public function azupayCallbackResponse($reference, $callback_data, $output = null){
+        if(!$output) $output = $this->output;
+        $status = $callback_data['PaymentRequestStatus']['status'] ?? null;
+        $temp_data = TemporaryData::where('identifier', $reference)->first();
+        $transaction = Transaction::where('callback_ref', $reference)->first();
+
+        if ($temp_data) {
+            $gateway_currency_id = $temp_data->data->currency ?? null;
+            $gateway_currency = PaymentGatewayCurrency::find($gateway_currency_id);
+            if ($gateway_currency) {
+                $requested_amount = $temp_data['data']->amount->requested_amount ?? 0;
+                $validator_data = [
+                    $this->currency_input_name      => $gateway_currency->alias,
+                    $this->amount_input             => $requested_amount
+                ];
+                $get_wallet_model = PaymentGatewayConst::registerWallet()[$temp_data->data->creator_guard];
+                $user_wallet = $get_wallet_model::find($temp_data->data->wallet_id);
+                $this->predefined_user_wallet = $user_wallet;
+                $this->predefined_guard = $user_wallet->user->modelGuardName();
+                $this->predefined_user = $user_wallet->user;
+                $this->output['tempData']  = $temp_data;
+            }
+            $this->request_data = $validator_data;
+            $this->gateway();
+        }
+
+        $output['callback_ref'] = $reference;
+        $output['capture']      = $callback_data;
+
+        if ($transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['gateway_response']    = $callback_data;
+            if ($this->predefined_user) {
+                $user = $this->predefined_user;
+            } else {
+                $user = auth()->guard(get_auth_guard())->user();
+            }
+            if ($status == "COMPLETE") {
+                $transaction->update([
+                    'status'    => PaymentGatewayConst::STATUSSUCCESS,
+                    'details'   => $update_data
+                ]);
+                $this->checkForReferBonus($user, $output);
+                $this->updateWalletBalanceAzupay($output);
+            } elseif ($status == "WAITING") {
+                $transaction->update([
+                    'status'        => PaymentGatewayConst::STATUSPENDING,
+                    'details'       => $update_data
+                ]);
+            }
+        }
+
+        if (!$transaction) {
+            if ($status == "COMPLETE") {
+                $this->checkForReferBonus($user, $output['wallet']);
+                $this->createAzupayTransaction($output, PaymentGatewayConst::STATUSSUCCESS, false);
+            } elseif ($status == "WAITING") {
+                $this->createAzupayTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
+            }
+        }
+
     }
 }

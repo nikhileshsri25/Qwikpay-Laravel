@@ -112,18 +112,19 @@ function all_countries($item = [])
     return json_decode(json_encode($countries));
 }
 
-function get_country_phone_code($country) {
+function get_country_phone_code($country)
+{
     $countries = json_decode(file_get_contents(resource_path('world/countries.json')), true);
     $phone_code = "";
-    foreach($countries as $item) {
-        if($item['name'] == $country) {
+    foreach ($countries as $item) {
+        if ($item['name'] == $country) {
             $phone_code = $item['phone_code'];
         }
     }
-    if($phone_code == "") {
+    if ($phone_code == "") {
         throw new Exception("Sorry, country (" . $country . ") is not available in our list");
     }
-    $phone_code = str_replace("+","",$phone_code);
+    $phone_code = str_replace("+", "", $phone_code);
     return $phone_code;
 }
 
@@ -215,7 +216,7 @@ function get_files_from_fileholder($request, $file_input_name)
 
 function delete_files_from_fileholder(array $files_link)
 {
-    foreach($files_link as $item) {
+    foreach ($files_link as $item) {
         delete_file($item);
     }
     return true;
@@ -520,9 +521,9 @@ function files_asset_path($slug)
 function get_amount($amount, $currency = null, $precision = null)
 {
     if (!is_numeric($amount)) return __("Not Number");
-    if($precision == "double") {
-        $amount = (double) $amount;
-    }else {
+    if ($precision == "double") {
+        $amount = (float) $amount;
+    } else {
         $amount = ($precision) ? number_format($amount, $precision, ".", "") : number_format($amount, 2, ".", "");
     }
     if (!$currency) return $amount;
@@ -666,7 +667,7 @@ function get_logo_public_path($basic_settings, $type = null)
 
 function get_fav($basic_settings = null, $type = null)
 {
-    if($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
+    if ($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
     $fav = "";
     if ($type == 'white') {
         if (!$basic_settings->site_fav) {
@@ -700,7 +701,7 @@ function get_fav($basic_settings = null, $type = null)
 }
 function get_fav_merchant($basic_settings = null, $type = null)
 {
-    if($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
+    if ($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
     $fav = "";
     if ($type == 'white') {
         if (!$basic_settings->merchant_site_fav) {
@@ -734,7 +735,7 @@ function get_fav_merchant($basic_settings = null, $type = null)
 }
 function get_fav_agent($basic_settings = null, $type = null)
 {
-    if($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
+    if ($basic_settings == null) $basic_settings = BasicSettingsProvider::get();
     $fav = "";
     if ($type == 'white') {
         if (!$basic_settings->agent_site_fav) {
@@ -840,7 +841,7 @@ function upload_files_from_path_static($files_path, $destination_path, $old_file
             }
 
             // Crop Image
-            if($destination_path === 'app-images'){
+            if ($destination_path === 'app-images') {
                 if ($crop === true) {
                     $image_settings = files_path('app-images');
                     $crop_width     = $image_settings->width ?? false;
@@ -856,8 +857,7 @@ function upload_files_from_path_static($files_path, $destination_path, $old_file
                         });
                     }
                 }
-
-            }else{
+            } else {
                 if ($crop === true) {
                     $image_settings = files_path('splash-images');
                     $crop_width     = $image_settings->width ?? false;
@@ -957,7 +957,7 @@ function delete_file($file_link)
 
 function get_default_currency_code($default_currency = null)
 {
-    if($default_currency == null) $default_currency = CurrencyProvider::default();
+    if ($default_currency == null) $default_currency = CurrencyProvider::default();
     if ($default_currency != false) {
         return $default_currency->code;
     }
@@ -965,7 +965,7 @@ function get_default_currency_code($default_currency = null)
 }
 function get_default_currency_rate($default_currency_rate = null)
 {
-    if($default_currency_rate == null) $default_currency_rate = CurrencyProvider::default();
+    if ($default_currency_rate == null) $default_currency_rate = CurrencyProvider::default();
     if ($default_currency_rate != false) {
         return $default_currency_rate->rate;
     }
@@ -973,7 +973,7 @@ function get_default_currency_rate($default_currency_rate = null)
 }
 function get_default_currency_name($default_currency_name = null)
 {
-    if($default_currency_name == null) $default_currency_name = CurrencyProvider::default();
+    if ($default_currency_name == null) $default_currency_name = CurrencyProvider::default();
     if ($default_currency_name != false) {
         return $default_currency_name->country;
     }
@@ -1280,7 +1280,7 @@ function remove_spaces($string)
 
 function get_admin_notifications()
 {
-    $notifications = AdminNotification::auth()->whereNot('type',NotificationConst::SIDE_NAV)->latest()->paginate(10);
+    $notifications = AdminNotification::auth()->whereNot('type', NotificationConst::SIDE_NAV)->latest()->paginate(10);
     return $notifications;
 }
 
@@ -1319,35 +1319,41 @@ function create_file($path, $mode = "w")
 }
 
 
-function get_first_file_from_dir($dir) {
+function get_first_file_from_dir($dir)
+{
     $files = scandir($dir);
-    if(is_array($files) && count($files) > 2) return $files[2];
+    if (is_array($files) && count($files) > 2) return $files[2];
     return false;
 }
 
-function language_file_exists() {
+function language_file_exists()
+{
     $file_path = get_files_path('language-file');
     $files = scandir($file_path);
-    if(is_array($files) && count($files) > 2) return true;
+    if (is_array($files) && count($files) > 2) return true;
     return false;
 }
 
-function get_default_language_code() {
+function get_default_language_code()
+{
     return App::currentLocale();
 }
 
-function get_admin($username) {
-    $admin = Admin::where("username",$username)->first();
+function get_admin($username)
+{
+    $admin = Admin::where("username", $username)->first();
     return $admin;
 }
 
-function setPageTitle(string $title) {
+function setPageTitle(string $title)
+{
     $basic_settings = BasicSettingsProvider::get();
     return $basic_settings->site_name . " | " . $title;
 }
 
 
-function make_username($first_name, $last_name, $table = "users") {
+function make_username($first_name, $last_name, $table = "users")
+{
     // Normalize the names to NFC form
     $first_name = normalizer_normalize($first_name, Normalizer::FORM_C);
     $last_name = normalizer_normalize($last_name, Normalizer::FORM_C);
@@ -1426,12 +1432,14 @@ function make_username($first_name, $last_name, $table = "users") {
     return $generate_name;
 }
 
-function filter_string_lower($string) {
+function filter_string_lower($string)
+{
     // Convert to lowercase, considering multibyte characters
     return mb_strtolower($string, 'UTF-8');
 }
 
-function generate_random_string($length) {
+function generate_random_string($length)
+{
     // Generate a random string with the specified length
     $characters = 'abcdefghijklmnopqrstuvwxyz';
     $randomString = '';
@@ -1467,7 +1475,8 @@ function generate_unique_string($table, $column, $length = 10, $prefix = "")
 
     return $unique_string;
 }
-function generate_unique_values($table, $column, $length = 10) {
+function generate_unique_values($table, $column, $length = 10)
+{
     do {
         $generate_rand_number = rand(pow(10, $length - 1), pow(10, $length) - 1);
         $unique = !DB::table($table)->where($column, $generate_rand_number)->exists();
@@ -1476,17 +1485,18 @@ function generate_unique_values($table, $column, $length = 10) {
     return $generate_rand_number;
 }
 
-function upload_file($file,$destination_path,$old_file = null) {
-    if(File::isFile($file)) {
+function upload_file($file, $destination_path, $old_file = null)
+{
+    if (File::isFile($file)) {
         $save_path = get_files_path($destination_path);
         $file_extension = $file->getClientOriginalExtension();
         $file_type = File::mimeType($file);
         $file_size = File::size($file);
         $file_original_name = $file->getClientOriginalName();
 
-        $file_base_name = explode(".",$file_original_name);
+        $file_base_name = explode(".", $file_original_name);
         array_pop($file_base_name);
-        $file_base_name = implode("-",$file_base_name);
+        $file_base_name = implode("-", $file_base_name);
 
         $file_name = Str::uuid() . "." . $file_extension;
 
@@ -1504,15 +1514,15 @@ function upload_file($file,$destination_path,$old_file = null) {
             'original_base_name'    => $file_base_name,
         ];
 
-        try{
+        try {
 
-            if($old_file) {
+            if ($old_file) {
                 $old_file_link = $save_path . "/" . $old_file;
                 delete_file($old_file_link);
             }
 
-            File::move($file,$file_public_link);
-        }catch(Exception $e) {
+            File::move($file, $file_public_link);
+        } catch (Exception $e) {
             return false;
         }
 
@@ -1524,8 +1534,8 @@ function upload_file($file,$destination_path,$old_file = null) {
 
 function delete_files($files_link)
 {
-    if(is_array($files_link)) {
-        foreach($files_link as $item) {
+    if (is_array($files_link)) {
+        foreach ($files_link as $item) {
             if (File::exists($item)) {
                 try {
                     File::delete($item);
@@ -1537,32 +1547,37 @@ function delete_files($files_link)
     }
 }
 
-function support_ticket_const() {
+function support_ticket_const()
+{
     return SupportTicketConst::class;
 }
 
-function get_percentage_from_two_number($total,$available,$result_type = "int") {
-    if(is_numeric($total) && is_numeric($available)) {
+function get_percentage_from_two_number($total, $available, $result_type = "int")
+{
+    if (is_numeric($total) && is_numeric($available)) {
         $one_percent = $total / 100;
         $result = 0;
-        if($one_percent > 0) $result = $available / $one_percent;
-        if($result_type == "int") return (int) ceil($result);
+        if ($one_percent > 0) $result = $available / $one_percent;
+        if ($result_type == "int") return (int) ceil($result);
         return number_format($result, 2, ".", ",");
     }
 }
 
-function remove_speacial_char($string) {
-    return preg_replace("/[^A-Za-z0-9]/","",$string);
+function remove_speacial_char($string)
+{
+    return preg_replace("/[^A-Za-z0-9]/", "", $string);
 }
 
-function check_email($string) {
-    if(filter_var($string,FILTER_VALIDATE_EMAIL)) {
+function check_email($string)
+{
+    if (filter_var($string, FILTER_VALIDATE_EMAIL)) {
         return true;
     }
     return false;
 }
 
-function generate_random_code($length = 6) {
+function generate_random_code($length = 6)
+{
     $numbers = '123456789';
     $numbersLength = strlen($numbers);
     $randNumber = '';
@@ -1572,198 +1587,207 @@ function generate_random_code($length = 6) {
     return $randNumber;
 }
 
-function mailVerificationTemplate($user) {
+function mailVerificationTemplate($user)
+{
     $basic_settings = BasicSettingsProvider::get();
     $data = [
         'user_id'       => $user->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("user_authorizations","token",200),
+        'token'         => generate_unique_string("user_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
+    try {
 
-        if( $basic_settings->email_notification == true){
+        if ($basic_settings->email_notification == true) {
             $user->notify(new SendAuthorizationCode((object) $data));
         }
-        UserAuthorization::where("user_id",$user->id)->delete();
+        UserAuthorization::where("user_id", $user->id)->delete();
         DB::table("user_authorizations")->insert($data);
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
-    return redirect()->route('user.authorize.mail',$data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
+    return redirect()->route('user.authorize.mail', $data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
 }
-function mailVerificationTemplateMerchant($merchant) {
+function mailVerificationTemplateMerchant($merchant)
+{
     $basic_settings = BasicSettingsProvider::get();
     $data = [
         'merchant_id'       => $merchant->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("merchant_authorizations","token",200),
+        'token'         => generate_unique_string("merchant_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
-        if( $basic_settings->merchant_email_verification == true){
+    try {
+        if ($basic_settings->merchant_email_verification == true) {
             $merchant->notify(new AuthSendAuthorizationCode((object) $data));
         }
-        MerchantAuthorization::where("merchant_id",$merchant->id)->delete();
+        MerchantAuthorization::where("merchant_id", $merchant->id)->delete();
         DB::table("merchant_authorizations")->insert($data);
 
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
-    return redirect()->route('merchant.authorize.mail',$data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
+    return redirect()->route('merchant.authorize.mail', $data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
 }
-function mailVerificationTemplateAgent($agent) {
+function mailVerificationTemplateAgent($agent)
+{
     $basic_settings = BasicSettingsProvider::get();
     $data = [
         'agent_id'       => $agent->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("agent_authorizations","token",200),
+        'token'         => generate_unique_string("agent_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
-        if( $basic_settings->agent_email_verification == true){
+    try {
+        if ($basic_settings->agent_email_verification == true) {
             $agent->notify(new AgentAuthSendAuthorizationCode((object) $data));
         }
-        AgentAuthorization::where("agent_id",$agent->id)->delete();
+        AgentAuthorization::where("agent_id", $agent->id)->delete();
         DB::table("agent_authorizations")->insert($data);
 
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
     }
 
-    return redirect()->route('agent.authorize.mail',$data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
+    return redirect()->route('agent.authorize.mail', $data['token'])->with(['warning' => [__("Please verify your mail address. Check your mail inbox to get verification code")]]);
 }
-function mailVerificationTemplateApi($user) {
+function mailVerificationTemplateApi($user)
+{
     $basic_settings = BasicSettingsProvider::get();
 
     $data = [
         'user_id'       => $user->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("user_authorizations","token",200),
+        'token'         => generate_unique_string("user_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
-        if( $basic_settings->email_notification == true){
+    try {
+        if ($basic_settings->email_notification == true) {
             $user->notify(new SendAuthorizationCode((object) $data));
         }
-        UserAuthorization::where("user_id",$user->id)->delete();
+        UserAuthorization::where("user_id", $user->id)->delete();
         DB::table("user_authorizations")->insert($data);
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
-        $error = ['error'=>[__("Something went wrong! Please try again.")]];
+        $error = ['error' => [__("Something went wrong! Please try again.")]];
         return Helpers::error($error);
     }
-      $error = ['errors'=>[__("Email verification is required")]];
-      return Helpers::error($error);
-
+    $error = ['errors' => [__("Email verification is required")]];
+    return Helpers::error($error);
 }
-function merchantMailVerificationTemplateApi($user) {
+function merchantMailVerificationTemplateApi($user)
+{
     $basic_settings = BasicSettingsProvider::get();
 
     $data = [
         'merchant_id'       => $user->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("merchant_authorizations","token",200),
+        'token'         => generate_unique_string("merchant_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
-        if( $basic_settings->merchant_email_verification == true){
+    try {
+        if ($basic_settings->merchant_email_verification == true) {
             $user->notify(new AuthSendAuthorizationCode((object) $data));
         }
-        MerchantAuthorization::where("merchant_id",$user->id)->delete();
+        MerchantAuthorization::where("merchant_id", $user->id)->delete();
         DB::table("merchant_authorizations")->insert($data);
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
-        $error = ['error'=>[__("Something went wrong! Please try again.")]];
+        $error = ['error' => [__("Something went wrong! Please try again.")]];
         return Helpers::error($error);
     }
-      $error = ['errors'=>[__("Email verification is required")]];
-      return Helpers::error($error);
-
+    $error = ['errors' => [__("Email verification is required")]];
+    return Helpers::error($error);
 }
-function agentMailVerificationTemplateApi($user) {
+function agentMailVerificationTemplateApi($user)
+{
     $basic_settings = BasicSettingsProvider::get();
     $data = [
         'agent_id'       => $user->id,
         'code'          => generate_random_code(),
-        'token'         => generate_unique_string("agent_authorizations","token",200),
+        'token'         => generate_unique_string("agent_authorizations", "token", 200),
         'created_at'    => now(),
     ];
 
     DB::beginTransaction();
-    try{
-        if( $basic_settings->agent_email_verification == true){
+    try {
+        if ($basic_settings->agent_email_verification == true) {
             $user->notify(new AgentAuthSendAuthorizationCode((object) $data));
         }
-        AgentAuthorization::where("agent_id",$user->id)->delete();
+        AgentAuthorization::where("agent_id", $user->id)->delete();
         DB::table("agent_authorizations")->insert($data);
         DB::commit();
-    }catch(Exception $e) {
+    } catch (Exception $e) {
         DB::rollBack();
-        $error = ['error'=>[__("Something went wrong! Please try again.")]];
+        $error = ['error' => [__("Something went wrong! Please try again.")]];
         return Helpers::error($error);
     }
-      $error = ['errors'=>[__("Email verification is required")]];
-      return Helpers::error($error);
-
+    $error = ['errors' => [__("Email verification is required")]];
+    return Helpers::error($error);
 }
 
-function extension_const() {
+function extension_const()
+{
     return ExtensionConst::class;
 }
 
-function global_const() {
+function global_const()
+{
     return GlobalConst::class;
 }
 
-function imageExtenstions() {
-    return ['png','jpg','jpeg','svg','webp','gif'];
+function imageExtenstions()
+{
+    return ['png', 'jpg', 'jpeg', 'svg', 'webp', 'gif'];
 }
 
-function its_image(string $string) {
-    if(!is_string($string)) return false;
-    $extension = explode(".",$string);
+function its_image(string $string)
+{
+    if (!is_string($string)) return false;
+    $extension = explode(".", $string);
     $extension = strtolower(end($extension));
-    if(in_array($extension,imageExtenstions())) return true;
+    if (in_array($extension, imageExtenstions())) return true;
     return false;
 }
 
-function get_file_link($path_source, $name = null) {
-    if($name == null) return false;
+function get_file_link($path_source, $name = null)
+{
+    if ($name == null) return false;
     $path = files_asset_path($path_source);
     $link = $path . "/" . $name;
     $dev_link = get_files_path($path_source) . "/" . $name;
-    if(is_file($dev_link)) return $link;
+    if (is_file($dev_link)) return $link;
     return false;
 }
 
-function get_file_basename_ext_from_link(string $link) {
+function get_file_basename_ext_from_link(string $link)
+{
     $link = $link;
-    $file_name = explode("/",$link);
+    $file_name = explode("/", $link);
     $file_name = end($file_name);
-    $file_base = explode(".",$file_name);
+    $file_base = explode(".", $file_name);
     $extension = end($file_base);
     array_pop($file_base);
-    $file_base = implode(".",$file_base);
+    $file_base = implode(".", $file_base);
     return (object) ['base_name' => $file_base, 'extension' => $extension];
 }
 function makeActive($routeName, $type = null)
@@ -1807,32 +1831,34 @@ function getDialCode()
     $dial_code = get_country_phone_code($data['country']);
     return $dial_code;
 }
-function payment_gateway_const() {
+function payment_gateway_const()
+{
     return PaymentGatewayConst::class;
 }
 function get_user_notifications()
 {
-    if(auth()->guard('web')->check()){
+    if (auth()->guard('web')->check()) {
         $notifications = UserNotification::auth()->latest()->take(5)->get();
-    } else if(auth()->guard('merchant')->check()){
+    } else if (auth()->guard('merchant')->check()) {
         $notifications = MerchantNotification::auth()->latest()->take(5)->get();
-    }else if(auth()->guard('agent')->check()){
+    } else if (auth()->guard('agent')->check()) {
         $notifications = AgentNotification::auth()->latest()->take(5)->get();
     }
     return $notifications;
-
 }
-function selectedLang(){
-    $default_language = Language::where('status',GlobalConst::ACTIVE)->first();
+function selectedLang()
+{
+    $default_language = Language::where('status', GlobalConst::ACTIVE)->first();
     $default_language_code = $default_language->code ?? LanguageConst::NOT_REMOVABLE;
-    return session()->get('local')?? $default_language_code;
+    return session()->get('local') ?? $default_language_code;
 }
-function selectedLangDir(){
-    if(session()->get('local')){
-    $default_language = Language::where('code',session()->get('local'))->first();
-    $default_language_dir = $default_language->dir ?? LanguageConst::NOT_REMOVABLE;
-    }else{
-        $default_language = Language::where('status',GlobalConst::ACTIVE)->first();
+function selectedLangDir()
+{
+    if (session()->get('local')) {
+        $default_language = Language::where('code', session()->get('local'))->first();
+        $default_language_dir = $default_language->dir ?? LanguageConst::NOT_REMOVABLE;
+    } else {
+        $default_language = Language::where('status', GlobalConst::ACTIVE)->first();
         $default_language_dir = $default_language->dir ?? LanguageConst::NOT_REMOVABLE;
     }
     return $default_language_dir;
@@ -1847,46 +1873,45 @@ function showDate($date, $format = 'd-m-Y')
     Carbon::setlocale($lang);
     return Carbon::parse($date)->translatedFormat($format);
 }
-function authWalletBalance(){
-    if(auth()->guard('web')->check()){
+function authWalletBalance()
+{
+    if (auth()->guard('web')->check()) {
 
-        $wallet = UserWallet::where('user_id',auth()->user()->id)->first();
-        return number_format($wallet->balance,2);
-    }else if(auth()->guard('merchant')->check()){
-        $wallet = MerchantWallet::where('merchant_id',auth()->user()->id)->first();
-        return number_format($wallet->balance,2);
-    }else if(auth()->guard('agent')->check()){
-        $wallet = AgentWallet::where('agent_id',auth()->user()->id)->first();
-        return number_format($wallet->balance,2);
+        $wallet = UserWallet::where('user_id', auth()->user()->id)->first();
+        return number_format($wallet->balance, 2);
+    } else if (auth()->guard('merchant')->check()) {
+        $wallet = MerchantWallet::where('merchant_id', auth()->user()->id)->first();
+        return number_format($wallet->balance, 2);
+    } else if (auth()->guard('agent')->check()) {
+        $wallet = AgentWallet::where('agent_id', auth()->user()->id)->first();
+        return number_format($wallet->balance, 2);
     }
-
-
-
 }
 function getAmount($amount, $length = 8)
 {
     $amount = round($amount, $length);
     return $amount + 0;
 }
-function get_gateway_image($gateway_id){
-    if($gateway_id != null){
-        $gateway = PaymentGateway::where('id',$gateway_id)->first();
-        $image = get_image($gateway->image,"payment-gateways");
-    }else{
+function get_gateway_image($gateway_id)
+{
+    if ($gateway_id != null) {
+        $gateway = PaymentGateway::where('id', $gateway_id)->first();
+        $image = get_image($gateway->image, "payment-gateways");
+    } else {
         $image = files_asset_path('profile-default');
     }
     return $image;
 }
-function get_gateway_name($gateway_id){
-    $gateway = PaymentGateway::where('id',$gateway_id)->first();
+function get_gateway_name($gateway_id)
+{
+    $gateway = PaymentGateway::where('id', $gateway_id)->first();
     return $gateway->name;
-
 }
 function generateQr($val)
 {
 
     // return "https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=$val&choe=UTF-8&chf=bg,s,FFFFFF00";
-    return 'https://qrcode.tec-it.com/API/QRCode?data='.$val;
+    return 'https://qrcode.tec-it.com/API/QRCode?data=' . $val;
 }
 function userGuard() {
     if(auth()->guard('web')->check()){
@@ -1905,7 +1930,8 @@ function userGuard() {
         $user = auth()->guard('merchant_api')->user();
         $userType = 'MERCHANT';
         $guard = "merchant_api";
-    }else if(auth()->guard('agent')->check()){
+    }
+    else if(auth()->guard('agent')->check()){
         $user = auth()->guard('agent')->user();
         $userType = 'AGENT';
         $guard = "agent";
@@ -1913,50 +1939,56 @@ function userGuard() {
         $user = auth()->guard('agent_api')->user();
         $userType = 'AGENT';
         $guard = "agent_api";
-    }else if(auth()->guard('admin')->check()){
+    }
+    else if(auth()->guard('admin')->check()){
         $user = auth()->guard('admin')->user();
         $userType = 'ADMIN';
         $guard = "admin";
     }
 
     return [
-        'user'=>$user,
+        'user'=> $user,
         'type'=> $userType,
         'guard'=>$guard
     ];
 }
-function generate_google_2fa_auth_qr() {
+function generate_google_2fa_auth_qr()
+{
     $google2FA = new \PragmaRX\Google2FA\Google2FA();
     $secret_key = $google2FA->generateSecretKey();
     $user = auth()->user();
     $site_url = App::make('url')->to('/');
-    if($user->two_factor_secret) {
-        $generate_text = $google2FA->getQRCodeUrl($site_url,$user->username,$user->two_factor_secret);
-    }else {
-        $generate_text = $google2FA->getQRCodeUrl($site_url,$user->username,$secret_key);
+    if ($user->two_factor_secret) {
+        $generate_text = $google2FA->getQRCodeUrl($site_url, $user->username, $user->two_factor_secret);
+    } else {
+        $generate_text = $google2FA->getQRCodeUrl($site_url, $user->username, $secret_key);
         $user->update([
             'two_factor_secret' => $secret_key,
         ]);
     }
     // $qr_image = 'https://chart.googleapis.com/chart?cht=qr&chs=350x350&chl='.$generate_text;
-    $qr_image = 'https://qrcode.tec-it.com/API/QRCode?data='.$generate_text;
+    $qr_image = 'https://qrcode.tec-it.com/API/QRCode?data=' . $generate_text;
     return $qr_image;
 }
 
-function googleTwoFactorVerificationTemplate($user) {
+function googleTwoFactorVerificationTemplate($user)
+{
     return redirect()->route('user.authorize.google.2fa')->with(['error' => [__("Please verify two factor authentication")]]);
 }
-function merchantGoogleTwoFactorVerificationTemplate($user) {
+function merchantGoogleTwoFactorVerificationTemplate($user)
+{
     return redirect()->route('merchant.authorize.google.2fa')->with(['error' => [__("Please verify two factor authentication")]]);
 }
-function agentGoogleTwoFactorVerificationTemplate($user) {
+function agentGoogleTwoFactorVerificationTemplate($user)
+{
     return redirect()->route('agent.authorize.google.2fa')->with(['error' => [__("Please verify two factor authentication")]]);
 }
 
 
-function google_2fa_verify($secret_key,$code) {
+function google_2fa_verify($secret_key, $code)
+{
     $google2FA = new \PragmaRX\Google2FA\Google2FA();
-    if($google2FA->verifyKey($secret_key, $code,0) == false) {
+    if ($google2FA->verifyKey($secret_key, $code, 0) == false) {
         throw ValidationException::withMessages([
             'code'       => "Invalid authentication code",
         ]);
@@ -1964,9 +1996,10 @@ function google_2fa_verify($secret_key,$code) {
     }
     return true;
 }
-function google_2fa_verify_api($secret_key,$code) {
+function google_2fa_verify_api($secret_key, $code)
+{
     $google2FA = new \PragmaRX\Google2FA\Google2FA();
-    if($google2FA->verifyKey($secret_key, $code,0) == false) {
+    if ($google2FA->verifyKey($secret_key, $code, 0) == false) {
         // throw ValidationException::withMessages([
         //     'code'       => "Invalid authentication code",
         // ]);
@@ -1985,25 +2018,27 @@ function getTrxNum($length = 8)
     }
     return $randomString;
 }
-function get_auth_guard() {
-    if(auth()->guard("web")->check()) {
+function get_auth_guard()
+{
+    if (auth()->guard("web")->check()) {
         return "web";
-    }else if(auth()->guard("admin")->check()) {
+    } else if (auth()->guard("admin")->check()) {
         return "admin";
-    }else if(auth()->guard("api")->check()) {
+    } else if (auth()->guard("api")->check()) {
         return "api";
-    }else if(auth()->guard("merchant")->check()) {
+    } else if (auth()->guard("merchant")->check()) {
         return "merchant";
-    }else if(auth()->guard("merchant_api")->check()) {
+    } else if (auth()->guard("merchant_api")->check()) {
         return "merchant_api";
-    }else if(auth()->guard("agent")->check()) {
+    } else if (auth()->guard("agent")->check()) {
         return "agent";
-    }else if(auth()->guard("agent_api")->check()) {
+    } else if (auth()->guard("agent_api")->check()) {
         return "agent_api";
     }
     return "";
 }
-function ticketType(){
+function ticketType()
+{
     $active = UserSupportTicket::active()->count();
     $pending = UserSupportTicket::pending()->count();
     $solved = UserSupportTicket::solved()->count();
@@ -2017,14 +2052,15 @@ function ticketType(){
 }
 function get_default_currency_symbol($default_currency = null)
 {
-    if($default_currency == null) $default_currency = CurrencyProvider::default();
+    if ($default_currency == null) $default_currency = CurrencyProvider::default();
     if ($default_currency != false) {
         return $default_currency->symbol;
     }
     return "";
 }
 if (!function_exists('formatNumberInKNotation')) {
-    function formatNumberInKNotation (Int $number, Int $decimals = 1) : String {
+    function formatNumberInKNotation(Int $number, Int $decimals = 1): String
+    {
         $unitSize = 1000;
         $units = ["", "K", "M", "B", "T"];
         $unitsCount = ($number === 0) ? 0 : floor(log(abs($number), $unitSize));
@@ -2034,8 +2070,9 @@ if (!function_exists('formatNumberInKNotation')) {
     }
 }
 
-if(!function_exists('dateFormat')){
-    function dateFormat($format, $date){
+if (!function_exists('dateFormat')) {
+    function dateFormat($format, $date)
+    {
         return date($format, strtotime($date));
     }
 }
@@ -2043,77 +2080,80 @@ function generateTransactionReference()
 {
     return 'TXREF_' . time();
 }
-function generateTrxString($table,$column,$prefix = '',$length = 8) {
-    do{
-       $generate_number = getTrxNum($length);
-       $generate_number = $prefix.''.$generate_number;
-       $unique = DB::table($table)->where($column,$generate_number)->exists();
-       $loop = false;
-       if($unique) {
-        $loop = true;
-       }
-       $unique_number = $generate_number;
-    }while($loop);
+function generateTrxString($table, $column, $prefix = '', $length = 8)
+{
+    do {
+        $generate_number = getTrxNum($length);
+        $generate_number = $prefix . '' . $generate_number;
+        $unique = DB::table($table)->where($column, $generate_number)->exists();
+        $loop = false;
+        if ($unique) {
+            $loop = true;
+        }
+        $unique_number = $generate_number;
+    } while ($loop);
 
     return $unique_number;
 }
 
-function module_access($key,$module = null)
+function module_access($key, $module = null)
 {
     if (!$module) {
         $module = ModuleSetting::query();
     }
-    return $module->where('slug',$key)->first();
+    return $module->where('slug', $key)->first();
 }
 function module_access_api($key)
 {
-    $module = ModuleSetting::where('slug',$key)->first();
+    $module = ModuleSetting::where('slug', $key)->first();
     return  $module->status;
 }
 function module_access_merchant_api($key)
 {
-    $module = ModuleSetting::where('slug',$key)->first();
+    $module = ModuleSetting::where('slug', $key)->first();
     return  $module->status;
 }
 //flutterwave automatic withdrawal helper functions
-function getFlutterwaveBanks($iso2){
-    $cardApi = PaymentGateway::where('type',"AUTOMATIC")->where('alias','flutterwave-money-out')->first();
-    $secretKey = getPaymentCredentials($cardApi->credentials,'Secret key');
-    $base_url =getPaymentCredentials($cardApi->credentials,'Base Url');
+function getFlutterwaveBanks($iso2)
+{
+    $cardApi = PaymentGateway::where('type', "AUTOMATIC")->where('alias', 'flutterwave-money-out')->first();
+    $secretKey = getPaymentCredentials($cardApi->credentials, 'Secret key');
+    $base_url = getPaymentCredentials($cardApi->credentials, 'Base Url');
     $curl = curl_init();
     curl_setopt_array($curl, array(
-      CURLOPT_URL =>  $base_url.'/banks'.'/'.$iso2,
-      CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_ENCODING => "",
-      CURLOPT_MAXREDIRS => 10,
-      CURLOPT_TIMEOUT => 30,
-      CURLOPT_FOLLOWLOCATION => true,
-      CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-      CURLOPT_CUSTOMREQUEST => "GET",
-      CURLOPT_HTTPHEADER => array(
-        "Authorization: Bearer ". $secretKey
-      ),
+        CURLOPT_URL =>  $base_url . '/banks' . '/' . $iso2,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => "",
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => "GET",
+        CURLOPT_HTTPHEADER => array(
+            "Authorization: Bearer " . $secretKey
+        ),
     ));
 
     $response = curl_exec($curl);
     curl_close($curl);
-    $banks = json_decode($response,true);
+    $banks = json_decode($response, true);
     return $banks['data'];
 }
-function checkBankAccount($account_number,$bank_code){
+function checkBankAccount($account_number, $bank_code)
+{
 
-    $cardApi = PaymentGateway::where('type',"AUTOMATIC")->where('alias','flutterwave-money-out')->first();
-    $secretKey = getPaymentCredentials($cardApi->credentials,'Secret key');
-    $base_url =getPaymentCredentials($cardApi->credentials,'Base Url');
+    $cardApi = PaymentGateway::where('type', "AUTOMATIC")->where('alias', 'flutterwave-money-out')->first();
+    $secretKey = getPaymentCredentials($cardApi->credentials, 'Secret key');
+    $base_url = getPaymentCredentials($cardApi->credentials, 'Base Url');
     $ch = curl_init();
-    $url =   $base_url.'/accounts/resolve';
+    $url =   $base_url . '/accounts/resolve';
     $data = [
         "account_number" => $account_number,
         "account_bank" => $bank_code
     ];
 
     $headers = [
-        "Authorization: Bearer ". $secretKey,
+        "Authorization: Bearer " . $secretKey,
         'Content-Type: application/json'
     ];
 
@@ -2127,13 +2167,14 @@ function checkBankAccount($account_number,$bank_code){
     if (curl_errno($ch)) {
         return curl_errno($ch);
     } else {
-        $data = json_decode($response,true);
+        $data = json_decode($response, true);
         return $data;
     }
 
     curl_close($ch);
 }
-function getPaymentCredentials($credentials,$label){
+function getPaymentCredentials($credentials, $label)
+{
     $data = null;
     foreach ($credentials as $object) {
         $object = (object)$object;
@@ -2144,15 +2185,16 @@ function getPaymentCredentials($credentials,$label){
     }
     return $data->value;
 }
-function flutterwaveBalance($secret_key = null){
+function flutterwaveBalance($secret_key = null)
+{
 
     $cardApi = VirtualCardApi::first();
-    $secretKey = $secret_key??$cardApi->config->flutterwave_secret_key;
+    $secretKey = $secret_key ?? $cardApi->config->flutterwave_secret_key;
     $base_url = $cardApi->config->flutterwave_url;
     $curl = curl_init();
     curl_setopt_array($curl, array(
 
-        CURLOPT_URL => $base_url.'/balances',
+        CURLOPT_URL => $base_url . '/balances',
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => "",
         CURLOPT_MAXREDIRS => 10,
@@ -2163,7 +2205,7 @@ function flutterwaveBalance($secret_key = null){
         CURLOPT_HTTPHEADER => array(
 
             "Content-Type: application/json",
-            "Authorization: Bearer ". $secretKey
+            "Authorization: Bearer " . $secretKey
         ),
     ));
 
@@ -2172,25 +2214,23 @@ function flutterwaveBalance($secret_key = null){
     curl_close($curl);
     $result = json_decode($response);
     $currency =  get_default_currency_code();
-    if ($result->status == 'success'){
+    if ($result->status == 'success') {
 
-        $key = array_search( $currency, array_column($result->data, 'currency'));
+        $key = array_search($currency, array_column($result->data, 'currency'));
         $balance =  (array) $result;
         $base_curr =  $balance['data'][$key];
         $balance = $base_curr->available_balance;
-       $data =[
-        'status' => true,
-        'message' => __("SuccessFully Fetch Account Balance"),
-        'balance' => $balance,
-       ];
-
-    }else{
-        $data =[
+        $data = [
+            'status' => true,
+            'message' => __("SuccessFully Fetch Account Balance"),
+            'balance' => $balance,
+        ];
+    } else {
+        $data = [
             'status' => false,
             'message' => __("Something went wrong! Please try again."),
             'balance' => 0.0,
-           ];
-
+        ];
     }
     return $data;
 }
@@ -2207,27 +2247,28 @@ function menuActive($routeName)
         return $class;
     }
 }
-function get_api_languages(){
+function get_api_languages()
+{
 
-    $lang = Language::get()->map(function($data,$index){
+    $lang = Language::get()->map(function ($data, $index) {
 
-        if(file_exists(base_path('lang/') . $data->code . '.json') == false) return false;
+        if (file_exists(base_path('lang/') . $data->code . '.json') == false) return false;
 
-        $json = json_decode(file_get_contents(base_path('lang/') . $data->code . '.json'),true);
+        $json = json_decode(file_get_contents(base_path('lang/') . $data->code . '.json'), true);
         $lan_key_values = [];
-        if($json != null) {
-            foreach($json as $lan_key=>$item) {
+        if ($json != null) {
+            foreach ($json as $lan_key => $item) {
                 $lan_key_original = $lan_key;
-                $lan_key = preg_replace('/[^A-Za-z]/i',' ',strtolower($lan_key));
-                if(strlen($lan_key) > 40) {
+                $lan_key = preg_replace('/[^A-Za-z]/i', ' ', strtolower($lan_key));
+                if (strlen($lan_key) > 40) {
                     // $lan_key = substr($lan_key,0,20);
-                    $word_array = explode(" ",$lan_key);
+                    $word_array = explode(" ", $lan_key);
                     $count_char = 0;
-                    foreach($word_array as $word_key => $word) {
+                    foreach ($word_array as $word_key => $word) {
                         $count_char += strlen($word);
-                        if($count_char > 40) {
-                            $get_limit_val = array_splice($word_array,0,$word_key);
-                            $lan_key = implode(" ",$get_limit_val);
+                        if ($count_char > 40) {
+                            $get_limit_val = array_splice($word_array, 0, $word_key);
+                            $lan_key = implode(" ", $get_limit_val);
                             $count_char = 0;
                             break;
                         }
@@ -2235,16 +2276,16 @@ function get_api_languages(){
                 }
 
                 // Make Key Readable
-                $var_array = explode(" ",$lan_key);
-                foreach($var_array as $key=>$var) {
-                    if($key > 0) {
+                $var_array = explode(" ", $lan_key);
+                foreach ($var_array as $key => $var) {
+                    if ($key > 0) {
                         $var_array[$key] = ucwords($var);
                     }
                 }
 
-                $lan_key = implode("",$var_array);
+                $lan_key = implode("", $var_array);
 
-                if(array_key_exists($lan_key,$lan_key_values) && $lan_key_values[$lan_key] != $item) {
+                if (array_key_exists($lan_key, $lan_key_values) && $lan_key_values[$lan_key] != $item) {
                     throw new Exception("Duplicate Key Found! Please check/update this key [$lan_key_original]");
                 }
 
@@ -2257,26 +2298,27 @@ function get_api_languages(){
             'code'                  => $data->code,
             'status'                => $data->status,
             'dir'                   => $data->dir,
-            'translate_key_values'  =>$lan_key_values,
+            'translate_key_values'  => $lan_key_values,
         ];
-    })->reject(function($value) {
+    })->reject(function ($value) {
         return $value == false;
     });
 
     return $lang;
 }
-function send_push_notification(array $users,array $data) {
+function send_push_notification(array $users, array $data)
+{
     $basic_settings = BasicSettingsProvider::get();
-    if(!$basic_settings) {
+    if (!$basic_settings) {
         return false;
     }
     $notification_config = $basic_settings->push_notification_config;
-    if(!$notification_config) {
+    if (!$notification_config) {
         return false;
     }
     $instance_id    = $notification_config->instance_id ?? null;
     $primary_key    = $notification_config->primary_key ?? null;
-    if($instance_id == null || $primary_key == null) {
+    if ($instance_id == null || $primary_key == null) {
         return false;
     }
     $notification = new PushNotifications(
@@ -2300,126 +2342,133 @@ function send_push_notification(array $users,array $data) {
     return $response;
 }
 
-function totalAdminProfits(){
+function totalAdminProfits()
+{
 
     $total_profits = TransactionCharge::with('transactions')
-    ->whereHas('transactions', function ($query) {
-        $query->whereNotIn('type', [PaymentGatewayConst::TYPEADDMONEY, PaymentGatewayConst::TYPEMONEYOUT,PaymentGatewayConst::TYPEADDSUBTRACTBALANCE]);
-    })
-    ->sum('total_charge');
-    return  $total_profits??0;
-
+        ->whereHas('transactions', function ($query) {
+            $query->whereNotIn('type', [PaymentGatewayConst::TYPEADDMONEY, PaymentGatewayConst::TYPEMONEYOUT, PaymentGatewayConst::TYPEADDSUBTRACTBALANCE]);
+        })
+        ->sum('total_charge');
+    return  $total_profits ?? 0;
 }
 function virtual_card_system($name)
 {
     $method = VirtualCardApi::first();
-    if( $method->config->name == $name){
+    if ($method->config->name == $name) {
         return  $method->config->name;
-    }else{
+    } else {
         return false;
     }
 }
- function activeCardSystem(){
-    if(virtual_card_system('flutterwave') == "flutterwave"){
+function activeCardSystem()
+{
+    if (virtual_card_system('flutterwave') == "flutterwave") {
         $active_virtual_system = "flutterwave";
-    }elseif(virtual_card_system('sudo') == "sudo"){
+    } elseif (virtual_card_system('sudo') == "sudo") {
         $active_virtual_system = "sudo";
-    }elseif(virtual_card_system('stripe') == "stripe"){
+    } elseif (virtual_card_system('stripe') == "stripe") {
         $active_virtual_system = "stripe";
-    }elseif(virtual_card_system('strowallet') == "strowallet"){
+    } elseif (virtual_card_system('strowallet') == "strowallet") {
         $active_virtual_system = "strowallet";
     }
 
-    return  $active_virtual_system??"";
- }
- function activeCardData(){
-    if(virtual_card_system('flutterwave') == "flutterwave"){
+    return  $active_virtual_system ?? "";
+}
+function activeCardData()
+{
+    if (virtual_card_system('flutterwave') == "flutterwave") {
         $virtual_cards = VirtualCard::toBase()->count();
-        $active_cards =  VirtualCard::toBase()->where('is_active',1)->count();
-        $inactive_cards = VirtualCard::toBase()->where('is_active',0)->count();
-    }elseif(virtual_card_system('sudo') == "sudo"){
+        $active_cards =  VirtualCard::toBase()->where('is_active', 1)->count();
+        $inactive_cards = VirtualCard::toBase()->where('is_active', 0)->count();
+    } elseif (virtual_card_system('sudo') == "sudo") {
         $virtual_cards = SudoVirtualCard::toBase()->count();
-        $active_cards =  SudoVirtualCard::toBase()->where('status',1)->count();
-        $inactive_cards = SudoVirtualCard::toBase()->where('status',0)->count();
-    }elseif(virtual_card_system('stripe') == "stripe"){
+        $active_cards =  SudoVirtualCard::toBase()->where('status', 1)->count();
+        $inactive_cards = SudoVirtualCard::toBase()->where('status', 0)->count();
+    } elseif (virtual_card_system('stripe') == "stripe") {
         $virtual_cards = StripeVirtualCard::toBase()->count();
-        $active_cards =  StripeVirtualCard::toBase()->where('status',1)->count();
-        $inactive_cards = StripeVirtualCard::toBase()->where('status',0)->count();
-    }elseif(virtual_card_system('strowallet') == "strowallet"){
+        $active_cards =  StripeVirtualCard::toBase()->where('status', 1)->count();
+        $inactive_cards = StripeVirtualCard::toBase()->where('status', 0)->count();
+    } elseif (virtual_card_system('strowallet') == "strowallet") {
         $virtual_cards = StrowalletVirtualCard::toBase()->count();
-        $active_cards =  StrowalletVirtualCard::toBase()->where('is_active',1)->count();
-        $inactive_cards = StrowalletVirtualCard::toBase()->where('is_active',0)->count();
+        $active_cards =  StrowalletVirtualCard::toBase()->where('is_active', 1)->count();
+        $inactive_cards = StrowalletVirtualCard::toBase()->where('is_active', 0)->count();
     }
-    $virtual_card_info =[
+    $virtual_card_info = [
         'virtual_cards'  =>  $virtual_cards,
         'active_cards'  => $active_cards,
         'inactive_cards'  => $inactive_cards,
     ];
 
-    return  $virtual_card_info??[];
- }
+    return  $virtual_card_info ?? [];
+}
 
- function userActiveCardData(){
-    if(virtual_card_system('flutterwave') == "flutterwave"){
-        $virtual_cards = VirtualCard::where('user_id',auth()->user()->id)->count();
-        $active_cards =  VirtualCard::where('user_id',auth()->user()->id)->where('is_active',1)->count();
-        $inactive_cards = VirtualCard::where('user_id',auth()->user()->id)->where('is_active',0)->count();
-        $total_balance = VirtualCard::where('user_id',auth()->user()->id)->where('is_active',1)->sum('amount');
-    }elseif(virtual_card_system('sudo') == "sudo"){
-        $virtual_cards = SudoVirtualCard::where('user_id',auth()->user()->id)->count();
-        $active_cards =  SudoVirtualCard::where('user_id',auth()->user()->id)->where('status',1)->count();
-        $inactive_cards = SudoVirtualCard::where('user_id',auth()->user()->id)->where('status',0)->count();
-        $total_balance = SudoVirtualCard::where('user_id',auth()->user()->id)->where('status',1)->sum('amount');
-    }elseif(virtual_card_system('stripe') == "stripe"){
-        $virtual_cards = StripeVirtualCard::where('user_id',auth()->user()->id)->count();
-        $active_cards =  StripeVirtualCard::where('user_id',auth()->user()->id)->where('status',1)->count();
-        $inactive_cards = StripeVirtualCard::where('user_id',auth()->user()->id)->where('status',0)->count();
-        $total_balance = StripeVirtualCard::where('user_id',auth()->user()->id)->where('status',1)->sum('amount');
-    }elseif(virtual_card_system('strowallet') == "strowallet"){
-        $virtual_cards = StrowalletVirtualCard::where('user_id',auth()->user()->id)->count();
-        $active_cards =  StrowalletVirtualCard::where('user_id',auth()->user()->id)->where('is_active',1)->count();
-        $inactive_cards = StrowalletVirtualCard::where('user_id',auth()->user()->id)->where('is_active',0)->count();
-        $total_balance = StrowalletVirtualCard::where('user_id',auth()->user()->id)->where('is_active',1)->sum('balance');
+function userActiveCardData()
+{
+    if (virtual_card_system('flutterwave') == "flutterwave") {
+        $virtual_cards = VirtualCard::where('user_id', auth()->user()->id)->count();
+        $active_cards =  VirtualCard::where('user_id', auth()->user()->id)->where('is_active', 1)->count();
+        $inactive_cards = VirtualCard::where('user_id', auth()->user()->id)->where('is_active', 0)->count();
+        $total_balance = VirtualCard::where('user_id', auth()->user()->id)->where('is_active', 1)->sum('amount');
+    } elseif (virtual_card_system('sudo') == "sudo") {
+        $virtual_cards = SudoVirtualCard::where('user_id', auth()->user()->id)->count();
+        $active_cards =  SudoVirtualCard::where('user_id', auth()->user()->id)->where('status', 1)->count();
+        $inactive_cards = SudoVirtualCard::where('user_id', auth()->user()->id)->where('status', 0)->count();
+        $total_balance = SudoVirtualCard::where('user_id', auth()->user()->id)->where('status', 1)->sum('amount');
+    } elseif (virtual_card_system('stripe') == "stripe") {
+        $virtual_cards = StripeVirtualCard::where('user_id', auth()->user()->id)->count();
+        $active_cards =  StripeVirtualCard::where('user_id', auth()->user()->id)->where('status', 1)->count();
+        $inactive_cards = StripeVirtualCard::where('user_id', auth()->user()->id)->where('status', 0)->count();
+        $total_balance = StripeVirtualCard::where('user_id', auth()->user()->id)->where('status', 1)->sum('amount');
+    } elseif (virtual_card_system('strowallet') == "strowallet") {
+        $virtual_cards = StrowalletVirtualCard::where('user_id', auth()->user()->id)->count();
+        $active_cards =  StrowalletVirtualCard::where('user_id', auth()->user()->id)->where('is_active', 1)->count();
+        $inactive_cards = StrowalletVirtualCard::where('user_id', auth()->user()->id)->where('is_active', 0)->count();
+        $total_balance = StrowalletVirtualCard::where('user_id', auth()->user()->id)->where('is_active', 1)->sum('balance');
     }
-    $virtual_card_info =[
+    $virtual_card_info = [
         'virtual_cards'     =>  $virtual_cards,
         'active_cards'      =>  $active_cards,
         'inactive_cards'    =>  $inactive_cards,
         'total_balance'     =>  $total_balance,
     ];
 
-    return  $virtual_card_info??[];
- }
- function get_transaction_numeric_attribute(string $attribute) {
-    if($attribute == PaymentGatewayConst::SEND) {
+    return  $virtual_card_info ?? [];
+}
+function get_transaction_numeric_attribute(string $attribute)
+{
+    if ($attribute == PaymentGatewayConst::SEND) {
         return "-";
-    }else if($attribute == PaymentGatewayConst::RECEIVED) {
+    } else if ($attribute == PaymentGatewayConst::RECEIVED) {
         return "+";
     }
     return "";
 }
-function get_transaction_numeric_attribute_request_money(string $attribute) {
-    if($attribute == PaymentGatewayConst::SEND) {
+function get_transaction_numeric_attribute_request_money(string $attribute)
+{
+    if ($attribute == PaymentGatewayConst::SEND) {
         return "+";
-    }else if($attribute == PaymentGatewayConst::RECEIVED) {
+    } else if ($attribute == PaymentGatewayConst::RECEIVED) {
         return "-";
     }
     return "";
 }
-function remove_special_char($string,$replace_string = "") {
-    return preg_replace("/[^A-Za-z0-9]/",$replace_string,$string);
+function remove_special_char($string, $replace_string = "")
+{
+    return preg_replace("/[^A-Za-z0-9]/", $replace_string, $string);
 }
 
-function getCurrencyList(){
+function getCurrencyList()
+{
 
     $credentials  = GatewayAPi::first();
-    $response = Http::withToken($credentials->secret_key)->get('https://api.stripe.com/v1/country_specs',[
+    $response = Http::withToken($credentials->secret_key)->get('https://api.stripe.com/v1/country_specs', [
         'limit' => 41,
     ]);
 
     $statusCode = $response->getStatusCode();
 
-    if($statusCode == 200){
+    if ($statusCode == 200) {
         $content    = json_decode($response->getBody()->getContents());
 
         $uniq_currencies = [];
@@ -2433,7 +2482,7 @@ function getCurrencyList(){
         $currencies = [];
 
         foreach ($uniq_currencies as  $value) {
-            $currency = get_currency_code(strtoupper($value),get_default_currency_name());
+            $currency = get_currency_code(strtoupper($value), get_default_currency_name());
             $currencies[] =  (object) $currency;
         }
         foreach ($currencies as $currency) {
@@ -2448,18 +2497,18 @@ function getCurrencyList(){
             }
         }
         return $filteredArray;
-    }else{
+    } else {
         return back()->with(['error' => ['Unable to connect with API, Please Contact Support!']]);
     }
-
 }
-function get_currency_code($currency,$country_name) {
+function get_currency_code($currency, $country_name)
+{
     $countries = json_decode(file_get_contents(resource_path('world/countries.json')), true);
     $currency_data = [];
 
-    foreach($countries as $item) {
+    foreach ($countries as $item) {
 
-        if($item['currency'] == $currency && $item['name'] == $country_name) {
+        if ($item['currency'] == $currency && $item['name'] == $country_name) {
             $currency_data = [
                 'currency_name' => $item['currency_name'],
                 'currency_code' => $item['currency'],
@@ -2470,7 +2519,8 @@ function get_currency_code($currency,$country_name) {
     }
     return $currency_data;
 }
-function conversionAmountCalculation($amount, $from_currency_rate, $to_currency_rate){
+function conversionAmountCalculation($amount, $from_currency_rate, $to_currency_rate)
+{
     return ($amount / $from_currency_rate) * $to_currency_rate;
 }
 function get_files_public_path($slug)
@@ -2488,39 +2538,42 @@ function generate_random_number($length = 12)
     }
     return $randomString;
 }
-function authGuardApi(){
+function authGuardApi()
+{
     if (Auth::check()) {
         $guardName = Auth::getDefaultDriver();
-        if( $guardName == 'web'){
+        if ($guardName == 'web') {
             $userType = 'USER';
-        } else if( $guardName == 'api'){
+        } else if ($guardName == 'api') {
             $userType = 'USER';
-        } else if( $guardName == 'agent'){
+        } else if ($guardName == 'agent') {
             $userType = 'AGENT';
-        } else if($guardName == 'agent_api'){
+        } else if ($guardName == 'agent_api') {
             $userType = 'AGENT';
-        } else if($guardName == 'merchant'){
+        } else if ($guardName == 'merchant') {
             $userType = 'MERCHANT';
-        } else if($guardName == 'merchant_api'){
+        } else if ($guardName == 'merchant_api') {
             $userType = 'MERCHANT';
         }
-        if(auth()->guard($guardName)->check()){
+        if (auth()->guard($guardName)->check()) {
             $user = auth()->user();
             $userType = $userType;
             $guard = $guardName;
         }
         return [
-            'user'=>$user,
-            'type'=> $userType,
-            'guard'=>$guard
+            'user' => $user,
+            'type' => $userType,
+            'guard' => $guard
         ];
     }
 }
-function files_asset_path_basename($slug) {
+function files_asset_path_basename($slug)
+{
     return "public/" . files_path($slug)->path;
 }
 
-function modifyEnv(array $replace_array) {
+function modifyEnv(array $replace_array)
+{
     $array_going_to_modify  = $replace_array;
 
     if (count($array_going_to_modify) == 0) {
@@ -2536,19 +2589,19 @@ function modifyEnv(array $replace_array) {
 
         foreach ($array_going_to_modify as $modify_key => $modify_value) {
 
-            if(!array_key_exists($modify_key,$env_content) && !array_key_exists($modify_key,$update_array)) {
+            if (!array_key_exists($modify_key, $env_content) && !array_key_exists($modify_key, $update_array)) {
                 // $update_array[$modify_key] = '"'.$modify_value.'"';
-                $update_array[$modify_key] = setEnvValue($modify_key,$modify_value);
+                $update_array[$modify_key] = setEnvValue($modify_key, $modify_value);
                 break;
             }
 
             if ($key == $modify_key) {
                 // $update_array[$key] = '"'.$modify_value.'"';
-                $update_array[$key] = setEnvValue($key,$modify_value);
+                $update_array[$key] = setEnvValue($key, $modify_value);
                 break;
             } else {
                 // $update_array[$key] = '"'.$value.'"';
-                $update_array[$key] = setEnvValue($key,$value);
+                $update_array[$key] = setEnvValue($key, $value);
             }
         }
     }
@@ -2563,29 +2616,32 @@ function modifyEnv(array $replace_array) {
 
     file_put_contents($env_file, $string_content);
 }
-function setEnvValue($key,$value) {
-    if($key == "APP_KEY") {
+function setEnvValue($key, $value)
+{
+    if ($key == "APP_KEY") {
         return $value;
     }
-    return '"'.$value.'"';
+    return '"' . $value . '"';
 }
-function checkSeederValue($value){
-    $input_value = explode('/',$value);
-    if(isset($input_value) && isset($input_value[0]) && $input_value[0] ==  'seeder'){
+function checkSeederValue($value)
+{
+    $input_value = explode('/', $value);
+    if (isset($input_value) && isset($input_value[0]) && $input_value[0] ==  'seeder') {
         $oldImage = null;
-    }else{
+    } else {
         $oldImage = $value;
     }
     return $oldImage;
-
 }
-function make_user_id_for_pusher($user_type, $user_id){
+function make_user_id_for_pusher($user_type, $user_id)
+{
     return remove_special_char(get_full_url_host(), "-") . '-' . $user_type . '-' . $user_id;
 }
 /**
  * Get Full URL Path
  */
-function get_full_url_host(){
+function get_full_url_host()
+{
     $base_url = url('/');
     $parse_base_url = parse_url($base_url);
     $host = $parse_base_url['host'] ?? "";
@@ -2593,7 +2649,8 @@ function get_full_url_host(){
     $full_url_host = $host . '' . $path;
     return $full_url_host;
 }
-function getFirstChar($sentence){
+function getFirstChar($sentence)
+{
     $words = explode(" ", $sentence);
     $firstChars = "";
     foreach ($words as $word) {
@@ -2602,42 +2659,44 @@ function getFirstChar($sentence){
 
     return $firstChars;
 }
-function scheduleBillPayApiCall($payBill){
+function scheduleBillPayApiCall($payBill)
+{
     $submittedAt = $payBill['submittedAt'];
     $finalStatusAvailabilityAt = $payBill['finalStatusAvailabilityAt'];
     $delayInSeconds = strtotime($finalStatusAvailabilityAt) - strtotime($submittedAt);
     return  $delayInSeconds;
 }
-function billPayCurrency($transaction){
+function billPayCurrency($transaction)
+{
     $transaction_details = $transaction->details;
-    if(isset($transaction_details->bill_type)){
+    if (isset($transaction_details->bill_type)) {
         $sender_currency =  $transaction_details->charges->sender_currency;
         $wallet_currency = $transaction_details->charges->wallet_currency;
-    }else{
+    } else {
         $sender_currency = get_default_currency_code();
         $wallet_currency = get_default_currency_code();
     }
-      $currency = [
+    $currency = [
         'sender_currency' => $sender_currency,
         'wallet_currency' => $wallet_currency,
     ];
     return $currency;
-
 }
-function billPayExchangeRate($transaction){
+function billPayExchangeRate($transaction)
+{
     $transaction_details = $transaction->details;
-    if(isset($transaction_details->bill_type)){
-        $exchange_info =  get_amount(1,$transaction_details->charges->sender_currency)." = ".get_amount($transaction_details->charges->exchange_rate,$transaction_details->charges->wallet_currency,4);
-    }else{
-        $exchange_info = get_amount(1,get_default_currency_code())." = ".get_amount(1,get_default_currency_code());
+    if (isset($transaction_details->bill_type)) {
+        $exchange_info =  get_amount(1, $transaction_details->charges->sender_currency) . " = " . get_amount($transaction_details->charges->exchange_rate, $transaction_details->charges->wallet_currency, 4);
+    } else {
+        $exchange_info = get_amount(1, get_default_currency_code()) . " = " . get_amount(1, get_default_currency_code());
     }
-      $rate = [
+    $rate = [
         'exchange_info' => $exchange_info,
     ];
     return $rate;
-
 }
-function amountOnBaseCurrency($transactions){
+function amountOnBaseCurrency($transactions)
+{
     $totalAmount = 0;
     foreach ($transactions as $transaction) {
         $requestAmount = $transaction->request_amount;
@@ -2645,50 +2704,52 @@ function amountOnBaseCurrency($transactions){
         $result = $requestAmount * $exchange_rate;
         $totalAmount += $result;
     }
-    return $totalAmount??0 ;
+    return $totalAmount ?? 0;
 }
 
-function topUpCurrency($transaction){
+function topUpCurrency($transaction)
+{
     $transaction_details = $transaction->details;
-    if(isset($transaction_details->topup_type)){
+    if (isset($transaction_details->topup_type)) {
         $destination_currency =  $transaction_details->charges->destination_currency;
         $wallet_currency = $transaction_details->charges->sender_currency;
-    }else{
+    } else {
         $destination_currency = get_default_currency_code();
         $wallet_currency = get_default_currency_code();
     }
-      $currency = [
+    $currency = [
         'destination_currency' => $destination_currency,
         'wallet_currency' => $wallet_currency,
     ];
     return $currency;
-
 }
-function topUpExchangeRate($transaction){
+function topUpExchangeRate($transaction)
+{
     $transaction_details = $transaction->details;
-    if(isset($transaction_details->topup_type)){
-        $exchange_info =  get_amount(1,$transaction_details->charges->destination_currency)." = ".get_amount($transaction_details->charges->exchange_rate,$transaction_details->charges->sender_currency,4);
-    }else{
-        $exchange_info = get_amount(1,get_default_currency_code())." = ".get_amount(1,get_default_currency_code());
+    if (isset($transaction_details->topup_type)) {
+        $exchange_info =  get_amount(1, $transaction_details->charges->destination_currency) . " = " . get_amount($transaction_details->charges->exchange_rate, $transaction_details->charges->sender_currency, 4);
+    } else {
+        $exchange_info = get_amount(1, get_default_currency_code()) . " = " . get_amount(1, get_default_currency_code());
     }
-      $rate = [
+    $rate = [
         'exchange_info' => $exchange_info,
     ];
     return $rate;
-
 }
-function receiver_currency($code){
+function receiver_currency($code)
+{
     $receiver_currency = ExchangeRate::where(['currency_code' => $code])->first();
     return [
-        'rate' =>  $receiver_currency->rate??1,
+        'rate' =>  $receiver_currency->rate ?? 1,
         'currency' =>  $receiver_currency->currency_code,
     ];
 }
-function freedom_countries($type){
-    $country_restriction = CountryRestriction::where('slug',$type)->first();
+function freedom_countries($type)
+{
+    $country_restriction = CountryRestriction::where('slug', $type)->first();
     $rejectedCountries = $country_restriction->data;
     $allCountries = get_all_countries();
-    $freedomCountries = array_filter($allCountries, function($country) use ($rejectedCountries) {
+    $freedomCountries = array_filter($allCountries, function ($country) use ($rejectedCountries) {
         return !in_array($country->name, $rejectedCountries);
     });
     $freedomCountries = array_values($freedomCountries);
