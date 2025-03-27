@@ -321,6 +321,7 @@ trait Azupay
                 'browser'       => $agent->browser() ?? "",
                 'os'            => $agent->platform() ?? "",
             ]);
+            DB::commit();
         }catch (Exception $e){
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
@@ -409,5 +410,13 @@ trait Azupay
             }
         }
 
+    }
+
+    public function azupayInitApi($output = null){
+        if(!$output) $output = $this->output;
+
+        $credentials = $this->getAzupayCredentials($output);
+
+        return $this->createAzupayCheckout($credentials, $output);
     }
 }

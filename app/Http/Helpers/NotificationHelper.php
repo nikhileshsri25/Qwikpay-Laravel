@@ -135,20 +135,23 @@ class NotificationHelper {
             if(!empty($this->admin_db_notification_data)){
                 $this->storeAdminNotification();
             }
-        }catch(Exception $e){}
+        }catch(Exception $e){
+        }
         //admin email notifications
         try{
             if(!empty($this->mail_notification_via)) {
 
                 $this->sendMail();
             }
-        }catch(Exception $e){}
+        }catch(Exception $e){
+        }
         //admin pusher notifications
         try{
             if(isset($this->push_notification_data) && is_array($this->push_notification_data) && count($this->push_notification_data) > 0) {
                 $this->sendPush();
             }
-        }catch(Exception $e){}
+        }catch(Exception $e){
+        }
 
     }
 

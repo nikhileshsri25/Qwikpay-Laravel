@@ -191,6 +191,7 @@ class MobileTopupController extends Controller
                 'title' => $notification_content['title'],
                 'desc'  => $notification_content['message'],
                 'user_type' => 'agent',
+                'fav'       => get_fav_agent()
             ])->send();
         }catch(Exception $e) {
             DB::rollBack();
@@ -417,6 +418,7 @@ class MobileTopupController extends Controller
                 'title' => $notification_content['title'],
                 'desc'  => $notification_content['message'],
                 'user_type' => 'agent',
+                'fav'       => get_fav_agent(),
             ])->send();
         }catch(Exception $e) {
             DB::rollBack();

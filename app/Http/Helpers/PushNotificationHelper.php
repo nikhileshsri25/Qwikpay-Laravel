@@ -56,24 +56,24 @@ class PushNotificationHelper {
         ];
     }
 
-    public function prepareUnauthorize(array $users, array $data, $fav = null)
+    public function prepareUnauthorize(array $users, array $data)
     {
         try{
 
 
-            if($fav === null) {
+            if(!isset($data['fav']) || $data['fav'] === null) {
                 $user_guard = $data['user_guard'];
                 if($user_guard === "web" || $user_guard === "api" || $user_guard === "admin") {
-                    $fav = get_fav();
+                    $data['fav'] = get_fav();
                 } elseif($user_guard === "agent" || $user_guard === "agent_api") {
-                    $fav = get_fav_agent();
+                    $data['fav'] = get_fav_agent();
                 } elseif($user_guard === "merchant" || $user_guard === "merchant_api") {
-                    $fav = get_fav_merchant();
+                    $data['fav'] = get_fav_merchant();
                 }
             }
             $this->data                 = $data;
             $this->users                = $users;
-            $this->n_icon               = $fav;
+            $this->n_icon               = $data['fav'];
             $this->user_type            = $data['user_type'];
             $this->n_title              = $data['title'];
             $this->n_desc               = $data['desc'];
@@ -81,23 +81,23 @@ class PushNotificationHelper {
             return $this;
         }catch(Exception $e){}
     }
-    public function prepareApi(array $users, array $data, $fav = null)
+    public function prepareApi(array $users, array $data)
     {
        try{
-        if($fav === null) {
+        if(!isset($data['fav']) || $data['fav'] === null) {
             $user_guard = authGuardApi()['guard'];
             if($user_guard === "web" || $user_guard === "api" || $user_guard === "admin") {
-                $fav = get_fav();
+                $data['fav'] = get_fav();
             } elseif($user_guard === "agent" || $user_guard === "agent_api") {
-                $fav = get_fav_agent();
+                $data['fav'] = get_fav_agent();
             } elseif($user_guard === "merchant" || $user_guard === "merchant_api") {
-                $fav = get_fav_merchant();
+                $data['fav'] = get_fav_merchant();
             }
         }
 
         $this->data                 = $data;
         $this->users                = $users;
-        $this->n_icon               = $fav;
+        $this->n_icon               = $data['fav'];
         $this->user_type            = $data['user_type'];
         $this->n_title              = $data['title'];
         $this->n_desc               = $data['desc'];
@@ -105,24 +105,24 @@ class PushNotificationHelper {
         return $this;
        }catch(Exception $e){}
     }
-    public function prepare(array $users, array $data, $fav = null)
+    public function prepare(array $users, array $data)
     {
        try{
 
-        if($fav === null) {
+        if(!isset($data['fav']) || $data['fav'] === null) {
             $user_guard = userGuard()['guard'];
             if($user_guard === "web" || $user_guard === "api" || $user_guard === "admin") {
-                $fav = get_fav();
+                $data['fav'] = get_fav();
             } elseif($user_guard === "agent" || $user_guard === "agent_api") {
-                $fav = get_fav_agent();
+                $data['fav'] = get_fav_agent();
             } elseif($user_guard === "merchant" || $user_guard === "merchant_api") {
-                $fav = get_fav_merchant();
+                $data['fav'] = get_fav_merchant();
             }
         }
 
         $this->data                 = $data;
         $this->users                = $users;
-        $this->n_icon               = $fav;
+        $this->n_icon               = $data['fav'];
         $this->user_type            = $data['user_type'];
         $this->n_title              = $data['title'];
         $this->n_desc               = $data['desc'];

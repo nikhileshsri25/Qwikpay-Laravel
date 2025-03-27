@@ -117,6 +117,7 @@ class LoginController extends Controller
                 'title' => $admin->fullname . "(" . $admin->username . ")" . " logged in.",
                 'desc'  => "",
                 'user_type' => 'admin',
+                'fav'     => get_fav(),
             ])->send();
         }catch(Exception $e) {
             // return false;

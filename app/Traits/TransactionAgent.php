@@ -229,7 +229,8 @@ trait TransactionAgent {
                                         'user_type' => "admin",
                                         'title' => $notification_content['push_title'],
                                         'desc'  => $notification_content['push_content'],
-                                    ], $fav)
+                                        'fav'   => $fav
+                                    ])
                                     ->adminDbContent([
                                         'type' => $notification_content['notification_type'],
                                         'title' => $notification_content['admin_db_title'],
@@ -239,7 +240,7 @@ trait TransactionAgent {
 
 
         }catch(Exception $e) {
-            
+
         }
 
     }

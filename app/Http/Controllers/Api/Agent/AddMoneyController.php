@@ -68,7 +68,7 @@ class AddMoneyController extends Controller
 
             ];
         });
-        $gateways = PaymentGateway::whereNotIn('alias', [PaymentGatewayConst::ZAI,PaymentGatewayConst::VOLT])->where('status', 1)->where('slug', PaymentGatewayConst::add_money_slug())->get()->map(function($gateway){
+        $gateways = PaymentGateway::whereNotIn('alias', [PaymentGatewayConst::ZAI,PaymentGatewayConst::VOLT,PaymentGatewayConst::AZUPAY])->where('status', 1)->where('slug', PaymentGatewayConst::add_money_slug())->get()->map(function($gateway){
             $currencies = PaymentGatewayCurrency::where('payment_gateway_id',$gateway->id)->get()->map(function($data){
               return[
                 'id' => $data->id,

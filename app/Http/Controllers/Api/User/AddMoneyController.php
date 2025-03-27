@@ -233,6 +233,29 @@ class AddMoneyController extends Controller
                     ];
                     $message =  ['success'=>[__('Add Money Inserted Successfully')]];
                     return Helpers::success($data, $message);
+                }else if($temData->type == PaymentGatewayConst::AZUPAY) {
+
+                    $payment_informations =[
+                        'trx' =>  $temData->identifier,
+                        'gateway_currency_name' =>  $payment_gateway_currency->name,
+                        'request_amount' => get_amount($temData->data->amount->requested_amount,$temData->data->amount->default_currency,4),
+                        'exchange_rate' => "1".' '.$temData->data->amount->default_currency.' = '.get_amount($temData->data->amount->sender_cur_rate,$temData->data->amount->sender_cur_code,4),
+                        'total_charge' => get_amount($temData->data->amount->total_charge,$temData->data->amount->sender_cur_code,4),
+                        'will_get' => get_amount($temData->data->amount->will_get,$temData->data->amount->default_currency,4),
+                        'payable_amount' =>  get_amount($temData->data->amount->total_amount,$temData->data->amount->sender_cur_code,4),
+                    ];
+
+                    $data =[
+                        'gateway_type' => $payment_gateway->type,
+                        'gateway_currency_name' => $payment_gateway_currency->name,
+                        'alias' => $payment_gateway_currency->alias,
+                        'identify' => $temData->type,
+                        'payment_informations' => $payment_informations,
+                        'url' => $instance['response']['redirect_url'],
+                        'method' => "get",
+                    ];
+                    $message =  ['success'=>[__('Add Money Inserted Successfully')]];
+                    return Helpers::success($data, $message);
                 }elseif($temData->type == PaymentGatewayConst::COINGATE) {
                     $payment_informations =[
                         'trx' =>  $temData->identifier,
@@ -777,7 +800,6 @@ class AddMoneyController extends Controller
             ]);
             $temp_data = $temp_data->toArray();
             $instance = PaymentGatewayApi::init($temp_data)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive($temp_data['type']);
-
             // return $instance;
         }catch(Exception $e) {
             $message = ['error' => [$e->getMessage()]];

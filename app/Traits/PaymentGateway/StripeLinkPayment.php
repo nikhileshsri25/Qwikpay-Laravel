@@ -192,6 +192,7 @@ trait StripeLinkPayment{
             'user_type' => 'user',
             'unauthorize'  => true,
             'user_guard'  => 'web',
+            'fav'         => get_fav()
         ])->send();
     }
     public function notificationMerchant($output){
@@ -217,6 +218,7 @@ trait StripeLinkPayment{
             'user_type' => 'merchant',
             'unauthorize'  => true,
             'user_guard'  => 'merchant',
+            'fav'         => get_fav_merchant()
         ])->send();
     }
     public function insertDeviceStripe($output,$id) {

@@ -23,13 +23,14 @@ use App\Traits\PaymentGateway\CoinGate;
 use Illuminate\Support\Facades\Route;
 use App\Traits\PaymentGateway\Tatum;
 use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
+use App\Traits\PaymentGateway\Azupay;
 use App\Traits\PaymentGateway\PerfectMoney;
 use App\Traits\PaymentGateway\Volt;
 use App\Traits\PaymentGateway\Zai;
 
 class PaymentGatewayApi {
 
-    use Paypal,Stripe,Manual,FlutterwaveTrait,RazorTrait,PagaditoTrait,SslcommerzTrait,CoinGate,Tatum,PerfectMoney,Zai,Volt;
+    use Paypal, Stripe, Manual, FlutterwaveTrait, RazorTrait, PagaditoTrait, SslcommerzTrait, CoinGate, Tatum, PerfectMoney, Zai, Volt, Azupay;
 
     protected $request_data;
     protected $output;
@@ -379,6 +380,10 @@ class PaymentGatewayApi {
             if(method_exists(Volt::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
+        }elseif($type == 'azupay'){
+            if(method_exists(Azupay::class,$method_name)) {
+                return $this->$method_name($this->output);
+            }
         }else{
             if(method_exists(Paypal::class,$method_name)) {
                 return $this->$method_name($this->output);
@@ -613,6 +618,9 @@ class PaymentGatewayApi {
                 return $response['token'] ?? "";
                 break;
             case PaymentGatewayConst::VOLT:
+                return $response['token'] ?? "";
+                break;
+            case PaymentGatewayConst::AZUPAY:
                 return $response['token'] ?? "";
                 break;
             default:
