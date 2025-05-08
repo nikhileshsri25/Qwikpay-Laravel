@@ -32,7 +32,7 @@ trait Zai{
         $temp_data = $this->zaiJunkInsert($token, $credentials, $output);
         $user = User::auth()->first();
 
-        // $webhook_state = $this->registerZaiWebhook($temp_data);
+        $webhook_state = $this->registerZaiWebhook($temp_data);
         $zai_account = $user->zai_account;
 
 

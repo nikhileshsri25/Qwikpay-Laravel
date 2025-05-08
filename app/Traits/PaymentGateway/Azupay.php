@@ -96,7 +96,6 @@ trait Azupay
         $cancelRedirectURL = urlencode($this->setGatewayRoute($redirection['cancel_url'], PaymentGatewayConst::AZUPAY, $url_parameter));
         $url = $credentials->url . "/paymentRequest";
 
-
         $body = [
             'PaymentRequest' => [
                 'clientId' => $credentials->client_id,
@@ -109,7 +108,6 @@ trait Azupay
                     'paymentNotificationAuthorizationHeaderValue' => $temp_record_token,
                 ]
             ]
-
         ];
 
         $bodyJson = json_encode($body);
@@ -122,12 +120,13 @@ trait Azupay
             'x-hmac-signature' => $signature,
         ])->post($url, $body)->throw(function (Response $response, RequestException $e) {
             $message = $response->json()['message'] ?? 'Something went wrong! Please try again';
+            dd($message);
             throw new Exception($message);
         })->json();
 
         $this->azupayJunkInsert($response, $temp_record_token);
         $checkout_url = $response['PaymentRequest']['checkoutUrl'] ?? null;
-
+        
         if (!$checkout_url) {
             throw new Exception('Something went wrong! Please try again');
         }

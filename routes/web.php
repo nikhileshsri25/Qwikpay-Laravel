@@ -6,6 +6,7 @@ use App\Http\Controllers\DeveloperController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\User\AddMoneyController;
 use App\Http\Controllers\User\PaymentLinkController;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 
