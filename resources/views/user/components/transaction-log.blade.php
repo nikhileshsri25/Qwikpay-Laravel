@@ -96,7 +96,7 @@
                 <div class="dashboard-list-right">
                     @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
                         <h4 class="main-money text--warning">{{ get_amount($item->request_amount,get_default_currency_code()) }}</h4>
-                        <h6 class="exchange-money fw-bold">{{ get_amount($item->payable,$item->currency->currency_code??get_default_currency_code(),4) }}</h6>
+                        <h6 class="exchange-money fw-bold">{{ get_amount($item->payable,$item->currency->currency_code??get_default_currency_code(),2) }}</h6>
                     @elseif($item->type == payment_gateway_const()::TYPEMONEYOUT)
                         <h6 class="exchange-money text--warning fw-bold">{{ get_amount($item->request_amount,get_default_currency_code()) }}</h6>
                         <h4 class="main-money ">{{ get_amount($item->payable,$item->currency->currency_code??get_default_currency_code()) }}</h4>
@@ -198,6 +198,7 @@
                 @if ($item->type != payment_gateway_const()::REQUESTMONEY )
                 @if ($item->type != payment_gateway_const()::AGENTMONEYOUT )
                 @if ($item->type != payment_gateway_const()::MONEYIN )
+                @if ($item->type != payment_gateway_const()::TYPEADDMONEY )
                 <div class="preview-list-item">
 
                     <div class="preview-list-left">
@@ -212,9 +213,9 @@
                     </div>
 
                     <div class="preview-list-right">
-                        @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                            <span>1 {{ get_default_currency_code() }} = {{ get_amount(@$item->currency->rate??1,$item->currency->currency_code??get_default_currency_code(),4) }}</span>
-                        @elseif ($item->type == payment_gateway_const()::SENDREMITTANCE)
+                        {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                            <span>1 {{ get_default_currency_code() }} = {{ get_amount(@$item->currency->rate??1,$item->currency->currency_code??get_default_currency_code(),4) }}</span> --}}
+                        @if ($item->type == payment_gateway_const()::SENDREMITTANCE)
                             <span>1 {{ get_default_currency_code() }} = {{ get_amount($item->details->to_country->rate,$item->details->to_country->code) }}</span>
                         @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
                             <span>1 {{ get_default_currency_code() }} = {{ get_amount(@$item->currency->rate??1,$item->currency->currency_code??get_default_currency_code()) }}</span>
@@ -237,6 +238,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
                 @endif
                 @endif
                 @endif
@@ -411,6 +413,7 @@
                     @if ($item->type != payment_gateway_const()::REQUESTMONEY )
                     @if ($item->type != payment_gateway_const()::AGENTMONEYOUT )
                     @if ($item->type != payment_gateway_const()::MONEYIN )
+                    @if ($item->type != payment_gateway_const()::TYPEADDMONEY )
                     <div class="preview-list-item">
                         <div class="preview-list-left">
                             <div class="preview-list-user-wrapper">
@@ -423,9 +426,9 @@
                             </div>
                         </div>
                         <div class="preview-list-right">
-                            @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                                <span>{{ get_amount($item->charge->total_charge??0,$item->currency->currency_code??get_default_currency_code(),8) }}</span>
-                            @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
+                            {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                                <span>{{ get_amount($item->charge->total_charge??0,$item->currency->currency_code??get_default_currency_code(),8) }}</span> --}}
+                            @if ($item->type == payment_gateway_const()::TYPEMONEYOUT)
                                 <span>{{ get_amount($item->charge->total_charge??0,$item->currency->currency_code??get_default_currency_code()??0) }}</span>
                             @elseif ($item->type == payment_gateway_const()::SENDREMITTANCE)
                                 <span>{{ get_amount($item->charge->total_charge,get_default_currency_code()) }}</span>
@@ -446,6 +449,7 @@
                             @endif
                         </div>
                     </div>
+                    @endif
                     @endif
                     @endif
                     @endif

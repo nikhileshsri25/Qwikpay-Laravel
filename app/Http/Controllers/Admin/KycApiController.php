@@ -22,13 +22,10 @@ class KycApiController extends Controller
 
     public function updateCredentials(Request $request){
         $validator = Validator::make($request->all(), [
-            'client_id'                 => 'required|string',
-            'client_secret'             => 'required|string',
-            'public_key'                => 'required|string',
-            'production_base_url'       => 'required|url',
-            'sandbox_base_url'          => 'required|url',
-            'production_sdk_url'        => 'required|url',
-            'sandbox_sdk_url'           => 'required|url',
+            'access_key'                => 'required|string',
+            'secret_key'                => 'required|string',
+            'production_url'            => 'required|url',
+            'sandbox_url'               => 'required|url',
             'env'                       => 'required|string',
         ]);
 
@@ -42,7 +39,7 @@ class KycApiController extends Controller
         $data['credentials']=  $credentials;
         $data['env']        = $validated['env'];
         $data['status']     = true;
-        $data['provider']   =  KycApi::PROVIDER_DIGITAL_ID;
+        $data['provider']   = KycApi::PROVIDER_IDENFY;
 
         if(!$api){
             KycApi::create($data);

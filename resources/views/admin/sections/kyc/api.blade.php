@@ -30,60 +30,31 @@
                     <div class="col-xl-12 col-lg-12 form-group configForm">
                         <div class="row">
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Client ID") }}*</label>
+                                <label>{{ __("Access Key") }}*</label>
                                 <div class="input-group append">
                                     <span class="input-group-text"><i class="las la-key"></i></span>
-                                    <input type="text" class="form--control" name="client_id" value="{{ $api->credentials->client_id ?? "" }}">
+                                    <input type="text" class="form--control" name="access_key" value="{{ $api->credentials->access_key ?? "" }}">
                                 </div>
                             </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Client Secret") }}*</label>
+                                <label>{{ __("Secret Access Key") }}*</label>
                                 <div class="input-group append">
                                     <span class="input-group-text"><i class="las la-key"></i></span>
-                                    <input type="text" class="form--control" name="client_secret" value="{{ $api->credentials->client_secret ?? "" }}">
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Public Key") }}*</label>
-                                <div class="input-group append">
-                                    <span class="input-group-text"><i class="las la-key"></i></span>
-                                    <input type="text" class="form--control" name="public_key" value="{{ $api->credentials->public_key ?? "" }}">
+                                    <input type="text" class="form--control" name="secret_key" value="{{ $api->credentials->secret_key ?? "" }}">
                                 </div>
                             </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
                                 <label>{{ __("Production URL") }}*</label>
                                 <div class="input-group append">
                                     <span class="input-group-text"><i class="las la-link"></i></span>
-                                    <input type="text" class="form--control" name="production_base_url" value="{{ $api->credentials->production_base_url ?? "" }}">
+                                    <input type="text" class="form--control" name="production_url" value="{{ $api->credentials->production_url ?? "" }}">
                                 </div>
                             </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
                                 <label>{{ __("Sandbox URL") }}*</label>
                                 <div class="input-group append">
                                     <span class="input-group-text"><i class="las la-link"></i></span>
-                                    <input type="text" class="form--control" name="sandbox_base_url" value="{{ $api->credentials->sandbox_base_url ?? "" }}">
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Sandbox SDK URL") }}*</label>
-                                <div class="input-group append">
-                                    <span class="input-group-text"><i class="las la-link"></i></span>
-                                    <input type="text" class="form--control" name="sandbox_sdk_url" value="{{ $api->credentials->sandbox_sdk_url ?? "" }}">
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Production SDK URL") }}*</label>
-                                <div class="input-group append">
-                                    <span class="input-group-text"><i class="las la-link"></i></span>
-                                    <input type="text" class="form--control" name="production_sdk_url" value="{{ $api->credentials->production_sdk_url ?? "" }}">
-                                </div>
-                            </div>
-                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
-                                <label>{{ __("Webhook URL") }}</label>
-                                <div class="input-group append">
-                                    <span class="input-group-text"><i class="las la-link"></i></span>
-                                    <input type="text" class="form--control" id="referralURL" value="{{ setRoute('digitalid.webhook.response') }}" readonly>
-                                    <div class="input-group-text copytext" id="copyBoard"><i class="las la-copy"></i></div>
+                                    <input type="text" class="form--control" name="sandbox_url" value="{{ $api->credentials->sandbox_url ?? "" }}">
                                 </div>
                             </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">

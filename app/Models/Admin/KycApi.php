@@ -11,7 +11,8 @@ class KycApi extends Model
 
     protected $guarded = ['id'];
 
-    const PROVIDER_DIGITAL_ID     = "DIGITAL-ID";
+    const PROVIDER_DIGITAL_ID    = "DIGITAL-ID";
+    const PROVIDER_IDENFY        = "IDENFY";
 
     const STATUS_ACTIVE         = 1;
     const ENV_SANDBOX           = "SANDBOX";
@@ -26,8 +27,8 @@ class KycApi extends Model
         return $query->where('status', self::STATUS_ACTIVE);
     }
 
-    public function scopedDigitalId($query)
+    public function scopedIdenfy($query)
     {
-        return $query->where('provider', self::PROVIDER_DIGITAL_ID);
+        return $query->where('provider', self::PROVIDER_IDENFY);
     }
 }

@@ -43,13 +43,13 @@ class AddMoneyController extends Controller
         $user_wallets = UserWallet::auth()->get();
         $user_currencies = Currency::whereIn('id',$user_wallets->pluck('id')->toArray())->get();
 
-        $payment_gateways_currencies = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
+        $gateway = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::add_money_slug());
             $gateway->where('status', 1);
-        })->get();
+        })->first();
 
         $transactions = Transaction::auth()->addMoney()->latest()->take(10)->get();
-        return view('user.sections.add-money.index',compact("page_title","transactions","payment_gateways_currencies"));
+        return view('user.sections.add-money.index',compact("page_title","transactions","gateway"));
     }
     public function submit(Request $request) {
         try{

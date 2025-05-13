@@ -131,13 +131,15 @@ function get_country_phone_code($country)
 function get_all_timezones()
 {
     $countries = json_decode(file_get_contents(resource_path('world/countries.json')), true);
-
+    $timezones = [];
+    foreach(data_get($countries,'*.timezones',[]) as $item) {
+        $timezones = array_merge($timezones, $item);
+    }
     $timezones = array_map(function ($array) {
         return [
-            'name'  => $array['timezones'][0]['zoneName'],
+            'name'  => $array['zoneName'],
         ];
-    }, $countries);
-
+    }, $timezones);
     return json_decode(json_encode($timezones));
 }
 
@@ -1616,7 +1618,7 @@ function mailVerificationTemplateMerchant($merchant)
 {
     $basic_settings = BasicSettingsProvider::get();
     $data = [
-        'merchant_id'       => $merchant->id,
+        'merchant_id'   => $merchant->id,
         'code'          => generate_random_code(),
         'token'         => generate_unique_string("merchant_authorizations", "token", 200),
         'created_at'    => now(),

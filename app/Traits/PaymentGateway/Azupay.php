@@ -33,6 +33,7 @@ trait Azupay
     {
         if (!$output) $output = $this->output;
 
+
         $credentials = $this->getAzupayCredentials($output);
 
         return $this->createAzupayCheckout($credentials, $output);
@@ -102,7 +103,6 @@ trait Azupay
                 'clientTransactionId' => $temp_record_token,
                 'paymentAmount' => $amount,
                 'paymentDescription' => ucwords(remove_special_char($output['type'], " ")) . " With " . $output['gateway']->name,
-                'multiPayment' => true,
                 'paymentNotification' => [
                     'paymentNotificationEndpointUrl' =>  $this->setGatewayRoute($redirection['callback_url'], PaymentGatewayConst::AZUPAY, $url_parameter),
                     'paymentNotificationAuthorizationHeaderValue' => $temp_record_token,
@@ -120,13 +120,13 @@ trait Azupay
             'x-hmac-signature' => $signature,
         ])->post($url, $body)->throw(function (Response $response, RequestException $e) {
             $message = $response->json()['message'] ?? 'Something went wrong! Please try again';
-            dd($message);
+
             throw new Exception($message);
         })->json();
 
         $this->azupayJunkInsert($response, $temp_record_token);
         $checkout_url = $response['PaymentRequest']['checkoutUrl'] ?? null;
-        
+
         if (!$checkout_url) {
             throw new Exception('Something went wrong! Please try again');
         }
@@ -191,7 +191,11 @@ trait Azupay
         $inserted_id = $this->insertRecordAzupay($output, $trx_id, $status);
         $this->insertChargesAzupay($output, $inserted_id);
         $this->insertDeviceAzupay($output, $inserted_id);
-        $this->adminNotification($trx_id, $output, $status);
+
+        if($status == PaymentGatewayConst::STATUSSUCCESS){
+            $this->adminNotification($trx_id, $output, $status);
+        }
+
 
         if($temp_remove){
             $this->removeTempDataAzupay($output);

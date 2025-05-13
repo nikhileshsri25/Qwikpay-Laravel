@@ -140,7 +140,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn--danger" data-bs-dismiss="modal">{{ __("Cancel") }}</button>
-                <button type="submit" class="btn btn--base btn-loading ">{{ __("Approved") }}</button>
+                <button type="submit" class="btn btn--base btn-loading ">{{ __("Approve") }}</button>
             </div>
         </form>
         </div>

@@ -49,6 +49,10 @@ Route::name('user.')->group(function(){
     Route::get('register/form',[UserRegisterController::class,"registerView"])->name('register.form')->middleware(['user.registration.permission']);
     Route::get('verify/kyc',[UserRegisterController::class,"verifyKyc"])->name('kyc')->middleware(['user.registration.permission']);
     Route::post('submit/kyc',[UserRegisterController::class,"submitKyc"])->name('kyc.submit')->middleware(['user.registration.permission']);
+    Route::get('idenfy/success/response',[UserRegisterController::class,"successIdenfy"])->name('idenfy.success');
+    Route::get('idenfy/failed/response',[UserRegisterController::class,"failedIdenfy"])->name('idenfy.failed');
+    Route::get("idenfy/cancel/response",[UserRegisterController::class,"cancelIdenfy"])->name('idenfy.cancel');
+
     Route::get('register/{refer?}',[UserRegisterController::class,"showRegistrationForm"])->name('register')->middleware(['user.registration.permission']);
 
     // recovery password by email

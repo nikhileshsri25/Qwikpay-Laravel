@@ -24,13 +24,14 @@ use Illuminate\Support\Facades\Session;
 use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
-use Http\Client\Exception\RequestException;
 use Illuminate\Support\Facades\Notification;
 use App\Providers\Admin\BasicSettingsProvider;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Validation\ValidationException;
 use App\Notifications\User\Auth\SendVerifyCode;
 use App\Traits\AdminNotifications\AuthNotifications;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response as ClientResponse;
 
 class RegisterController extends Controller
 {
@@ -63,6 +64,11 @@ class RegisterController extends Controller
     {
         if ($refer && !User::where('refer_code', $refer)->exists()) {
             $refer = "";
+        }
+
+        //for testing purpose remove this line after testing
+        if ($this->basic_settings->kyc_verification) {
+            return redirect()->route('user.kyc');
         }
         Session::put('refer', $refer);
         $client_ip = request()->ip() ?? false;
@@ -278,16 +284,70 @@ class RegisterController extends Controller
 
     public function verifyKyc()
     {
-        $basic_settings   = $this->basic_settings;
-        $page_title = __("Verify Kyc");
+        // $basic_settings   = $this->basic_settings;
+        // $page_title = __("Verify Kyc");
         $api = KycApi::first();
-        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url;
+        // $user = auth()->user();
+        // if(!$user->idenfy_response){
+        //     $create_token = $this->createToken($api);
+        //     $user->idenfy_response = $create_token['authToken'];
+        //     $user->update([
+        //         'idenfy_response' => $create_token
+        //     ]);
+        // }
+            $create_token = $this->createToken($api);
 
-        return view('user.auth.kyc-verification', compact(
-            'page_title',
-            'api',
-            'url'
-        ));
+        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
+        // $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_response;
+        $redirect_url = $url . 'redirect?authToken=' . '66696102-fb12-4723-b0ad-f404b83ea5cb';
+
+        return redirect()->away($redirect_url);
+
+        // $update_data = json_decode(json_encode($user->idenfy_response), true);
+        // $update_data['token_response'] = $response;
+        // return view('user.auth.kyc-verification', compact(
+        //     'page_title',
+        //     'api',
+        //     'url'
+        // ));
+    }
+
+    public function createToken($api)
+    {
+        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
+        $access_key = $api->credentials->access_key;
+        $secret_key = $api->credentials->secret_key;
+        $redirect_url = $url . 'token';
+        $client_id = auth()->user()->uid ?? 'FC4F6B';
+        $data = [
+            'clientId' => $client_id,
+            // 'successUrl' => route('user.idenfy.success'),
+            // 'errorUrl' => route('user.idenfy.failed'),
+            // 'unverifiedUrl' => route('user.idenfy.cancel'),
+            // 'callbackUrl'  => 'https://webhook.site/1fb63dc2-5363-415c-90e9-e29471f55cae'
+        ];
+
+        return Http::withBasicAuth($access_key, $secret_key)
+            ->post($redirect_url, $data)
+            ->throw(function (ClientResponse $response, RequestException $exception) {
+                dd($exception);
+                throw new Exception("Something went wrong! Please try again");
+            })->json();
+    }
+
+    public function successIdenfy(Request $request)
+    {
+       dd($request->all());
+    }
+
+    public function cancelIdenfy(Request $request)
+    {
+        return redirect()->route('user.kyc')->with(['error' => [__('KYC verification canceled! Please try again')]]);
+    }
+
+    public function failedIdenfy(Request $request)
+    {
+        return redirect()->route('user.kyc')->with(['error' => [__('KYC verification failed! Please try again')]]);
     }
 
     public function submitKyc(Request $request)
