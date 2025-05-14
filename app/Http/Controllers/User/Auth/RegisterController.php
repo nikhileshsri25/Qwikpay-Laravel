@@ -299,7 +299,7 @@ class RegisterController extends Controller
 
         $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
         // $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_response;
-        $redirect_url = $url . 'redirect?authToken=' . '66696102-fb12-4723-b0ad-f404b83ea5cb';
+        $redirect_url = $url . 'redirect?authToken=' . $create_token['authToken'];
 
         return redirect()->away($redirect_url);
 
@@ -321,6 +321,7 @@ class RegisterController extends Controller
         $client_id = auth()->user()->uid ?? 'FC4F6B';
         $data = [
             'clientId' => $client_id,
+            'tokenType' => 'DOCUMENT',
             // 'successUrl' => route('user.idenfy.success'),
             // 'errorUrl' => route('user.idenfy.failed'),
             // 'unverifiedUrl' => route('user.idenfy.cancel'),

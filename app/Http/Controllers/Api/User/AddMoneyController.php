@@ -238,11 +238,11 @@ class AddMoneyController extends Controller
                     $payment_informations =[
                         'trx' =>  $temData->identifier,
                         'gateway_currency_name' =>  $payment_gateway_currency->name,
-                        'request_amount' => get_amount($temData->data->amount->requested_amount,$temData->data->amount->default_currency,4),
-                        'exchange_rate' => "1".' '.$temData->data->amount->default_currency.' = '.get_amount($temData->data->amount->sender_cur_rate,$temData->data->amount->sender_cur_code,4),
-                        'total_charge' => get_amount($temData->data->amount->total_charge,$temData->data->amount->sender_cur_code,4),
-                        'will_get' => get_amount($temData->data->amount->will_get,$temData->data->amount->default_currency,4),
-                        'payable_amount' =>  get_amount($temData->data->amount->total_amount,$temData->data->amount->sender_cur_code,4),
+                        'request_amount' => get_amount($temData->data->amount->requested_amount,$temData->data->amount->default_currency,2),
+                        'exchange_rate' => "1".' '.$temData->data->amount->default_currency.' = '.get_amount($temData->data->amount->sender_cur_rate,$temData->data->amount->sender_cur_code,2),
+                        'total_charge' => get_amount($temData->data->amount->total_charge,$temData->data->amount->sender_cur_code,2),
+                        'will_get' => get_amount($temData->data->amount->will_get,$temData->data->amount->default_currency,2),
+                        'payable_amount' =>  get_amount($temData->data->amount->total_amount,$temData->data->amount->sender_cur_code,2),
                     ];
 
                     $data =[
@@ -806,7 +806,8 @@ class AddMoneyController extends Controller
             return Helpers::error($message);
         }
         $message = ['success' => [__('Successfully Added Money')]];
-        return Helpers::onlysuccess($message);
+        $type = 'success';
+        return Helpers::onlysuccess($message, $type);
     }
     public function cancelGlobal(Request $request,$gateway) {
         if($gateway == PaymentGatewayConst::ZAI){
@@ -823,7 +824,8 @@ class AddMoneyController extends Controller
             // Handel error
         }
         $message = ['success' => [__('Added Money Canceled Successfully')]];
-        return Helpers::error($message);
+        $type = 'error';
+        return Helpers::error($message, $type);
     }
     public function postSuccess(Request $request, $gateway)
     {

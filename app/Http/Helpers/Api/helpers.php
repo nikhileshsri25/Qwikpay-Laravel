@@ -11,11 +11,10 @@ class Helpers {
     {
         return response()->json([ 'message' => $message,'data' => $data], 200);
     }
-    public static function onlysuccess($message = null)
+    public static function onlysuccess($message = null, $type = null)
     {
-        return response()->json([ 'message' => $message], 200);
+        return response()->json([ 'message' => $message, 'type' => $type], 200);
     }
-
     public static function no_content($message = 'No Data Found')
     {
         return response()->json(['data' => null, 'message' => $message], 204);
@@ -36,9 +35,9 @@ class Helpers {
         return response()->json(['data' => $data, 'message' => $message], 202);
     }
 
-    public static function error($message = 'Something Went Wrong', $data = null)
+    public static function error($message = 'Something Went Wrong', $type = null ,$data = null)
     {
-        return response()->json(['data' => $data, 'message' => $message], 400);
+        return response()->json(['data' => $data, 'message' => $message, 'type' => $type], 400);
     }
 
     public static function validation($message = 'Invalid Submission', $data = null)
