@@ -218,8 +218,8 @@ class RequestMoneyController extends Controller
             $notifyDataSender = [
                 'trx_id'  => $trx_id,
                 'title'  => __("Request Money to")." @" . @$receiver->username." (".@$receiver->email.")",
-                'request_amount'  => getAmount($charges['request_amount'],4).' '.$charges['sender_currency'],
-                'payable'   =>  getAmount($charges['payable'],4).' ' .$charges['receiver_currency'],
+                'request_amount'  => getAmount($charges['request_amount'],2).' '.$charges['sender_currency'],
+                'payable'   =>  getAmount($charges['payable'],2).' ' .$charges['receiver_currency'],
                 'charges'   => getAmount( $charges['total_charge'], 2).' ' .$charges['receiver_currency'],
                 'will_get'  => getAmount( $charges['request_amount'], 2).' ' .$charges['sender_currency'],
                 'status'  => __("Pending"),
@@ -232,8 +232,8 @@ class RequestMoneyController extends Controller
             $notifyDataReceiver = [
                 'trx_id'  => $trx_id,
                 'title'  => __("Request Money from")." @" . @$sender_wallet->user->username." (".@$sender_wallet->user->email.")",
-                'request_amount'  => getAmount($charges['request_amount'],4).' '.$charges['sender_currency'],
-                'payable'   =>  getAmount($charges['payable'],4).' ' .$charges['receiver_currency'],
+                'request_amount'  => getAmount($charges['request_amount'],2).' '.$charges['sender_currency'],
+                'payable'   =>  getAmount($charges['payable'],2).' ' .$charges['receiver_currency'],
                 'charges'   => getAmount( $charges['total_charge'], 2).' ' .$charges['receiver_currency'],
                 'will_get'  => getAmount( $charges['request_amount'], 2).' ' .$charges['sender_currency'],
                 'status'  => __("Pending"),

@@ -28,7 +28,7 @@
                         </div>
                         <ul class="my-status-list">
                             <li>{{ __('Total Refers') }}: <span>{{ $auth_user->referUsers->count() }}</span></li>
-                            <li>{{ __('Total Refers Bonus') }}: <span>{{ $auth_user->wallet->promotional_balance ?? 0 }}
+                            <li>{{ __('Total Refers Bonus') }}: <span>{{ getAmount($auth_user->wallet->promotional_balance ?? 0, 2) }}
                                     {{ get_default_currency_code() }}</span></li>
                             <input type="hidden" value="{{ $auth_user->refer_code }}" id="copy-share-link">
                             <li>{{ __('Refer code') }}: <span>{{ $auth_user->refer_code }} <button class="copy-text-btn"><i

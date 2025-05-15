@@ -13,7 +13,7 @@ class RewardPointController extends Controller
         $user = auth()->user();
         $reward_system = RewardSystem::first();
         $data = [
-            'reward_point' => $user->reward_point ?? 0,
+            'reward_point' => getAmount($user->reward_point ?? 0, 2),
             'redeem_url'   => $reward_system->redeem_link
         ];
         $message = ['success' => [__('Reward Point Data Fetched Successfully')]];

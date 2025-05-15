@@ -53,6 +53,7 @@
                                         <h6 class="username">{{ auth()->user()->username }}</h6>
                                         <ul class="user-info-list mt-md-2">
                                             <li><i class="las la-envelope"></i>{{ auth()->user()->email }}</li>
+                                            <li><i class="las la-user-circle"></i>{{ auth()->user()->uid }}</li>
                                         </ul>
                                     </div>
                                 </div>

@@ -52,11 +52,11 @@ Route::prefix("user")->name("user.")->group(function(){
     });
 
     //zai account
-    Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
-        Route::get('/','index')->name('index');
-        Route::get('card','cardAccount')->name('card')->middleware("kyc.verification.guard");
-        Route::post('card/store', 'cardStore')->name('card.store')->middleware("kyc.verification.guard");
-    });
+    // Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
+    //     Route::get('/','index')->name('index');
+    //     Route::get('card','cardAccount')->name('card')->middleware("kyc.verification.guard");
+    //     Route::post('card/store', 'cardStore')->name('card.store')->middleware("kyc.verification.guard");
+    // });
      //Request Money
     Route::middleware('module:request-money')->group(function(){
         Route::controller(RequestMoneyController::class)->prefix("request-money")->name("request.money.")->group(function(){

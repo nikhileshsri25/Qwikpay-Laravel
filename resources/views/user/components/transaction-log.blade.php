@@ -38,9 +38,9 @@
                             @elseif ($item->type == payment_gateway_const()::TYPEMAKEPAYMENT)
                                 @if ($item->isAuthUser())
                                     @if ($item->attribute == payment_gateway_const()::SEND)
-                                        <h4 class="title">{{ __("Make Payment to") }} {{ __("@" . @$item->details->receiver->username." (".@$item->details->receiver->email.")") }} </h4>
+                                        <h4 class="title">{{ __("Make Payment to") }} {{ __("@" . @$item->details->receiver->username." (".@$item->details->receiver->uid.")") }} </h4>
                                     @elseif ($item->attribute == payment_gateway_const()::RECEIVED)
-                                        <h4 class="title">{{ __("Make Payment From") }} {{ __("@" .@$item->details->sender->username." (".@$item->details->sender->email.")") }} </h4>
+                                        <h4 class="title">{{ __("Make Payment From") }} {{ __("@" .@$item->details->sender->username." (".@$item->details->sender->uid.")") }} </h4>
                                     @endif
                                 @endif
 

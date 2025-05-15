@@ -93,20 +93,15 @@ class MakePaymentController extends Controller
         $userWallet = UserWallet::where('user_id', $user->id)->get()->map(function ($data) {
             return [
                 'balance' => getAmount($data->balance, 2),
-                'promotional_balance' => getAmount($data->promotional_balance, 2),
                 'currency' => get_default_currency_code(),
             ];
         })->first();
-        $wallet_type = [
-            'balance' => 'c_balance',
-            'promotional_balance' => 'p_balance',
-        ];
+
         $data = [
             'base_curr' => get_default_currency_code(),
             'base_curr_rate' => get_default_currency_rate(),
             'makePaymentcharge' => (object)$makePaymentcharge,
             'userWallet' =>  (object)$userWallet,
-            'wallet_type' => (object)$wallet_type,
             'transactions'   => $transactions,
         ];
         $message =  ['success' => [__('Make Payment Information')]];
@@ -172,7 +167,6 @@ class MakePaymentController extends Controller
         $validator = Validator::make(request()->all(), [
             'amount' => 'required|numeric|gt:0',
             'email' => 'required|email',
-            'wallet_type'       => 'required|string|in:c_balance,p_balance',
         ]);
         if ($validator->fails()) {
             $error =  ['error' => $validator->errors()->all()];
@@ -218,17 +212,10 @@ class MakePaymentController extends Controller
         $total_charge = $fixedCharge + $percent_charge;
         $payable = $total_charge + $amount;
         $recipient = $amount;
-        if($validated['wallet_type'] == 'c_balance'){
-            if ($payable > $userWallet->balance) {
-                $error = ['error' => [__('Sorry, insufficient balance')]];
-                return Helpers::error($error);
 
-            }
-        }else if($validated['wallet_type'] == 'p_balance'){
-            if ($payable > $userWallet->promotional_balance) {
-                $error = ['error' => [__('Sorry, insufficient balance')]];
-                return Helpers::error($error);
-            }
+        if($payable > $userWallet->balance ){
+            $error = ['error'=>[__('Sorry, insufficient balance')]];
+            return Helpers::error($error);
         }
         try {
             $trx_id = $this->trx_id;
@@ -237,14 +224,14 @@ class MakePaymentController extends Controller
             $notifyDataSender = [
                 'trx_id'  => $trx_id,
                 'title'  => __("Make Payment to") . " @" . @$receiver->username . " (" . @$receiver->email . ")",
-                'request_amount'  => getAmount($amount, 4) . ' ' . get_default_currency_code(),
-                'payable'   =>  getAmount($payable, 4) . ' ' . get_default_currency_code(),
+                'request_amount'  => getAmount($amount, 2) . ' ' . get_default_currency_code(),
+                'payable'   =>  getAmount($payable, 2) . ' ' . get_default_currency_code(),
                 'charges'   => getAmount($total_charge, 2) . ' ' . get_default_currency_code(),
                 'received_amount'  => getAmount($recipient, 2) . ' ' . get_default_currency_code(),
                 'status'  => __("success"),
             ];
 
-            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $validated['wallet_type']);
+            $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
             ]);
@@ -288,19 +275,14 @@ class MakePaymentController extends Controller
     }
 
     //sender transaction
-    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $wallet_type)
+    public function insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver)
     {
         $trx_id = $trx_id;
         $authWallet = $userWallet;
-        if($wallet_type == 'c_balance'){
-            $afterCharge = ($authWallet->balance - $payable);
-        }else if($wallet_type == 'p_balance'){
-            $afterCharge = ($authWallet->promotional_balance - $payable);
-        }
+        $afterCharge = ($authWallet->balance - $payable);
         $details = [
             'recipient_amount' => $recipient,
-            'receiver' => $receiver,
-            'wallet_type' => $wallet_type == 'c_balance' ? 'Wallet Balance' : 'Promotional Balance',
+            'receiver' => $receiver
         ];
         DB::beginTransaction();
         try {
@@ -319,7 +301,7 @@ class MakePaymentController extends Controller
                 'status'                        => true,
                 'created_at'                    => now(),
             ]);
-            $this->updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type);
+            $this->updateSenderWalletBalance($authWallet, $afterCharge);
 
             DB::commit();
         } catch (Exception $e) {
@@ -329,17 +311,11 @@ class MakePaymentController extends Controller
         }
         return $id;
     }
-    public function updateSenderWalletBalance($authWallet, $afterCharge, $wallet_type)
+    public function updateSenderWalletBalance($authWallet, $afterCharge)
     {
-        if($wallet_type == 'c_balance'){
-            $authWallet->update([
-                'balance'   => $afterCharge,
-            ]);
-        }else if($wallet_type == 'p_balance'){
-            $authWallet->update([
-                'promotional_balance'   => $afterCharge,
-            ]);
-        }
+        $authWallet->update([
+            'balance'   => $afterCharge,
+        ]);
     }
     public function insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $id, $receiver, $reward_point)
     {

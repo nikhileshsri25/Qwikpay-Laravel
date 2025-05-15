@@ -40,7 +40,7 @@
                                                     class="limit-show">--</span></code>
                                         </div>
                                     </div>
-                                    <div class="col-xl-12 col-lg-12 form-group">
+                                    {{-- <div class="col-xl-12 col-lg-12 form-group">
                                         <label>{{ __('Wallet Type') }} <span class="text--base">*</span></label>
                                         @php
                                             $old_wallet_type = old('wallet_type');
@@ -54,7 +54,7 @@
                                                 @if ($old_wallet_type == 'p_balance') @selected(true) @endif>
                                                 {{ __('Promotional Balance') }}</option>
                                         </select>
-                                    </div>
+                                    </div> --}}
                                     <div class="col-xxl-6 col-xl-12 col-lg-6 form-group paste-wrapper">
                                         <label>{{ __('email Address') }} ({{ __('Merchant') }})<span
                                                 class="text--base">*</span></label>
@@ -78,11 +78,8 @@
                                         <div class="input-group">
                                             <input type="text" class="form--control number-input" required
                                                 placeholder="{{ __('enter Amount') }}" name="amount"
-                                                value="{{ old('amount') }}">
-                                            <select class="form--control nice-select currency" name="currency">
-                                                <option value="{{ get_default_currency_code() }}">
-                                                    {{ get_default_currency_code() }}</option>
-                                            </select>
+                                                value="{{ old('amount') }}" maxlength="7">
+                                            <span class="wallet-info">{{ get_default_currency_code() }}</span>
                                         </div>
                                         <code
                                             class="d-block mt-10 text-end text--warning balance-show" id="available-balance">{{ __('Available Balance') }}
@@ -317,22 +314,6 @@
 
         });
 
-        $("select[name=wallet_type]").change(function() {
-        updateAvailableBalance();
-        });
-
-        function updateAvailableBalance() {
-            let walletType = $("select[name=wallet_type]").val();
-            $.ajax({
-                url: "{{ route('user.get.wallet.balance') }}",
-                type: "GET",
-                data: { target:defualCurrency,wallet_type: walletType },
-                success: function(response) {
-                    $("#available-balance").html(`{{ __('Available Balance') }} ${response.balance} {{ get_default_currency_code() }}`);
-                }
-            });
-        }
-
         function getLimit() {
             var currencyCode = acceptVar().currencyCode;
             var currencyRate = acceptVar().currencyRate;
@@ -359,8 +340,7 @@
         }
 
         function acceptVar() {
-            var selectedVal = $("select[name=currency] :selected");
-            var currencyCode = $("select[name=currency] :selected").val();
+            var currencyCode = defualCurrency;
             var currencyRate = defualCurrencyRate;
             var currencyMinAmount = "{{ getAmount($makePaymentCharge->min_limit) }}"
             var currencyMaxAmount = "{{ getAmount($makePaymentCharge->max_limit) }}"
@@ -374,7 +354,7 @@
                 currencyMaxAmount: currencyMaxAmount,
                 currencyFixedCharge: currencyFixedCharge,
                 currencyPercentCharge: currencyPercentCharge,
-                selectedVal: selectedVal,
+                selectedVal: null
 
             };
         }

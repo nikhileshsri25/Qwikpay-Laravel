@@ -102,7 +102,7 @@ trait Azupay
                 'clientId' => $credentials->client_id,
                 'clientTransactionId' => $temp_record_token,
                 'paymentAmount' => $amount,
-                'paymentDescription' => ucwords(remove_special_char($output['type'], " ")) . " With " . $output['gateway']->name,
+                'paymentDescription' => ucwords(remove_special_char($output['type'], " ")) . " to Qwikpay Wallet",
                 'paymentNotification' => [
                     'paymentNotificationEndpointUrl' =>  $this->setGatewayRoute($redirection['callback_url'], PaymentGatewayConst::AZUPAY, $url_parameter),
                     'paymentNotificationAuthorizationHeaderValue' => $temp_record_token,
@@ -195,7 +195,6 @@ trait Azupay
         if($status == PaymentGatewayConst::STATUSSUCCESS){
             $this->adminNotification($trx_id, $output, $status);
         }
-
 
         if($temp_remove){
             $this->removeTempDataAzupay($output);

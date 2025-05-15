@@ -55,9 +55,8 @@
                                         <div class="input-group">
                                             <input type="text" class="form--control number-input"
                                                 placeholder="{{ __('enter Amount') }}" required name="amount"
-                                                value="{{ old('amount') }}">
-                                            <input type="text" class="form--control"
-                                                value="{{ get_default_currency_code() }}" readonly>
+                                                value="{{ old('amount') }}" maxlength="7">
+                                            <span class="wallet-info">{{ get_default_currency_code() }}</span>
                                         </div>
                                         <code
                                             class="d-block mt-10 text-end text--warning balance-show">{{ __('Available Balance') }}
@@ -201,7 +200,7 @@
             if (type == 1) {
                 presion = 8;
             } else {
-                presion = 4;
+                presion = 2;
             }
             return presion;
         }

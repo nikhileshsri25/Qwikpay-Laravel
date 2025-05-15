@@ -322,10 +322,9 @@ class RegisterController extends Controller
         $data = [
             'clientId' => $client_id,
             'tokenType' => 'DOCUMENT',
-            // 'successUrl' => route('user.idenfy.success'),
-            // 'errorUrl' => route('user.idenfy.failed'),
-            // 'unverifiedUrl' => route('user.idenfy.cancel'),
-            // 'callbackUrl'  => 'https://webhook.site/1fb63dc2-5363-415c-90e9-e29471f55cae'
+            'successUrl' => route('user.idenfy.success'),
+            'errorUrl' => route('user.idenfy.failed'),
+            'unverifiedUrl' => route('user.idenfy.cancel')
         ];
 
         return Http::withBasicAuth($access_key, $secret_key)
@@ -343,12 +342,12 @@ class RegisterController extends Controller
 
     public function cancelIdenfy(Request $request)
     {
-        return redirect()->route('user.kyc')->with(['error' => [__('KYC verification canceled! Please try again')]]);
+        return redirect()->route('user.dashboard')->with(['error' => [__('KYC verification canceled! Please try again')]]);
     }
 
     public function failedIdenfy(Request $request)
     {
-        return redirect()->route('user.kyc')->with(['error' => [__('KYC verification failed! Please try again')]]);
+        return redirect()->route('user.dashboard')->with(['error' => [__('KYC verification failed! Please try again')]]);
     }
 
     public function submitKyc(Request $request)

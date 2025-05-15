@@ -137,7 +137,6 @@ class PaymentGateway {
         return $user_wallet;
     }
     public function limitValidation($output) {
-        dd($output);
         $gateway_currency = $output['currency'];
         $requested_amount = $output['amount']->requested_amount;
         if($requested_amount < ($gateway_currency->min_limit/$gateway_currency->rate) || $requested_amount > ($gateway_currency->max_limit/$gateway_currency->rate)) {

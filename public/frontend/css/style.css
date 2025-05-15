@@ -7624,7 +7624,7 @@ option {
     -webkit-transform: translateY(-25px);
     transform: translateY(-25px);
 }
-@media only screen and (max-width: 575px) {
+@media only screen and (max-width: 1299px) {
     .profile-thumb-content .profile-content {
         -webkit-transform: translateY(0);
         transform: translateY(0);
@@ -7634,7 +7634,7 @@ option {
     font-size: 18px;
     color: #fff;
 }
-@media only screen and (max-width: 575px) {
+@media only screen and (max-width: 1299px) {
     .profile-thumb-content .profile-content .username {
         color: #000000;
     }
@@ -12135,4 +12135,20 @@ input[type="number"] {
 
 .my-status-card .account-level-item .progress-bar {
     background-color: var(--primary-color);
+}
+
+
+.wallet-info {
+    height: 45px;
+    padding: 10px 15px;
+    border-radius: 0 5px 5px 0;
+    -webkit-border-radius: 0 5px 5px 0;
+    -moz-border-radius: 0 5px 5px 0;
+    -ms-border-radius: 0 5px 5px 0;
+    -o-border-radius: 0 5px 5px 0;
+    color: white;
+    background-color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

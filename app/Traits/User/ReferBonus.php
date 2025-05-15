@@ -68,24 +68,30 @@ trait ReferBonus
     {
         // Update referred user's wallet
         if ($wallet) {
-            $update_amount = $wallet->promotional_balance + $referral_settings->refer_bonus;
+            $update_amount = $wallet->balance + $referral_settings->refer_bonus;
+            $update_promotional_amount = $wallet->promotional_balance + $referral_settings->refer_bonus;
             $wallet->update([
-                'promotional_balance' => $update_amount
+                'balance' => $update_amount,
+                'promotional_balance' => $update_promotional_amount
             ]);
         } else {
             $referred_wallet = $referred_user->user->wallet;
-            $update_amount = $referred_wallet->promotional_balance + $referral_settings->refer_bonus;
+            $update_amount = $referred_wallet->balance + $referral_settings->refer_bonus;
+            $update_promotional_amount = $referred_wallet->promotional_balance + $referral_settings->refer_bonus;
             $referred_wallet->update([
-                'promotional_balance' => $update_amount
+                'balance' => $update_amount,
+                'promotional_balance' => $update_promotional_amount
             ]);
         }
 
         // Update referrer's wallet
         $referrer = User::find($referred_user->refer_user_id);
         $referrer_wallet = $referrer->wallet;
-        $referrer_update_amount = $referrer_wallet->promotional_balance + $referral_settings->refer_bonus;
+        $referrer_update_amount = $referrer_wallet->balance + $referral_settings->refer_bonus;
+        $referrer_update_promotional_amount = $referrer_wallet->promotional_balance + $referral_settings->refer_bonus;
         $referrer_wallet->update([
-            'promotional_balance' => $referrer_update_amount
+            'balance' => $referrer_update_amount,
+            'promotional_balance' => $referrer_update_promotional_amount
         ]);
 
         $referred_user->update([

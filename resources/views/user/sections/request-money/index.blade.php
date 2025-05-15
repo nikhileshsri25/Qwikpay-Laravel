@@ -47,18 +47,16 @@
                                     </div>
                                     <button type="button" class="paste-badge scan"  data-toggle="tooltip" title="Scan QR"><i class="fas fa-camera"></i></button>
                                     <label class="exist text-start"></label>
-
                                 </div>
 
                                 <div class="col-xxl-6 col-xl-12 col-lg-6 form-group">
                                     <label>{{ __("Amount") }}<span>*</span></label>
                                     <div class="input-group">
-                                        <input type="text" class="form--control number-input" required placeholder="{{ __("Enter Request Amount") }}" name="request_amount" value="{{ old("request_amount") }}">
+                                        <input type="text" class="form--control number-input" required placeholder="{{ __("Enter Request Amount") }}" name="request_amount" value="{{ old("request_amount") }}" maxlength="7">
                                         <select class="form--control nice-select currency" name="currency">
                                             @foreach ($sender_wallets as  $wallet)
                                             <option value="{{ $wallet->currency->code}}">{{ $wallet->currency->code}}</option>
                                             @endforeach
-
                                         </select>
                                     </div>
                                     <code class="d-block mt-10 text-end text--warning balance-show">{{ __("Available Balance") }} {{ authWalletBalance() }} {{ get_default_currency_code() }}</code>

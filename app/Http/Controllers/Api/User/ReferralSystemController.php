@@ -29,8 +29,8 @@ class ReferralSystemController extends Controller
 
         $data = [
             'refer_users' => $formatted_users,
-            'total_refers' => $total_refers,
-            'total_refer_bonus' => $total_refer_bonus,
+            'total_refers' => getAmount($total_refers, 2),
+            'total_refer_bonus' => getAmount($total_refer_bonus, 2),
             'refer_code' => $refer_code,
             'refer_link' => $refer_link
         ];
