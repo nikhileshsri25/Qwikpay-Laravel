@@ -27,6 +27,8 @@ return new class extends Migration
             $table->decimal('reward_point', 28, 8)->nullable();
             $table->boolean('payment_condition')->default(false);
             $table->integer('total_merchant_payments')->default(0);
+            $table->string('idenfy_token')->nullable();
+            $table->string('idenfy_scanRef')->nullable();
             $table->longText('idenfy_response')->nullable();
         });
     }
@@ -50,6 +52,8 @@ return new class extends Migration
             $table->dropColumn('reward_point');
             $table->dropColumn('payment_condition');
             $table->dropColumn('total_merchant_payments');
+            $table->dropColumn('idenfy_token');
+            $table->dropColumn('idenfy_scanRef');
             $table->dropColumn('idenfy_response');
         });
     }

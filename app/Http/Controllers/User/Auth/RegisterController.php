@@ -66,10 +66,6 @@ class RegisterController extends Controller
             $refer = "";
         }
 
-        //for testing purpose remove this line after testing
-        if ($this->basic_settings->kyc_verification) {
-            return redirect()->route('user.kyc');
-        }
         Session::put('refer', $refer);
         $client_ip = request()->ip() ?? false;
         $user_country = geoip()->getLocation($client_ip)['country'] ?? "";
@@ -284,32 +280,24 @@ class RegisterController extends Controller
 
     public function verifyKyc()
     {
-        // $basic_settings   = $this->basic_settings;
-        // $page_title = __("Verify Kyc");
         $api = KycApi::first();
-        // $user = auth()->user();
-        // if(!$user->idenfy_response){
-        //     $create_token = $this->createToken($api);
-        //     $user->idenfy_response = $create_token['authToken'];
-        //     $user->update([
-        //         'idenfy_response' => $create_token
-        //     ]);
-        // }
-            $create_token = $this->createToken($api);
-
+        $user = auth()->user();
         $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
-        // $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_response;
-        $redirect_url = $url . 'redirect?authToken=' . $create_token['authToken'];
 
+        // if(!$user->idenfy_token){
+            $create_token = $this->createToken($api);
+            $data = [
+                'gateway_response' => $create_token,
+            ];
+            $user->update([
+                'idenfy_token' => $create_token['authToken'],
+                'idenfy_scanRef' => $create_token['scanRef'],
+                'idenfy_response' => $data
+            ]);
+        // }
+
+        $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_token;
         return redirect()->away($redirect_url);
-
-        // $update_data = json_decode(json_encode($user->idenfy_response), true);
-        // $update_data['token_response'] = $response;
-        // return view('user.auth.kyc-verification', compact(
-        //     'page_title',
-        //     'api',
-        //     'url'
-        // ));
     }
 
     public function createToken($api)
@@ -318,7 +306,7 @@ class RegisterController extends Controller
         $access_key = $api->credentials->access_key;
         $secret_key = $api->credentials->secret_key;
         $redirect_url = $url . 'token';
-        $client_id = auth()->user()->uid ?? 'FC4F6B';
+        $client_id = auth()->user()->uid;
         $data = [
             'clientId' => $client_id,
             'tokenType' => 'DOCUMENT',
@@ -330,14 +318,21 @@ class RegisterController extends Controller
         return Http::withBasicAuth($access_key, $secret_key)
             ->post($redirect_url, $data)
             ->throw(function (ClientResponse $response, RequestException $exception) {
-                dd($exception);
+                // dd($exception);
                 throw new Exception("Something went wrong! Please try again");
             })->json();
     }
 
     public function successIdenfy(Request $request)
     {
-       dd($request->all());
+       $user = auth()->user();
+       if(!$user->kyc_verified){
+            $user->update([
+                'kyc_verified' => true,
+            ]);
+       }
+
+        return redirect()->route('user.dashboard')->with(['success' => [__('KYC verification successful!')]]);
     }
 
     public function cancelIdenfy(Request $request)

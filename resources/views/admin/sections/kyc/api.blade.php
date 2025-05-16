@@ -57,6 +57,13 @@
                                     <input type="text" class="form--control" name="sandbox_url" value="{{ $api->credentials->sandbox_url ?? "" }}">
                                 </div>
                             </div>
+                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
+                                <label>{{ __("Webhook URL") }}*</label>
+                                <div class="input-group append">
+                                    <span class="input-group-text"><i class="las la-link"></i></span>
+                                    <input type="text" class="form--control copytext" id="webhookURL" name="webhook_url" value="{{ route('idenfy.webhook.response') }}" readonly style="cursor: pointer;" title="{{ __('Click to Copy') }}">
+                                </div>
+                            </div>
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
                                 @include('admin.components.form.switcher', [
                                     'label'         => __('Api ENV')."*",
@@ -82,7 +89,7 @@
 @push('script')
     <script>
         $('.copytext').on('click',function(){
-                var copyText = document.getElementById("referralURL");
+                var copyText = document.getElementById("webhookURL");
                 copyText.select();
                 copyText.setSelectionRange(0, 99999);
                 document.execCommand("copy");

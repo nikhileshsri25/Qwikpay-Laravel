@@ -169,7 +169,28 @@ class GlobalController extends Controller
     }
 
     public function kycWebhookResponse(Request $request){
-        $response_data = $request->all();
+        $user = User::where('uid', $request->clientId)->where('idenfy_scanRef', $request->scanRef)->first();
+        $webhook_data = $request->all();
+
+        if (!$user) {
+            logger("KYC Webhook: User not found", [
+                'clientId' => $request->clientId,
+                'scanRef' => $request->scanRef
+            ]);
+        }
+        if(!$user->kyc_verified && $webhook_data['status']['overall'] === 'APPROVED'){
+            $updated_data = json_decode(json_encode($user->idenfy_response), true);
+            $updated_data['webhook_response'] = $webhook_data;
+
+            $user->update([
+                'idenfy_response' => $updated_data,
+                'kyc_verified' => true,
+            ]);
+
+            logger('kyc verified from the webhook');
+
+        }
+
     }
 
 }
