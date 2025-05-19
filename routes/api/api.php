@@ -91,10 +91,10 @@ Route::prefix('user')->group(function(){
     });
 
     Route::post('register',[LoginController::class,'register'])->middleware(['user.registration.permission']);
-    Route::get('kyc/form/{id}', [LoginController::class,'kycForm'])->name('api.user.kyc.form')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-    Route::post('kyc/form/verification', [LoginController::class,'kycFormSubmit'])->name('api.user.kyc.submit')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-    Route::get('kyc/response/success', [LoginController::class,'kycSuccess'])->name('api.user.kyc.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-    Route::get('kyc/response/failed', [LoginController::class,'kycFailed'])->name('api.user.kyc.failed')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    // Route::get('kyc/form/{id}', [LoginController::class,'kycForm'])->name('api.user.kyc.form')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    // Route::post('kyc/form/verification', [LoginController::class,'kycFormSubmit'])->name('api.user.kyc.submit')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    // Route::get('kyc/response/success', [LoginController::class,'kycSuccess'])->name('api.user.kyc.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+    // Route::get('kyc/response/failed', [LoginController::class,'kycFailed'])->name('api.user.kyc.failed')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
     Route::post('login',[LoginController::class,'login']);
 
     //forget password for email

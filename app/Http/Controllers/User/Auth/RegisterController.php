@@ -285,6 +285,7 @@ class RegisterController extends Controller
         $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
 
         // if(!$user->idenfy_token){
+        try{
             $create_token = $this->createToken($api);
             $data = [
                 'gateway_response' => $create_token,
@@ -294,6 +295,10 @@ class RegisterController extends Controller
                 'idenfy_scanRef' => $create_token['scanRef'],
                 'idenfy_response' => $data
             ]);
+        }catch (Exception $e){
+            return redirect()->back()->with(['error' => [__('Something went wrong! Please try again')]]);
+        }
+
         // }
 
         $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_token;
@@ -310,9 +315,9 @@ class RegisterController extends Controller
         $data = [
             'clientId' => $client_id,
             'tokenType' => 'DOCUMENT',
-            'successUrl' => route('user.idenfy.success'),
-            'errorUrl' => route('user.idenfy.failed'),
-            'unverifiedUrl' => route('user.idenfy.cancel')
+            'successUrl' => route('web.idenfy.success', ['uid' => $client_id]),
+            'errorUrl' => route('web.idenfy.failed'),
+            'unverifiedUrl' => route('web.idenfy.cancel')
         ];
 
         return Http::withBasicAuth($access_key, $secret_key)
@@ -323,97 +328,76 @@ class RegisterController extends Controller
             })->json();
     }
 
-    public function successIdenfy(Request $request)
-    {
-       $user = auth()->user();
-       if(!$user->kyc_verified){
-            $user->update([
-                'kyc_verified' => true,
-            ]);
-       }
 
-        return redirect()->route('user.dashboard')->with(['success' => [__('KYC verification successful!')]]);
-    }
+    // public function submitKyc(Request $request)
+    // {
+    //     try {
+    //         $basic_settings = $this->basic_settings;
+    //         if (!$basic_settings->kyc_verification) {
+    //             return Response::error(['KYC verification is disabled'], [], 403);
+    //         }
 
-    public function cancelIdenfy(Request $request)
-    {
-        return redirect()->route('user.dashboard')->with(['error' => [__('KYC verification canceled! Please try again')]]);
-    }
+    //         if (!$request->has('code')) {
+    //             return Response::error(['Grant code is required'], [], 422);
+    //         }
 
-    public function failedIdenfy(Request $request)
-    {
-        return redirect()->route('user.dashboard')->with(['error' => [__('KYC verification failed! Please try again')]]);
-    }
+    //         $user = auth()->user();
+    //         $api = KycApi::first();
+    //         if (!$api) {
+    //             return Response::error(['KYC API configuration not found'], [], 500);
+    //         }
 
-    public function submitKyc(Request $request)
-    {
-        try {
-            $basic_settings = $this->basic_settings;
-            if (!$basic_settings->kyc_verification) {
-                return Response::error(['KYC verification is disabled'], [], 403);
-            }
+    //         // Set API configurations
+    //         $api_config = [
+    //             'api_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url,
+    //             'sdk_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url,
+    //             'client_id' => $api->credentials->client_id,
+    //             'client_secret' => $api->credentials->client_secret,
+    //             'public_key' => $this->formatPublicKey($api->credentials->public_key)
+    //         ];
 
-            if (!$request->has('code')) {
-                return Response::error(['Grant code is required'], [], 422);
-            }
+    //         $response = $this->makeKycApiRequest($api_config, $request->code);
+    //         if (!isset($response['id_token'])) {
+    //             return Response::error(['Invalid response from KYC provider'], [], 500);
+    //         }
 
-            $user = auth()->user();
-            $api = KycApi::first();
-            if (!$api) {
-                return Response::error(['KYC API configuration not found'], [], 500);
-            }
+    //         try {
+    //             $decoded = JWT::decode($response['id_token'], new Key($api_config['public_key'], 'RS256'));
+    //         } catch (Exception $e) {
+    //             return Response::error(['Invalid token received'], [], 500);
+    //         }
 
-            // Set API configurations
-            $api_config = [
-                'api_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_base_url : $api->credentials->production_base_url,
-                'sdk_url' => $api->env == 'sandbox' ? $api->credentials->sandbox_sdk_url : $api->credentials->production_sdk_url,
-                'client_id' => $api->credentials->client_id,
-                'client_secret' => $api->credentials->client_secret,
-                'public_key' => $this->formatPublicKey($api->credentials->public_key)
-            ];
+    //         $user->update([
+    //             'kyc_verified' => GlobalConst::APPROVED,
+    //             'digital_id_response' => $decoded
+    //         ]);
 
-            $response = $this->makeKycApiRequest($api_config, $request->code);
-            if (!isset($response['id_token'])) {
-                return Response::error(['Invalid response from KYC provider'], [], 500);
-            }
+    //         Session::flash('success', [__("KYC verification successful!")]);
+    //         return Response::success(['KYC verification successful!']);
+    //     } catch (Exception $e) {
+    //         return Response::error([$e->getMessage()], [], 500);
+    //     }
+    // }
 
-            try {
-                $decoded = JWT::decode($response['id_token'], new Key($api_config['public_key'], 'RS256'));
-            } catch (Exception $e) {
-                return Response::error(['Invalid token received'], [], 500);
-            }
+    // private function formatPublicKey($raw_key)
+    // {
+    //     $formatted_key = chunk_split($raw_key, 64, "\n");
+    //     return "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
+    // }
 
-            $user->update([
-                'kyc_verified' => GlobalConst::APPROVED,
-                'digital_id_response' => $decoded
-            ]);
+    // private function makeKycApiRequest($config, $code)
+    // {
+    //     $token = base64_encode($config['client_id'] . ':' . $config['client_secret']);
+    //     $redirect_uri = $config['sdk_url'] . '/oauth2/echo';
 
-            Session::flash('success', [__("KYC verification successful!")]);
-            return Response::success(['KYC verification successful!']);
-        } catch (Exception $e) {
-            return Response::error([$e->getMessage()], [], 500);
-        }
-    }
-
-    private function formatPublicKey($raw_key)
-    {
-        $formatted_key = chunk_split($raw_key, 64, "\n");
-        return "-----BEGIN PUBLIC KEY-----\n$formatted_key-----END PUBLIC KEY-----\n";
-    }
-
-    private function makeKycApiRequest($config, $code)
-    {
-        $token = base64_encode($config['client_id'] . ':' . $config['client_secret']);
-        $redirect_uri = $config['sdk_url'] . '/oauth2/echo';
-
-        return Http::asForm()
-            ->withHeaders(['Authorization' => "Basic $token"])
-            ->post($config['api_url'] . '/oauth2/token', [
-                'redirect_uri' => $redirect_uri,
-                'grant_type' => 'authorization_code',
-                'code' => $code,
-            ]);
-    }
+    //     return Http::asForm()
+    //         ->withHeaders(['Authorization' => "Basic $token"])
+    //         ->post($config['api_url'] . '/oauth2/token', [
+    //             'redirect_uri' => $redirect_uri,
+    //             'grant_type' => 'authorization_code',
+    //             'code' => $code,
+    //         ]);
+    // }
 
 
     //Function to get the last UID
