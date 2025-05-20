@@ -17,8 +17,8 @@ class TrxSettingsController extends Controller
      */
     public function index()
     {
-        $page_title = __("Fees & Charges");
-        $transaction_charges = TransactionSetting::all();
+         $page_title = __("Fees & Charges");
+        $transaction_charges = TransactionSetting::where('status',1)->get();
         return view('admin.sections.trx-settings.index',compact(
             'page_title',
             'transaction_charges'
@@ -30,15 +30,22 @@ class TrxSettingsController extends Controller
      * @param Request closer
      * @return back view
      */
-    public function trxChargeUpdate(Request $request) {
+     public function trxChargeUpdate(Request $request) {
         $transaction_setting = TransactionSetting::where('slug',$request->slug)->first();
         if(!$transaction_setting) return back()->with(['error' => [__("Transaction charge not found!")]]);
         if($transaction_setting->agent_profit == true){
             $agent_percent_commission   = 'required|numeric';
             $agent_fixed_commission     = 'required|numeric';
         }else{
-            $agent_percent_commission   = 'sometimes|required|numeric';
-            $agent_fixed_commission     = 'sometimes|required|numeric';
+            $agent_percent_commission   = 'nullable';
+            $agent_fixed_commission     = 'nullable';
+        }
+        if($request->slug == 'gift_card' || $request->slug == 'pay-link'){
+            $daily_limit    = 'nullable';
+            $monthly_limit  = 'nullable';
+        }else{
+            $daily_limit    = 'required|numeric';
+            $monthly_limit  = 'required|numeric';
         }
         $validator = Validator::make($request->all(),[
             'slug'                                          => 'required|string',
@@ -46,10 +53,10 @@ class TrxSettingsController extends Controller
             $request->slug.'_percent_charge'                => 'required|numeric',
             $request->slug.'_min_limit'                     => 'required|numeric',
             $request->slug.'_max_limit'                     => 'required|numeric',
-            $request->slug.'_daily_limit'                   => 'sometimes|required|numeric',
-            $request->slug.'_monthly_limit'                 => 'sometimes|required|numeric',
-            $request->slug.'_agent_percent_commissions'      => $agent_percent_commission,
-            $request->slug.'_agent_fixed_commissions'        => $agent_fixed_commission,
+            $request->slug.'_daily_limit'                   => $daily_limit,
+            $request->slug.'_monthly_limit'                 => $monthly_limit,
+            $request->slug.'_agent_percent_commissions'     => $agent_percent_commission,
+            $request->slug.'_agent_fixed_commissions'       => $agent_fixed_commission,
         ]);
         $validated = $validator->validate();
         $validated = replace_array_key($validated,$request->slug."_");

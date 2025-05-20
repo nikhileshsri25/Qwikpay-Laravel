@@ -2757,3 +2757,30 @@ function freedom_countries($type)
     $freedomCountries = array_values($freedomCountries);
     return $freedomCountries;
 }
+
+function get_wallet_precision($default_currency = null){
+    if($default_currency == null) $default_currency = CurrencyProvider::default();
+    if ($default_currency != false) {
+        return $default_currency->type == "CRYPTO" ? 8 : 2;
+    }
+    return 2;
+}
+function get_precision_from_admin(){
+    $data =[
+        'fiat_precision_value'      => 2,
+        'crypto_precision_value'    => 8
+
+    ];
+    return $data;
+}
+function get_precision($gateway){
+  return $gateway->crypto == 1 ? 8 : 2;
+}
+function get_default_currency($default_currency = null)
+{
+    if($default_currency == null) $default_currency = CurrencyProvider::default();
+    if ($default_currency != false) {
+        return $default_currency;
+    }
+    return "";
+}

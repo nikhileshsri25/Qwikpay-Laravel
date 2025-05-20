@@ -125,6 +125,7 @@ Route::prefix('user')->group(function(){
             Route::post('password/update', [UserController::class,'passwordUpdate'])->middleware('app.mode.api');
             Route::post('delete/account', [UserController::class,'deleteAccount'])->middleware('app.mode.api');
             Route::get('notifications', [UserController::class,'notifications']);
+            Route::get('get-remaining', [UserController::class,'getRemainingBalance']);
 
              //virtual card flutterwave
             Route::middleware('virtual_card_method:flutterwave')->group(function(){

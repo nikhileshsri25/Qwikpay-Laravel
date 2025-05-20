@@ -25,6 +25,7 @@ use App\Http\Helpers\NotificationHelper;
 use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\Withdraw\WithdrawMail;
@@ -71,6 +72,14 @@ class MoneyOutController extends Controller
         if($amount < $min_limit || $amount > $max_limit) {
             return back()->with(['error' => [__("Please follow the transaction limit")]]);
         }
+
+        try{
+            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMONEYOUT,$userWallet->currency,$amount, $gate,PaymentGatewayConst::SEND);
+        }catch(Exception $e){
+            $errorData = json_decode($e->getMessage(), true);
+            return back()->with(['error' => [__($errorData['message'] ?? __("Something went wrong! Please try again."))]]);
+        }
+
         //gateway charge
         $fixedCharge = $gate->fixed_charge;
         $percent_charge =  (((($request->amount * $gate->rate)/ 100) * $gate->percent_charge));

@@ -1,5 +1,7 @@
 @extends('admin.layouts.master')
-
+@php
+   $pricison = get_precision($gateway);
+@endphp
 @push('css')
     <style>
         .fileholder {

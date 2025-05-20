@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Constants\GlobalConst;
 use App\Constants\PaymentGatewayConst;
 use App\Http\Helpers\Response;
+use App\Http\Helpers\TransactionLimit;
+use App\Models\Admin\Currency;
 use App\Models\Admin\ExchangeRate;
+use App\Models\Admin\PaymentGatewayCurrency;
+use App\Models\Admin\TransactionSetting;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserWallet;
@@ -243,5 +247,29 @@ class GlobalController extends Controller
     public function apiFailedIdenfy(Request $request)
     {
         return Response::error([__('KYC verification failed! Please try again')], [], 500);
+    }
+
+    public function getTotalTransactions(Request $request){
+        $user_field         = $request->user_field;
+        $user_id            = $request->user_id;
+        $transaction_type   = $request->transaction_type;
+        $currency_id        = $request->currency_id;
+        $sender_amount      = $request->sender_amount;
+        $charge_id          = $request->charge_id;
+        $attribute          = $request->attribute;
+        $extra_rate         = $request->rate ?? 1;
+
+
+        $currency = Currency::where('id',$currency_id)->active()->first();
+        if($transaction_type == PaymentGatewayConst::TYPEMONEYOUT || $transaction_type == PaymentGatewayConst::TYPEADDMONEY){
+            $limits = PaymentGatewayCurrency::where('id',$charge_id)->first();
+        }else{
+            $limits = TransactionSetting::where('id',$charge_id)->first();
+        }
+
+        $result = (new TransactionLimit())->trxLimit($user_field,$user_id,$transaction_type,$currency,$sender_amount,$limits,$attribute,'json',$extra_rate);
+        return response()->json($result);
+
+
     }
 }

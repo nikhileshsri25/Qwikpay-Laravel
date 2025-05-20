@@ -21,6 +21,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 use App\Models\Admin\ReferralSettings;
 use App\Models\Admin\RewardSystem;
 use App\Models\User;
@@ -92,6 +93,13 @@ class MakePaymentController extends Controller
         $maxLimit =  $makePaymentCharge->max_limit *  $rate;
         if ($amount < $minLimit || $amount > $maxLimit) {
             return back()->with(['error' => [__("Please follow the transaction limit")]]);
+        }
+
+        try{
+            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMAKEPAYMENT,$userWallet->currency,$amount,$makePaymentCharge,PaymentGatewayConst::SEND);
+        }catch(Exception $e){
+           $errorData = json_decode($e->getMessage(), true);
+            return back()->with(['error' => [__($errorData['message'] ?? __("Something went wrong! Please try again."))]]);
         }
         //charge calculations
         $fixedCharge = $makePaymentCharge->fixed_charge *  $rate;

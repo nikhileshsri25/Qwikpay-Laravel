@@ -18,6 +18,7 @@ Route::controller(GlobalController::class)->prefix('global')->name('global.')->g
     Route::post('set-cookie','setCookie')->name('set.cookie');
     Route::get('user/wallet/balance','userWalletBalance')->name('user.wallet.balance');
     Route::get('receiver/wallet/currency','receiverWallet')->name('receiver.wallet.currency');
+    Route::post('get/total/transactions','getTotalTransactions')->name('get.total.transactions');
     //webhook(Airtime(Reloadly))
     Route::post('mobile-topup/webhook', 'webhookInfo')->name('mobile.topup.webhook')->withoutMiddleware(['web','auth','verification.guard','user.google.two.factor']);
 });

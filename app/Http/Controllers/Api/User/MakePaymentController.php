@@ -19,6 +19,7 @@ use App\Models\UserNotification;
 use App\Models\UserWallet;
 use App\Notifications\Admin\ActivityNotification;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 use App\Models\Admin\RewardSystem;
 use App\Notifications\User\MakePayment\ReceiverMail;
 use App\Notifications\User\MakePayment\SenderMail;
@@ -51,6 +52,8 @@ class MakePaymentController extends Controller
                 'min_limit' => getAmount($data->min_limit, 2),
                 'max_limit' => getAmount($data->max_limit, 2),
                 'reward_rate' => getAmount($reward_setting->reward_rate,2),
+                'daily_limit'       => getAmount($data->daily_limit,get_wallet_precision()),
+                'monthly_limit'     => getAmount($data->monthly_limit,get_wallet_precision()),
             ];
         })->first();
         $transactions = Transaction::auth()->makePayment()->latest()->take(10)->get()->map(function ($item) {
@@ -205,6 +208,14 @@ class MakePaymentController extends Controller
         if ($amount < $minLimit || $amount > $maxLimit) {
             $error = ['error' => [__("Please follow the transaction limit")]];
             return Helpers::error($error);
+        }
+         //daily and monthly
+        try{
+            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMAKEPAYMENT,$userWallet->currency,$amount,$makePaymentCharge,PaymentGatewayConst::SEND);
+        }catch(Exception $e){
+           $errorData = json_decode($e->getMessage(), true);
+           $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
+           return Helpers::error($error);
         }
         //charge calculations
         $fixedCharge = $makePaymentCharge->fixed_charge *  $rate;

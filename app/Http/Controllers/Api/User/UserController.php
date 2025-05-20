@@ -8,11 +8,14 @@ use App\Models\Transaction;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Constants\GlobalConst;
+use App\Constants\PaymentGatewayConst;
 use App\Models\VirtualCardApi;
 use App\Http\Helpers\Api\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 use App\Models\Admin\BasicSettings;
+use App\Models\Admin\PaymentGatewayCurrency;
 use App\Models\Admin\TransactionSetting;
 use App\Models\GiftCard;
 use App\Models\UserNotification;
@@ -555,5 +558,59 @@ class UserController extends Controller
         ];
         $message =  ['success'=>[__('User Notifications')]];
         return Helpers::success($data,$message);
+    }
+
+    public function getRemainingBalance(){
+        $validator = Validator::make(request()->all(), [
+            'transaction_type'      => "required|string",
+            'attribute'             => "required|string",
+            'sender_amount'         => "sometimes|required",
+            'currency_code'         => "required|string|exists:currencies,code",
+            'charge_id'             => "required|integer",
+            'extra_rate'            => "nullable|numeric",
+        ]);
+        if($validator->fails()){
+            $error =  ['error'=>$validator->errors()->all()];
+            return Helpers::validation($error);
+        }
+        $validated = $validator->validate();
+        $extra_rate         = $validated['extra_rate'] ?? 1;
+        $sender_wallet = UserWallet::auth()->active()->whereHas("currency",function($q) use ($validated) {
+            $q->where("code",$validated['currency_code'])->active();
+        })->active()->first();
+        if(!$sender_wallet){
+            $error = ['error'=>[__('User wallet not found')]];
+            return Helpers::error($error);
+        }
+
+        if($validated['transaction_type'] == PaymentGatewayConst::TYPEMONEYOUT || $validated['transaction_type'] == PaymentGatewayConst::TYPEADDMONEY){
+            $limits = PaymentGatewayCurrency::where('id',$validated['charge_id'])->first();
+        }else{
+            $limits = TransactionSetting::where('id',$validated['charge_id'])->first();
+        }
+
+        try{
+            $result = (new TransactionLimit())->trxLimit('user_id',$sender_wallet->user->id,$validated['transaction_type'],$sender_wallet->currency,$validated['sender_amount'],$limits,$validated['attribute'],'json',$extra_rate);
+
+            $data = [
+                'status'            =>  $result['status'],
+                'transaction_type'  =>  $result['transaction_type'],
+                'remainingDaily'    =>  $result['data']['remainingDailyTxnSelected'],
+                'remainingMonthly'  =>  $result['data']['remainingMonthlyTxnSelected'],
+                'currency'          =>  $sender_wallet->currency->code ?? get_default_currency_code(),
+            ];
+
+            if($data['status'] == true){
+                $message =  ['success'=>[__($result['message']) ?? ""]];
+                return Helpers::success($data,$message);
+            }else{
+                $error = ['error'=>[__($result['message']) ?? ""]];
+            return Helpers::error($error,$data);
+            }
+        }catch(Exception $e){
+            $errorData = json_decode($e->getMessage(), true);
+            $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
+            return Helpers::error($error);
+        }
     }
 }

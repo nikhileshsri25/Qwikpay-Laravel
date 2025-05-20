@@ -436,6 +436,8 @@ class PaymentGatewaysController extends Controller
         $form_input_fields_validation_rules = [
             'min_limit'         => 'nullable|numeric',
             'max_limit'         => 'nullable|numeric',
+            'daily_limit'       => 'nullable|numeric',
+            'monthly_limit'     => 'nullable|numeric',
             'fixed_charge'      => 'nullable|numeric',
             'percent_charge'    => 'nullable|numeric',
             'rate'              => 'nullable|numeric',
@@ -502,6 +504,7 @@ class PaymentGatewaysController extends Controller
         return back()->with(['success' => [__("Information updated successfully!")]]);
 
     }
+
 
 
     /**
@@ -680,6 +683,7 @@ class PaymentGatewaysController extends Controller
             'file_max_size.*'       => 'nullable|numeric',
             'image'                 => 'nullable|image|mimes:jpg,png,svg,jpeg,webp',
             'currency_code'         => 'required|string|max:10',
+            'crypto'                => 'required',
         ]);
 
         $validator->after(function ($validator) use ($gateway_name,$gateway) {
@@ -705,6 +709,7 @@ class PaymentGatewaysController extends Controller
         $validated['title']                 = $validated['name'] . " " . "Gateway";
         $validated['last_edit_by']          = Auth::user()->id;
         $validated['supported_currencies']  = [$validated['currency_code']];
+        $validated['crypto']                = $validated['crypto'];
 
         $validated['input_fields']          = decorate_input_fields($validated);
         $validated = Arr::except($validated,['gateway_name','label','input_type','min_char','max_char','field_necessity','file_extensions','file_max_size']);
@@ -713,6 +718,8 @@ class PaymentGatewaysController extends Controller
         $currency_validator = Validator::make($request->all(),[
             'min_limit'         => 'required|numeric',
             'max_limit'         => 'required|numeric',
+            'daily_limit'       => 'nullable|numeric',
+            'monthly_limit'     => 'nullable|numeric',
             'fixed_charge'      => 'required|numeric',
             'percent_charge'    => 'required|numeric',
             'rate'              => 'required|numeric',
@@ -1103,7 +1110,7 @@ class PaymentGatewaysController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @param string $alias
      */
-    public function manualMoneyOutUpdate(Request $request,$alias) {
+     public function manualMoneyOutUpdate(Request $request,$alias) {
         // Find gateway is available or not
         $gateway = PaymentGateway::moneyOut()->manual()->gateway($alias)->first();
         if(!$gateway) {
@@ -1133,6 +1140,7 @@ class PaymentGatewaysController extends Controller
             'file_max_size.*'       => 'nullable|numeric',
             'image'                 => 'nullable|image|mimes:jpg,png,svg,jpeg,webp',
             'currency_code'         => 'required|string|max:10',
+            'crypto'                => 'required',
         ]);
 
         $validator->after(function ($validator) use ($gateway_name,$gateway) {
@@ -1158,6 +1166,7 @@ class PaymentGatewaysController extends Controller
         $validated['title']                 = $validated['name'] . " " . "Gateway";
         $validated['last_edit_by']          = Auth::user()->id;
         $validated['supported_currencies']  = [$validated['currency_code']];
+        $validated['crypto']                = $validated['crypto'];
 
         $validated['input_fields']          = decorate_input_fields($validated);
         $validated = Arr::except($validated,['gateway_name','label','input_type','min_char','max_char','field_necessity','file_extensions','file_max_size']);
@@ -1166,6 +1175,8 @@ class PaymentGatewaysController extends Controller
         $currency_validator = Validator::make($request->all(),[
             'min_limit'         => 'required|numeric',
             'max_limit'         => 'required|numeric',
+            'daily_limit'       => 'nullable|numeric',
+            'monthly_limit'     => 'nullable|numeric',
             'fixed_charge'      => 'required|numeric',
             'percent_charge'    => 'required|numeric',
             'rate'              => 'required|numeric',

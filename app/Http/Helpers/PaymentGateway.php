@@ -144,6 +144,41 @@ class PaymentGateway {
                 $this->amount_input = __("Please follow the transaction limit"),
             ]);
         }
+         if(!$this->predefined_user_wallet){
+            //daily and monthly
+            try{
+                $user_wallet = $this->getUserWallet(get_default_currency());
+                if(!$user_wallet) {
+                    throw ValidationException::withMessages([
+                        $this->currency_input_name = __("User wallet not found!"),
+                    ]);
+                }
+
+                if(request()->expectsJson()){
+                    if( authGuardApi()['type'] == "AGENT"){
+                        $column_name = 'agent_id';
+                        $user_id = authGuardApi()['user']->id;
+                    }else{
+                        $column_name = 'user_id';
+                        $user_id = authGuardApi()['user']->id;
+                    }
+                }else{
+                if( userGuard()['type'] == "AGENT"){
+                        $column_name = 'agent_id';
+                        $user_id = userGuard()['user']->id;
+                    }else{
+                        $column_name = 'user_id';
+                        $user_id = userGuard()['user']->id;
+                    }
+                }
+
+                (new TransactionLimit())->trxLimit($column_name,$user_id,PaymentGatewayConst::TYPEADDMONEY,$user_wallet->currency,$requested_amount,$gateway_currency,PaymentGatewayConst::SEND);
+            }catch(Exception $e){
+                $errorData = json_decode($e->getMessage(), true);
+                throw ValidationException::withMessages([ __($errorData['message']??"")]);
+            }
+
+        }
     }
 
     public function get() {

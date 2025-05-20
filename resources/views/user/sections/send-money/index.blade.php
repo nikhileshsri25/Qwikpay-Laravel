@@ -143,6 +143,100 @@
                     </div>
                 </div>
             </div>
+             {{-- limit section  --}}
+            <div class="dash-payment-item-wrapper limit">
+                <div class="dash-payment-item active">
+                    <div class="dash-payment-title-area">
+                        <span class="dash-payment-badge">!</span>
+                        <h5 class="title">{{__("Limit Information")}}</h5>
+                    </div>
+                    <div class="dash-payment-body">
+                        <div class="preview-list-wrapper">
+                            <div class="preview-list-item">
+                                <div class="preview-list-left">
+                                    <div class="preview-list-user-wrapper">
+                                        <div class="preview-list-user-icon">
+                                            <i class="las la-wallet"></i>
+                                        </div>
+                                        <div class="preview-list-user-content">
+                                            <span>{{ __("Transaction Limit") }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="preview-list-right">
+                                    <span class="limit-show">--</span>
+                                </div>
+                            </div>
+                            @if ($sendMoneyCharge->daily_limit > 0)
+                                <div class="preview-list-item">
+                                    <div class="preview-list-left">
+                                        <div class="preview-list-user-wrapper">
+                                            <div class="preview-list-user-icon">
+                                                <i class="las la-wallet"></i>
+                                            </div>
+                                            <div class="preview-list-user-content">
+                                                <span>{{ __("Daily Limit") }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="preview-list-right">
+                                        <span class="limit-daily">--</span>
+                                    </div>
+                                </div>
+                                <div class="preview-list-item">
+                                    <div class="preview-list-left">
+                                        <div class="preview-list-user-wrapper">
+                                            <div class="preview-list-user-icon">
+                                                <i class="las la-wallet"></i>
+                                            </div>
+                                            <div class="preview-list-user-content">
+                                                <span>{{ __("Remaining Daily Limit") }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="preview-list-right">
+                                        <span class="daily-remaining">--</span>
+                                    </div>
+                                </div>
+                            @endif
+                            @if ($sendMoneyCharge->monthly_limit > 0)
+                                <div class="preview-list-item">
+                                    <div class="preview-list-left">
+                                        <div class="preview-list-user-wrapper">
+                                            <div class="preview-list-user-icon">
+                                                <i class="las la-wallet"></i>
+                                            </div>
+                                            <div class="preview-list-user-content">
+                                                <span>{{ __("Monthly Limit") }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="preview-list-right">
+                                        <span class="limit-monthly">--</span>
+                                    </div>
+                                </div>
+                                <div class="preview-list-item">
+                                    <div class="preview-list-left">
+                                        <div class="preview-list-user-wrapper">
+                                            <div class="preview-list-user-icon">
+                                                <i class="las la-wallet"></i>
+                                            </div>
+                                            <div class="preview-list-user-content">
+                                                <span>{{ __("Remaining Monthly Limit") }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="preview-list-right">
+                                        <span class="monthly-remaining">--</span>
+                                    </div>
+                                </div>
+                            @endif
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="dashboard-list-area mt-20">
@@ -244,18 +338,22 @@
     })(jQuery);
 </script>
 <script>
-     var defualCurrency = "{{ get_default_currency_code() }}";
+     var defualCurrency     = "{{ get_default_currency_code() }}";
      var defualCurrencyRate = "{{ get_default_currency_rate() }}";
+     var senderCurrencyType = "{{ get_default_currency()->type }}";
+     var senderCurrencyId   = "{{ get_default_currency()->id }}";
 
         $(document).ready(function(){
 
             getLimit();
             getFees();
+            getDailyMonthlyLimit();
+            get_remaining_limits();
             getPreview();
         });
         $("input[name=amount]").keyup(function(){
-             getFees();
-             getPreview();
+            getFees();
+            getPreview();
         });
         function getLimit() {
             var currencyCode = acceptVar().currencyCode;
@@ -287,6 +385,14 @@
             var currencyMaxAmount = "{{getAmount($sendMoneyCharge->max_limit)}}"
             var currencyFixedCharge = "{{getAmount($sendMoneyCharge->fixed_charge)}}"
             var currencyPercentCharge = "{{getAmount($sendMoneyCharge->percent_charge)}}"
+            var currencyDailyLimit      = "{{getAmount($sendMoneyCharge->daily_limit)}}"
+            var currencyMonthlyLimit      = "{{getAmount($sendMoneyCharge->monthly_limit)}}"
+
+            if(senderCurrencyType == "CRYPTO"){
+                var senderPrecison = "{{ get_precision_from_admin()['crypto_precision_value'] }}";
+            }else{
+                var senderPrecison = "{{  get_precision_from_admin()['fiat_precision_value'] }}";
+            }
 
             return {
                 currencyCode:currencyCode,
@@ -296,9 +402,45 @@
                 currencyFixedCharge:currencyFixedCharge,
                 currencyPercentCharge:currencyPercentCharge,
                 selectedVal:null,
-
+                currencyDailyLimit:currencyDailyLimit,
+                currencyMonthlyLimit:currencyMonthlyLimit,
+                sPrecison:senderPrecison,
             };
         }
+
+         function getDailyMonthlyLimit(){
+            var sender_currency = acceptVar().currencyCode;
+            var sender_currency_rate = acceptVar().currencyRate;
+            var daily_limit = acceptVar().currencyDailyLimit;
+            var monthly_limit = acceptVar().currencyMonthlyLimit
+
+            if($.isNumeric(daily_limit) && $.isNumeric(monthly_limit)) {
+                if(daily_limit > 0 ){
+                    var daily_limit_calc = parseFloat(daily_limit * sender_currency_rate).toFixed(acceptVar().sPrecison);
+                    $('.limit-daily').html( daily_limit_calc + " " + sender_currency);
+                }else{
+                    $('.limit-daily').html("");
+                }
+
+                if(monthly_limit > 0 ){
+                    var montly_limit_clac = parseFloat(monthly_limit * sender_currency_rate).toFixed(acceptVar().sPrecison);
+                    $('.limit-monthly').html( montly_limit_clac + " " + sender_currency);
+
+                }else{
+                    $('.limit-monthly').html("");
+                }
+
+            }else {
+                $('.limit-daily').html("--");
+                $('.limit-monthly').html("--");
+                return {
+                    dailyLimit:0,
+                    monthlyLimit:0,
+                };
+            }
+
+        }
+
         function feesCalculation() {
             var currencyCode = acceptVar().currencyCode;
             var currencyRate = acceptVar().currencyRate;
@@ -372,6 +514,54 @@
                 }
                 $('.payable-total').text(parseFloat(pay_in_total).toFixed(2) + " " + sender_currency);
 
+        }
+
+        function get_remaining_limits(){
+            var csrfToken           = $('meta[name="csrf-token"]').attr('content');
+            var user_field          = "user_id";
+            var user_id             = "{{ userGuard()['user']->id }}";
+            var transaction_type    = "{{ payment_gateway_const()::TYPETRANSFERMONEY }}";
+            var currency_id         = senderCurrencyId;
+            var sender_amount       = $("input[name=amount]").val();
+
+            (sender_amount == "" || isNaN(sender_amount)) ? sender_amount = 0 : sender_amount = sender_amount;
+
+            var charge_id           = "{{ $sendMoneyCharge->id }}";
+            var attribute           = "{{ payment_gateway_const()::SEND }}"
+
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('global.get.total.transactions') }}",
+                data: {
+                    _token:             csrfToken,
+                    user_field:         user_field,
+                    user_id:            user_id,
+                    transaction_type:   transaction_type,
+                    currency_id:        currency_id,
+                    sender_amount:      sender_amount,
+                    charge_id:          charge_id,
+                    attribute:          attribute,
+                },
+                success: function(response) {
+                    var sender_currency = acceptVar().currencyCode;
+
+                    var status  = response.status;
+                    var message = response.message;
+                    var amount_data = response.data;
+
+                    if(status == false){
+                        $('.transfer').attr('disabled',true);
+                        $('.daily-remaining').html(amount_data.remainingDailyTxnSelected + " " + sender_currency);
+                        $('.monthly-remaining').html(amount_data.remainingMonthlyTxnSelected + " " + sender_currency);
+                        throwMessage('error',[message]);
+                        return false;
+                    }else{
+                        $('.transfer').attr('disabled',false);
+                        $('.daily-remaining').html(amount_data.remainingDailyTxnSelected + " " + sender_currency);
+                        $('.monthly-remaining').html(amount_data.remainingMonthlyTxnSelected + " " + sender_currency);
+                    }
+                },
+            });
         }
 
 </script>

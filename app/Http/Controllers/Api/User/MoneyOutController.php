@@ -68,6 +68,7 @@ class MoneyOutController extends Controller
             });
             $gateways = PaymentGateway::where('status', 1)->where('slug', PaymentGatewayConst::money_out_slug())->get()->map(function($gateway){
                     $currencies = PaymentGatewayCurrency::where('payment_gateway_id',$gateway->id)->get()->map(function($data){
+                    $precision = get_precision($data->gateway);
                     return[
                         'id' => $data->id,
                         'payment_gateway_id' => $data->payment_gateway_id,
@@ -81,6 +82,8 @@ class MoneyOutController extends Controller
                         'max_limit' => getAmount($data->max_limit,2),
                         'percent_charge' => getAmount($data->percent_charge,2),
                         'fixed_charge' => getAmount($data->fixed_charge,2),
+                        'daily_limit'           => get_amount($data->daily_limit,null,$precision),
+                        'monthly_limit'         => get_amount($data->monthly_limit,null,$precision),
                         'rate' => getAmount($data->rate,2),
                         'created_at' => $data->created_at,
                         'updated_at' => $data->updated_at,
