@@ -27,6 +27,7 @@ use App\Http\Helpers\NotificationHelper;
 use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\Withdraw\WithdrawMail;
@@ -82,8 +83,8 @@ class MoneyOutController extends Controller
                         'max_limit' => getAmount($data->max_limit,2),
                         'percent_charge' => getAmount($data->percent_charge,2),
                         'fixed_charge' => getAmount($data->fixed_charge,2),
-                        'daily_limit'           => get_amount($data->daily_limit,null,$precision),
-                        'monthly_limit'         => get_amount($data->monthly_limit,null,$precision),
+                        'daily_limit'  => get_amount($data->daily_limit,null,$precision),
+                        'monthly_limit' => get_amount($data->monthly_limit,null,$precision),
                         'rate' => getAmount($data->rate,2),
                         'created_at' => $data->created_at,
                         'updated_at' => $data->updated_at,
@@ -165,6 +166,14 @@ class MoneyOutController extends Controller
         $max_limit =  $gate->max_limit / $gate->rate;
         if($amount < $min_limit || $amount > $max_limit) {
             $error = ['error'=>[__("Please follow the transaction limit")]];
+            return Helpers::error($error);
+        }
+        //daily and monthly
+        try{
+            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMONEYOUT,$userWallet->currency,$amount, $gate,PaymentGatewayConst::SEND);
+        }catch(Exception $e){
+            $errorData = json_decode($e->getMessage(), true);
+            $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
             return Helpers::error($error);
         }
         //gateway charge

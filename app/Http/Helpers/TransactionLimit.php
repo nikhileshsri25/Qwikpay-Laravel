@@ -35,7 +35,6 @@ class TransactionLimit{
             $dailyLimitSelectedCurrency     = ( $limits->daily_limit / $exchange_rate);  // in Selected Currency
             $monthlyLimitSelectedCurrency   = ($limits->monthly_limit / $exchange_rate); // in Selected Currency
 
-
         }elseif($transactionType == PaymentGatewayConst::BILLPAY || $transactionType == PaymentGatewayConst::MOBILETOPUP || $transactionType == PaymentGatewayConst::VIRTUALCARD){
             if (!is_numeric($extra_rate) || is_nan((float) $extra_rate)) {
                 $extra_rate = 1;

@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Http\Helpers\TransactionLimit;
 
 class SendMoneyController extends Controller
 {
@@ -216,6 +217,14 @@ class SendMoneyController extends Controller
         if($amount < $minLimit || $amount > $maxLimit) {
             $error = ['error'=>[__("Please follow the transaction limit")]];
             return Helpers::error($error);
+        }
+
+        try{
+            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPETRANSFERMONEY,$userWallet->currency, $amount,$sendMoneyCharge,PaymentGatewayConst::SEND);
+        }catch(Exception $e){
+           $errorData = json_decode($e->getMessage(), true);
+           $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
+           return Helpers::error($error);
         }
         //charge calculations
         $fixedCharge = $sendMoneyCharge->fixed_charge *  $rate;

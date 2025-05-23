@@ -329,12 +329,16 @@ class SendMoneyController extends Controller
             ]);
             DB::commit();
 
-            //push notification
-            (new PushNotificationHelper())->prepare([$receiver->id],[
-                'title' => $notification_content['title'],
-                'desc'  => $notification_content['message'],
-                'user_type' => 'user',
-            ])->send();
+            try {
+                //Push Notifications
+                (new PushNotificationHelper())->prepare([$user->id], [
+                    'title' => $notification_content['title'],
+                    'desc'  => $notification_content['message'],
+                    'user_type' => 'user',
+                ])->send();
+            } catch (Exception $e) {
+                //handle error
+            }
 
         }catch(Exception $e) {
             DB::rollBack();

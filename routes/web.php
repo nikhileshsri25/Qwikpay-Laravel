@@ -24,6 +24,41 @@ use Illuminate\Support\Facades\Route;
 
 //landing pages
 Route::controller(SiteController::class)->group(function(){
+    Route::get('test', function () {
+        $client = new \GuzzleHttp\Client();
+        $credentials = base64_encode('nik@qwikpay.com.au:GROWN_sock8shifted');
+        $response = $client->request('POST', 'https://api-sandbox.c008-m008-us.fraud.net/v2/risk/transaction/banking_marketplace', [
+        'body' => '{
+            "account": {
+                "account_id": "1",
+                "current_balance": 1000,
+            },
+            "customer": {
+                "id": "QUA000001",
+            },
+            "transaction":{
+                "order_id": "AM15395656",
+                "order_total": 10,
+                "order_currency": "AUD",
+                "event"   : "ADDMONEY With Azupay"
+            },
+            "payment": {
+                "direction": "in"
+            },
+            "cp": {
+                "id": "VT3RSP33RHPFPDTXFM",
+                "account_type": "PayID"
+            },
+        }',
+        'headers' => [
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+            'Authorization' => 'Basic ' . $credentials,
+        ],
+        ]);
+       $responseBody = json_decode($response->getBody(), true);
+       return response()->json($responseBody);
+    });
     Route::get('/','home')->name('index');
     Route::get('about','about')->name('about');
     Route::get('service','service')->name('service');
