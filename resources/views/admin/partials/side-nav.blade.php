@@ -78,6 +78,11 @@
                             'route'     => "admin.kyc.api.index",
                             'icon'      => "menu-icon las la-code",
                         ],
+                        [
+                            'title'     => __("Fraud Check Api"),
+                            'route'     => "admin.fraud.check.index",
+                            'icon'      => "menu-icon las la-wallet",
+                        ],
                     ]
                 ])
                 {{-- manage Bill Pay & Mobile top Up Methods  --}}

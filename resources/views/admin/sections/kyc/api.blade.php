@@ -67,7 +67,7 @@
                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 form-group">
                                 @include('admin.components.form.switcher', [
                                     'label'         => __('Api ENV')."*",
-                                    'value'         => old('    ',$api->env),
+                                    'value'         => old('    ',$api->env ?? ""),
                                     'name'          => "env",
                                     'options'       => [__('Production') => global_const()::ENV_PRODUCTION,__('Sandbox') => global_const()::ENV_SANDBOX]
                                 ])

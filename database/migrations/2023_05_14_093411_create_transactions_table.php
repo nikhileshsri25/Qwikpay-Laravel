@@ -48,7 +48,7 @@ return new class extends Migration
             $table->string("remark")->nullable();
             $table->text("details")->nullable();
             $table->text("reject_reason")->nullable();
-            $table->tinyInteger("status")->default(0)->comment("0: Default, 1: Success, 2: Pending, 3: Hold, 4: Rejected");
+            $table->tinyInteger("status")->default(0)->comment("0: Default, 1: Success, 2: Pending, 3: Hold, 4: Rejected 5: Waiting for Approval");
             $table->enum("attribute",[
                 PaymentGatewayConst::SEND,
                 PaymentGatewayConst::RECEIVED,

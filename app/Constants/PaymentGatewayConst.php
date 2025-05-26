@@ -59,7 +59,7 @@ class PaymentGatewayConst {
     const STATUSPENDING     = 2;
     const STATUSHOLD        = 3;
     const STATUSREJECTED    = 4;
-    const STATUSWAITING     = 5;
+    const STATUSWAITING     = 5; // in add money/make payment feature-- payment is confirmed but Waiting for Admin Approval
     const STATUSFAILD       = 6;
     const STATUSPROCESSING  = 7;
 

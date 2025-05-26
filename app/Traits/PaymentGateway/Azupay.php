@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use App\Constants\PaymentGatewayConst;
 use App\Http\Helpers\NotificationHelper;
+use App\Models\Admin\FraudCheck;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Models\Transaction;
 use Illuminate\Http\Client\RequestException;
@@ -187,6 +188,11 @@ trait Azupay
         } else {
             $user = auth()->guard(get_auth_guard())->user();
         }
+
+        // if($status == PaymentGatewayConst::STATUSWAITING){
+
+        // }
+
         $trx_id = 'AM' . getTrxNum();
         $inserted_id = $this->insertRecordAzupay($output, $trx_id, $status);
         $this->insertChargesAzupay($output, $inserted_id);
@@ -389,12 +395,14 @@ trait Azupay
                 $user = auth()->guard(get_auth_guard())->user();
             }
             if ($status == "COMPLETE") {
-                $transaction->update([
-                    'status'    => PaymentGatewayConst::STATUSSUCCESS,
-                    'details'   => $update_data
-                ]);
-                $this->checkForReferBonus($user, $output);
-                $this->updateWalletBalanceAzupay($output);
+                $this->checkRiskScore($transaction, $output, $user);
+
+                // $transaction->update([
+                //     'status'    => PaymentGatewayConst::STATUSSUCCESS,
+                //     'details'   => $update_data
+                // ]);
+
+                // $this->updateWalletBalanceAzupay($output);
             } elseif ($status == "WAITING") {
                 $transaction->update([
                     'status'        => PaymentGatewayConst::STATUSPENDING,
@@ -412,6 +420,61 @@ trait Azupay
             }
         }
 
+    }
+
+    public function checkRiskScore($transaction, $output, $user)
+    {
+        $api = FraudCheck::first();
+        $username = $api->credentials->access_key;
+        $password = $api->credentials->secret_key;
+        $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
+        $endpoint_url = $url . 'risk/transaction/banking_marketplace';
+         try {
+            $response = Http::withBasicAuth($username, $password)
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json'
+                ])
+                ->post($endpoint_url, [
+                    "account" => [
+                        "account_id" => (string) $transaction->user_wallet_id,
+                        "current_balance" => $transaction->available_balance
+                    ],
+                    "customer" => [
+                        "id" => $transaction->user->uid
+                    ],
+                    "transaction" => [
+                        "order_id" => $transaction->trx_id,
+                        "ordered_on" => $transaction->created_at->toIso8601String(),
+                        "order_total" => $transaction->request_amount,
+                        "order_currency" => $transaction->currency->currency_code,
+                        "event" => $transaction->remark
+                    ],
+                    "payment" => [
+                        "direction" => "in",
+                        "actual_amt" =>  $transaction->request_amount,
+                        "actual_ccy" => $transaction->currency->currency_code,
+                    ],
+                    "cp" => [
+                        "id" => $transaction->callback_ref
+                    ]
+                ]);
+            $data = $response->json();
+            if($data['success']){
+                if($data['data']['risk_score'] == 0){
+                    $transaction->update([
+                        'status' => PaymentGatewayConst::STATUSSUCCESS,
+                        'details' => json_encode(['gateway_response' => $data])
+                    ]);
+                    $this->updateWalletBalanceAzupay($transaction);
+                    $this->checkForReferBonus($user, $output);
+                    $trx_id = $transaction->trx_id;
+                    $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
+                }
+            }
+
+        } catch (Exception $e) {
+        }
     }
 
     public function azupayInitApi($output = null){

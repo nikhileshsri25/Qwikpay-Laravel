@@ -19,6 +19,7 @@ use Database\Seeders\Admin\BillPayCategorySeeder;
 use Database\Seeders\Admin\BlogSeeder;
 use Database\Seeders\Admin\CashPickup;
 use Database\Seeders\Admin\CountryRestrictionSeeder;
+use Database\Seeders\Admin\FraudCheckApiSeeder;
 use Database\Seeders\Admin\GatewayApiSeeder;
 use Database\Seeders\Admin\GiftCardApiSeeder;
 use Database\Seeders\Admin\KycApiSeeder;
@@ -88,6 +89,7 @@ class DatabaseSeeder extends Seeder
             ModuleSettingSeeder::class,
             GatewayApiSeeder::class,
             KycApiSeeder::class,
+            FraudCheckApiSeeder::class,
             RewardSystemSeeder::class,
             ReferralSettingsSeeder::class,
             //user

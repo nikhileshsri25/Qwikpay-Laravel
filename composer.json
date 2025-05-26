@@ -27,6 +27,7 @@
         "pusher/pusher-push-notifications": "^2.0",
         "razorpay/razorpay": "2.*",
         "shakurov/coinbase": "^0.7.7",
+        "spatie/error-solutions": "^1.1",
         "srmklive/paypal": "^3.0",
         "stripe/stripe-php": "^10.3",
         "torann/geoip": "^3.0",

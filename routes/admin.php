@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\CookieController;
 use App\Http\Controllers\Admin\CountryRestrictionController;
 use App\Http\Controllers\Admin\CryptoAssetController;
 use App\Http\Controllers\Admin\ExtensionsController;
+use App\Http\Controllers\Admin\FraudCheckApiController;
 use App\Http\Controllers\Admin\GatewayApiController;
 use App\Http\Controllers\Admin\KycApiController;
 use App\Http\Controllers\Admin\LanguageController;
@@ -125,6 +126,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     //Kyc Api
     Route::controller(KycApiController::class)->prefix('kyc-api')->name('kyc.api.')->group(function () {
+        Route::get('api/settings', 'index')->name('index');
+        Route::put('api/update', 'updateCredentials')->name('update');
+    });
+
+    //Fraud Check Api
+    Route::controller(FraudCheckApiController::class)->prefix('fraud-check')->name('fraud.check.')->group(function () {
         Route::get('api/settings', 'index')->name('index');
         Route::put('api/update', 'updateCredentials')->name('update');
     });
