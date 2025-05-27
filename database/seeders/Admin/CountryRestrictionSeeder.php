@@ -17,7 +17,7 @@ class CountryRestrictionSeeder extends Seeder
     {
         $country_restrictions = array(
             array('admin_id' => '1','slug' => 'user','user_type' => 'USER','data' => '[]','status' => '1','created_at' => now(),'updated_at' =>now()),
-            array('admin_id' => '1','slug' => 'agent','user_type' => 'AGENT','data' => '[]','status' => '1','created_at' => now(),'updated_at' =>now()),
+            // array('admin_id' => '1','slug' => 'agent','user_type' => 'AGENT','data' => '[]','status' => '1','created_at' => now(),'updated_at' =>now()),
             array('admin_id' => '1','slug' => 'merchant','user_type' => 'MERCHANT','data' => '[]','status' => '1','created_at' => now(),'updated_at' =>now())
         );
 

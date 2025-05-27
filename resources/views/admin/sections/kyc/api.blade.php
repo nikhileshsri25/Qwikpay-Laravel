@@ -69,7 +69,7 @@
                                     'label'         => __('Api ENV')."*",
                                     'value'         => old('    ',$api->env ?? ""),
                                     'name'          => "env",
-                                    'options'       => [__('Production') => global_const()::ENV_PRODUCTION,__('Sandbox') => global_const()::ENV_SANDBOX]
+                                    'options'       => [__('Production') => payment_gateway_const()()::ENV_PRODUCTION,__('Sandbox') => payment_gateway_const()()::ENV_SANDBOX]
                                 ])
                             </div>
                         </div>

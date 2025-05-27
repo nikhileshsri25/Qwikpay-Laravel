@@ -40,7 +40,7 @@ Route::controller(SiteController::class)->group(function () {
                         "id" => "QUA000001"
                     ],
                     "transaction" => [
-                        "order_id" => "AM15395650",
+                        "order_id" => "AM15395641",
                         "ordered_on" => \Carbon\Carbon::parse("2025-03-26 12:03:39")->toIso8601String(),
                         "order_total" => 10,
                         "order_currency" => "AUD",
@@ -52,11 +52,10 @@ Route::controller(SiteController::class)->group(function () {
                         "actual_ccy" => "AUD"
                     ],
                     "cp" => [
-                        "id" => "VT3RSP33RHPFPDTXFM",
-                        // "account_type" => "PayID"
+                        "id" => "QMA000001"
                     ]
                 ]);
-                $data = $response->json();
+                $data   = $response->json();
                 dd($data);
         } catch (\Exception $e) {
             // return response()->json([

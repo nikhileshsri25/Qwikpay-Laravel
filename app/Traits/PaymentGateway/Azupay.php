@@ -181,26 +181,16 @@ trait Azupay
     }
 
     public function createAzupayTransaction($output, $status, $temp_remove = true){
-        $basic_setting = BasicSettings::first();
-
         if($this->predefined_user) {
             $user = $this->predefined_user;
         } else {
             $user = auth()->guard(get_auth_guard())->user();
         }
 
-        // if($status == PaymentGatewayConst::STATUSWAITING){
-
-        // }
-
         $trx_id = 'AM' . getTrxNum();
         $inserted_id = $this->insertRecordAzupay($output, $trx_id, $status);
         $this->insertChargesAzupay($output, $inserted_id);
         $this->insertDeviceAzupay($output, $inserted_id);
-
-        if($status == PaymentGatewayConst::STATUSSUCCESS){
-            $this->adminNotification($trx_id, $output, $status);
-        }
 
         if($temp_remove){
             $this->removeTempDataAzupay($output);
@@ -212,13 +202,6 @@ trait Azupay
             if($api_user_login_guard != null){
                 auth()->guard($api_user_login_guard)->logout();
             }
-        }
-
-        try{
-            if($basic_setting->email_notification == true){
-                $user->notify(new ApprovedMail ($user, $output, $trx_id));
-            }
-        } catch(Exception $e){
         }
     }
 
@@ -242,7 +225,7 @@ trait Azupay
                'request_amount' => $output['amount']->requested_amount,
                'payable'        => $output['amount']->total_amount,
                'available_balance' => $output['wallet']->balance + $output['amount']->requested_amount,
-               'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY, " ")) . " With " . $output['gateway']->name,
+               'remark'          => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY, " ")) . " With " . $output['gateway']->name,
                'details'         => json_encode(['gateway_response' => $output['capture']]),
                'status'          => $status,
                'callback_ref'    => $output['callback_ref'] ?? null,
@@ -250,11 +233,41 @@ trait Azupay
                'created_at'      => now(),
             ]);
 
+            DB::commit();
+
             if($status === PaymentGatewayConst::STATUSSUCCESS){
-                $this->updateWalletBalanceAzupay($output);
+                $transaction = Transaction::find($id);
+                $check_score = $this->checkRiskScore($transaction);
+                $update_data = json_decode(json_encode($transaction->details), true);
+                if($check_score['success']){
+                    $update_data['fraud_check_response']    = $check_score;
+                    if($check_score['data']['risk_score'] == 0){
+                        $transaction->update([
+                            'status' => PaymentGatewayConst::STATUSSUCCESS,
+                            'details' => $update_data
+                        ]);
+                        $this->updateWalletBalanceAzupay($output);
+                        $this->checkForReferBonus($user, $output);
+                        $trx_id = $transaction->trx_id;
+                        $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
+                        try{
+                            $basic_setting = BasicSettings::first();
+                            if($basic_setting->email_notification == true){
+                                $user->notify(new ApprovedMail ($user, $output, $trx_id));
+                            }
+                        } catch(Exception $e){
+                        }
+                    } else{
+                         $transaction->update([
+                            'status' => PaymentGatewayConst::STATUSWAITING,
+                            'remark' => 'Transaction is waiting, due to fraud net risk score',
+                            'details' => $update_data
+                        ]);
+                    }
+                }
+
             }
 
-            DB::commit();
         }catch (Exception $e){
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
@@ -395,14 +408,34 @@ trait Azupay
                 $user = auth()->guard(get_auth_guard())->user();
             }
             if ($status == "COMPLETE") {
-                $this->checkRiskScore($transaction, $output, $user);
+                $check_score = $this->checkRiskScore($transaction);
 
-                // $transaction->update([
-                //     'status'    => PaymentGatewayConst::STATUSSUCCESS,
-                //     'details'   => $update_data
-                // ]);
-
-                // $this->updateWalletBalanceAzupay($output);
+                if($check_score['success']){
+                    $update_data['fraud_check_response']    = $check_score;
+                    if($check_score['data']['risk_score'] == 0){
+                        $transaction->update([
+                            'status' => PaymentGatewayConst::STATUSSUCCESS,
+                            'details' => $update_data
+                        ]);
+                        $this->updateWalletBalanceAzupay($output);
+                        $this->checkForReferBonus($user, $output);
+                        $trx_id = $transaction->trx_id;
+                        $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
+                        try{
+                            $basic_setting = BasicSettings::first();
+                            if($basic_setting->email_notification == true){
+                                $user->notify(new ApprovedMail ($user, $output, $trx_id));
+                            }
+                        } catch(Exception $e){
+                        }
+                    } else{
+                         $transaction->update([
+                            'status' => PaymentGatewayConst::STATUSWAITING,
+                            'remark' => 'Transaction is waiting, due to fraud net risk score',
+                            'details' =>  $update_data
+                        ]);
+                    }
+                }
             } elseif ($status == "WAITING") {
                 $transaction->update([
                     'status'        => PaymentGatewayConst::STATUSPENDING,
@@ -413,7 +446,6 @@ trait Azupay
 
         if (!$transaction) {
             if ($status == "COMPLETE") {
-                $this->checkForReferBonus($user, $output['wallet']);
                 $this->createAzupayTransaction($output, PaymentGatewayConst::STATUSSUCCESS, false);
             } elseif ($status == "WAITING") {
                 $this->createAzupayTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
@@ -422,7 +454,7 @@ trait Azupay
 
     }
 
-    public function checkRiskScore($transaction, $output, $user)
+    public function checkRiskScore($transaction)
     {
         $api = FraudCheck::first();
         $username = $api->credentials->access_key;
@@ -459,19 +491,8 @@ trait Azupay
                         "id" => $transaction->callback_ref
                     ]
                 ]);
-            $data = $response->json();
-            if($data['success']){
-                if($data['data']['risk_score'] == 0){
-                    $transaction->update([
-                        'status' => PaymentGatewayConst::STATUSSUCCESS,
-                        'details' => json_encode(['gateway_response' => $data])
-                    ]);
-                    $this->updateWalletBalanceAzupay($transaction);
-                    $this->checkForReferBonus($user, $output);
-                    $trx_id = $transaction->trx_id;
-                    $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
-                }
-            }
+
+            return $response->json();
 
         } catch (Exception $e) {
         }

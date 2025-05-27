@@ -19,21 +19,12 @@ class ModuleSettingSeeder extends Seeder
     {
          //make module for user
         $data = [
-            ModuleSetting::SEND_MONEY               => 'Send Money',
-            ModuleSetting::RECEIVE_MONEY            => 'Receive Money',
-            ModuleSetting::REMITTANCE_MONEY         => 'Remittance Money',
+
             ModuleSetting::ADD_MONEY                => 'Add Money',
             ModuleSetting::WITHDRAW_MONEY           => 'Withdraw Money',
             ModuleSetting::MAKE_PAYMENT             => 'Make Payment',
-            ModuleSetting::VIRTUAL_CARD             => 'Virtual Card',
-            ModuleSetting::BILL_PAY                 => 'Bill Pay',
-            ModuleSetting::MOBILE_TOPUP             => 'Mobile Topup',
-            ModuleSetting::REQUEST_MONEY            => 'Request Money',
             ModuleSetting::REWARD_SYSTEM            => 'Reward System',
             ModuleSetting::REFERRAL_SYSTEM          => 'Referral System',
-            ModuleSetting::PAY_LINK                 => 'Pay Link',
-            ModuleSetting::AGENTMONEYOUT            => 'Money Out',
-            ModuleSetting::GIFTCARDS                => 'Gift Cards',
             ModuleSetting::BANK_INFORMATION         => 'Bank Information',
 
         ];
@@ -48,7 +39,17 @@ class ModuleSettingSeeder extends Seeder
                     ModuleSetting::BILL_PAY,
                     ModuleSetting::MOBILE_TOPUP,
                     ModuleSetting::PAY_LINK,
-                    ModuleSetting::REMITTANCE_MONEY
+                    ModuleSetting::REMITTANCE_MONEY,
+                    ModuleSetting::SEND_MONEY,
+                    ModuleSetting::RECEIVE_MONEY,
+                    ModuleSetting::REMITTANCE_MONEY,
+                    ModuleSetting::VIRTUAL_CARD,
+                    ModuleSetting::BILL_PAY,
+                    ModuleSetting::MOBILE_TOPUP,
+                    ModuleSetting::REQUEST_MONEY,
+                    ModuleSetting::PAY_LINK,
+                    ModuleSetting::AGENTMONEYOUT,
+                    ModuleSetting::GIFTCARDS
                 ]) ? false : true,
                 'created_at'        => now(),
             ];
@@ -93,7 +94,7 @@ class ModuleSettingSeeder extends Seeder
                 'admin_id'          => 1,
                 'slug'              => $slug,
                 'user_type'         => "AGENT",
-                'status'            => true,
+                'status'            => false,
                 'created_at'        => now(),
             ];
         }
