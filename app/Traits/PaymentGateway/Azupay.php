@@ -187,6 +187,13 @@ trait Azupay
             $user = auth()->guard(get_auth_guard())->user();
         }
 
+<<<<<<< HEAD
+=======
+        // if($status == PaymentGatewayConst::STATUSWAITING){
+
+        // }
+
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
         $trx_id = 'AM' . getTrxNum();
         $inserted_id = $this->insertRecordAzupay($output, $trx_id, $status);
         $this->insertChargesAzupay($output, $inserted_id);
@@ -408,6 +415,7 @@ trait Azupay
                 $user = auth()->guard(get_auth_guard())->user();
             }
             if ($status == "COMPLETE") {
+<<<<<<< HEAD
                 $check_score = $this->checkRiskScore($transaction);
 
                 if($check_score['success']){
@@ -436,6 +444,16 @@ trait Azupay
                         ]);
                     }
                 }
+=======
+                $this->checkRiskScore($transaction, $output, $user);
+
+                // $transaction->update([
+                //     'status'    => PaymentGatewayConst::STATUSSUCCESS,
+                //     'details'   => $update_data
+                // ]);
+
+                // $this->updateWalletBalanceAzupay($output);
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
             } elseif ($status == "WAITING") {
                 $transaction->update([
                     'status'        => PaymentGatewayConst::STATUSPENDING,
@@ -454,7 +472,11 @@ trait Azupay
 
     }
 
+<<<<<<< HEAD
     public function checkRiskScore($transaction)
+=======
+    public function checkRiskScore($transaction, $output, $user)
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
     {
         $api = FraudCheck::first();
         $username = $api->credentials->access_key;
@@ -491,8 +513,24 @@ trait Azupay
                         "id" => $transaction->callback_ref
                     ]
                 ]);
+<<<<<<< HEAD
 
             return $response->json();
+=======
+            $data = $response->json();
+            if($data['success']){
+                if($data['data']['risk_score'] == 0){
+                    $transaction->update([
+                        'status' => PaymentGatewayConst::STATUSSUCCESS,
+                        'details' => json_encode(['gateway_response' => $data])
+                    ]);
+                    $this->updateWalletBalanceAzupay($transaction);
+                    $this->checkForReferBonus($user, $output);
+                    $trx_id = $transaction->trx_id;
+                    $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
+                }
+            }
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
 
         } catch (Exception $e) {
         }

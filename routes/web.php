@@ -40,7 +40,11 @@ Route::controller(SiteController::class)->group(function () {
                         "id" => "QUA000001"
                     ],
                     "transaction" => [
+<<<<<<< HEAD
                         "order_id" => "AM15395641",
+=======
+                        "order_id" => "AM15395650",
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
                         "ordered_on" => \Carbon\Carbon::parse("2025-03-26 12:03:39")->toIso8601String(),
                         "order_total" => 10,
                         "order_currency" => "AUD",
@@ -52,10 +56,18 @@ Route::controller(SiteController::class)->group(function () {
                         "actual_ccy" => "AUD"
                     ],
                     "cp" => [
+<<<<<<< HEAD
                         "id" => "QMA000001"
                     ]
                 ]);
                 $data   = $response->json();
+=======
+                        "id" => "VT3RSP33RHPFPDTXFM",
+                        // "account_type" => "PayID"
+                    ]
+                ]);
+                $data = $response->json();
+>>>>>>> 0f46e4c (Fraud net api ongoing for add money)
                 dd($data);
         } catch (\Exception $e) {
             // return response()->json([
