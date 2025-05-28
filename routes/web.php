@@ -24,58 +24,6 @@ use Illuminate\Support\Facades\Route;
 
 //landing pages
 Route::controller(SiteController::class)->group(function () {
-    Route::get('test', function () {
-        try {
-            $response = Http::withBasicAuth('lUBM0K5D9E0EC5X7G', 'ba7acf0e-f6be-441f-b023-dcab57eb1489')
-                ->withHeaders([
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json'
-                ])
-                ->post('https://30652.api-sandbox.fraud.net/v2/risk/transaction/banking_marketplace', [
-                    "account" => [
-                        "account_id" => "1",
-                        "current_balance" => 1000
-                    ],
-                    "customer" => [
-                        "id" => "QUA000001"
-                    ],
-                    "transaction" => [
-<<<<<<< HEAD
-                        "order_id" => "AM15395641",
-=======
-                        "order_id" => "AM15395650",
->>>>>>> 0f46e4c (Fraud net api ongoing for add money)
-                        "ordered_on" => \Carbon\Carbon::parse("2025-03-26 12:03:39")->toIso8601String(),
-                        "order_total" => 10,
-                        "order_currency" => "AUD",
-                        "event" => "ADDMONEY With Azupay"
-                    ],
-                    "payment" => [
-                        "direction" => "in",
-                        "actual_amt" =>  10,
-                        "actual_ccy" => "AUD"
-                    ],
-                    "cp" => [
-<<<<<<< HEAD
-                        "id" => "QMA000001"
-                    ]
-                ]);
-                $data   = $response->json();
-=======
-                        "id" => "VT3RSP33RHPFPDTXFM",
-                        // "account_type" => "PayID"
-                    ]
-                ]);
-                $data = $response->json();
->>>>>>> 0f46e4c (Fraud net api ongoing for add money)
-                dd($data);
-        } catch (\Exception $e) {
-            // return response()->json([
-            //     'error' => $e->getMessage(),
-            //     'status' => 500
-            // ], 500);
-        }
-    });
     Route::get('/', 'home')->name('index');
     Route::get('about', 'about')->name('about');
     Route::get('service', 'service')->name('service');
