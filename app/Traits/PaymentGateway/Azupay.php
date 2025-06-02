@@ -98,12 +98,19 @@ trait Azupay
         $cancelRedirectURL = urlencode($this->setGatewayRoute($redirection['cancel_url'], PaymentGatewayConst::AZUPAY, $url_parameter));
         $url = $credentials->url . "/paymentRequest";
 
+        if($this->predefined_user) {
+            $user = $this->predefined_user;
+        } else {
+            $user = auth()->guard(get_auth_guard())->user();
+        }
+
         $body = [
             'PaymentRequest' => [
                 'clientId' => $credentials->client_id,
                 'clientTransactionId' => $temp_record_token,
                 'paymentAmount' => $amount,
                 'paymentDescription' => ucwords(remove_special_char($output['type'], " ")) . " to Qwikpay Wallet",
+                'payID'         => $user->username."@qwikpay.com.au",
                 'paymentNotification' => [
                     'paymentNotificationEndpointUrl' =>  $this->setGatewayRoute($redirection['callback_url'], PaymentGatewayConst::AZUPAY, $url_parameter),
                     'paymentNotificationAuthorizationHeaderValue' => $temp_record_token,
@@ -241,7 +248,7 @@ trait Azupay
                 $update_data = json_decode(json_encode($transaction->details), true);
                 if($check_score['success']){
                     $update_data['fraud_check_response']    = $check_score;
-                    if($check_score['data']['risk_score'] == 0){
+                    if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSSUCCESS,
                             'details' => $update_data
@@ -412,7 +419,7 @@ trait Azupay
 
                 if($check_score['success']){
                     $update_data['fraud_check_response']    = $check_score;
-                    if($check_score['data']['risk_score'] == 0){
+                    if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSSUCCESS,
                             'details' => $update_data

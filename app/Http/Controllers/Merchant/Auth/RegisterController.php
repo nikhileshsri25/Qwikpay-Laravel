@@ -254,7 +254,7 @@ class RegisterController extends Controller
         $validated['sms_verified']      = ($basic_settings->sms_verification == true) ? false : true;
         $validated['kyc_verified']      = ($basic_settings->merchant_kyc_verification == true) ? false : true;
         $validated['password']          = Hash::make($validated['password']);
-        $validated['username']          =  $userName;
+        $validated['username']          =  $userName . "-qm";
         $validated['address']           = [
                                             'country' => $validated['country'],
                                             'city' => $validated['city'],

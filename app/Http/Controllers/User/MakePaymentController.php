@@ -211,7 +211,7 @@ class MakePaymentController extends Controller
             $update_data = json_decode(json_encode($transaction->details), true);
             if($check_score['success']){
                 $update_data['fraud_check_response']    = $check_score;
-                if($check_score['data']['risk_score'] == 0){
+                if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
                     $transaction->update([
                         'status' => PaymentGatewayConst::STATUSSUCCESS,
                         'details' => $update_data
@@ -441,8 +441,10 @@ class MakePaymentController extends Controller
                         "actual_amt" =>  $transaction->request_amount,
                         "actual_ccy" => $transaction->user_wallet->currency->code
                     ],
-                    "cp" => [
-                        "id" => $transaction->details->receiver->uid
+                    "partner" => [
+                        "id" => $transaction->details->receiver->uid,
+                        "account_id" => (string) $transaction->merchant_wallet_id,
+
                     ]
                 ]);
 
