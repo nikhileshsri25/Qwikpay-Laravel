@@ -86,14 +86,14 @@ class LoginController extends Controller
         $validator = Validator::make($request->all(), [
             'firstname'     => 'required|string|max:60',
             'lastname'      => 'required|string|max:60',
-            'business_name'      => 'required|string|max:60',
+            'business_name' => 'required|string|max:60',
             'email'         => 'required|string|email|max:150|unique:merchants,email',
             'password'      => $passowrd_rule,
             'country'       => 'required|string|max:150',
-            'city'       => 'required|string|max:150',
+            'city'          => 'required|string|max:150',
             'phone_code'    => 'required|string|max:10',
             'phone'         => 'required|string|max:20',
-            'zip_code'         => 'required|string|max:8',
+            'zip_code'      => 'required|string|max:8',
             'agree'         =>  $agree,
 
         ]);
@@ -124,7 +124,7 @@ class LoginController extends Controller
             return ApiHelpers::validation($error);
         }
 
-        $userName = make_username($data['firstname'],$data['lastname']);
+        $userName = make_username($data['firstname'],$data['lastname'], "merchants");
         $check_user_name = Merchant::where('username',$userName)->first();
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
@@ -140,7 +140,7 @@ class LoginController extends Controller
         $user->mobile_code =  $mobile_code;
         $user->full_mobile =    $complete_phone;
         $user->password = Hash::make($data['password']);
-        $user->username = $userName;
+        $user->username = $userName . "_qpm";
         $user->uid      = $this->generateNextUid($lastUid);
         $user->address = [
             'address' => isset($data['address']) ? $data['address'] : '',

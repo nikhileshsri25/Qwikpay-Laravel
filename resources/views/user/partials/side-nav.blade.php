@@ -43,7 +43,7 @@
                         </a>
                     </li>
                     @endif
-                    @if(module_access('send-money',$module)->status)
+                    {{-- @if(module_access('send-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.send.money.index') }}">
                             <i class="menu-icon fas fa-paper-plane"></i>
@@ -83,7 +83,7 @@
                             <span class="menu-title">{{ __("Remittance") }}</span>
                         </a>
                     </li>
-                    @endif
+                    @endif --}}
                     @if(module_access('add-money',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.add.money.index') }}">
@@ -108,15 +108,15 @@
                         </a>
                     </li>
                     @endif
-                    @if(module_access('money-out',$module)->status)
+                    {{-- @if(module_access('money-out',$module)->status)
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.agent.money.out.index') }}">
                             <i class="menu-icon fas fa-arrow-alt-circle-left"></i>
                             <span class="menu-title">{{ __("Money Out") }}</span>
                         </a>
                     </li>
-                    @endif
-                    @if(module_access('virtual-card',$module)->status)
+                    @endif --}}
+                    {{-- @if(module_access('virtual-card',$module)->status)
                         @if(virtual_card_system('flutterwave'))
                         <li class="sidebar-menu-item">
                             <a href="{{ setRoute('user.virtual.card.index') }}">
@@ -170,7 +170,7 @@
                             <span class="menu-title">{{ __("Mobile Topup") }}</span>
                         </a>
                     </li>
-                    @endif
+                    @endif --}}
                     <li class="sidebar-menu-item">
                         <a href="{{ setRoute('user.transactions.index') }}">
                             <i class="menu-icon fas fa-arrows-alt-h"></i>

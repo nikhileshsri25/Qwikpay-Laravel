@@ -1,4 +1,4 @@
-@extends('user.layouts.user_auth')
+{{-- @extends('user.layouts.user_auth')
 
 @push('css')
 <style>
@@ -80,4 +80,4 @@
         }
     });
 </script>
-@endpush
+@endpush --}}

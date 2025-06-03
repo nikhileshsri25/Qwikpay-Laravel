@@ -31,7 +31,7 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentGatewayApi {
 
-    use Paypal, Stripe, Manual, FlutterwaveTrait, RazorTrait, PagaditoTrait, SslcommerzTrait, CoinGate, Tatum, PerfectMoney, Zai, Volt, Azupay;
+    use Paypal, Stripe, Manual, FlutterwaveTrait, RazorTrait, PagaditoTrait, SslcommerzTrait, CoinGate, Tatum, PerfectMoney, Azupay;
 
     protected $request_data;
     protected $output;
@@ -409,15 +409,17 @@ class PaymentGatewayApi {
             if(method_exists(PerfectMoney::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
-        }elseif($type == 'zai'){
-            if(method_exists(Zai::class,$method_name)) {
-                return $this->$method_name($this->output);
-            }
-        }elseif($type == 'volt'){
-            if(method_exists(Volt::class,$method_name)) {
-                return $this->$method_name($this->output);
-            }
-        }elseif($type == 'azupay'){
+        }
+        // elseif($type == 'zai'){
+        //     if(method_exists(Zai::class,$method_name)) {
+        //         return $this->$method_name($this->output);
+        //     }
+        // }elseif($type == 'volt'){
+        //     if(method_exists(Volt::class,$method_name)) {
+        //         return $this->$method_name($this->output);
+        //     }
+        // }
+        elseif($type == 'azupay'){
             if(method_exists(Azupay::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
@@ -654,9 +656,9 @@ class PaymentGatewayApi {
             case PaymentGatewayConst::RAZORPAY:
                 return $response['token'] ?? "";
                 break;
-            case PaymentGatewayConst::VOLT:
-                return $response['token'] ?? "";
-                break;
+            // case PaymentGatewayConst::VOLT:
+            //     return $response['token'] ?? "";
+            //     break;
             case PaymentGatewayConst::AZUPAY:
                 return $response['token'] ?? "";
                 break;

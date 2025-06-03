@@ -52,7 +52,7 @@ trait ReferBonus
             $load_amount = Transaction::where('status', PaymentGatewayConst::STATUSSUCCESS)
                 ->where('type', PaymentGatewayConst::TYPEADDMONEY)
                 ->whereHas('gateway_currency.gateway', function ($query) {
-                    $query->whereIn('alias', [PaymentGatewayConst::VOLT,PaymentGatewayConst::AZUPAY]);
+                    $query->whereIn('alias', [PaymentGatewayConst::AZUPAY]);
                 })
                 ->sum('request_amount');
 

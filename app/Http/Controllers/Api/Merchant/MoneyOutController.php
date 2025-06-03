@@ -63,7 +63,7 @@ class MoneyOutController extends Controller
 
                     ];
             });
-            $gateways = PaymentGateway::whereNot('alias', PaymentGatewayConst::ZAI)->where('status', 1)->where('slug', PaymentGatewayConst::money_out_slug())->get()->map(function($gateway){
+            $gateways = PaymentGateway::where('status', 1)->where('slug', PaymentGatewayConst::money_out_slug())->get()->map(function($gateway){
                     $currencies = PaymentGatewayCurrency::where('payment_gateway_id',$gateway->id)->get()->map(function($data){
                     return[
                         'id' => $data->id,

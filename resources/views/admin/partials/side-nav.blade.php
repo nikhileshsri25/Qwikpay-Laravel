@@ -56,7 +56,7 @@
                         [
                             'title'     => __("Reward System"),
                             'route'     => "admin.reward.system.index",
-                            'icon'      => "menu-icon las la-wallet",
+                            'icon'      => "menu-icon las la-gift",
                         ],
                         [
                             'title'     => __("Referral Settings"),
@@ -68,11 +68,11 @@
                         //     'route'     => "admin.gateway.api.index",
                         //     'icon'      => "menu-icon las la-code",
                         // ],
-                        [
-                            'title'     => __("Gift Card Api"),
-                            'route'     => "admin.gift.card.index",
-                            'icon'      => "menu-icon las la-gift",
-                        ],
+                        // [
+                        //     'title'     => __("Gift Card Api"),
+                        //     'route'     => "admin.gift.card.index",
+                        //     'icon'      => "menu-icon las la-gift",
+                        // ],
                         [
                             'title'     => __("KYC Api"),
                             'route'     => "admin.kyc.api.index",
@@ -264,28 +264,28 @@
 
                             //     ],
                             // ],
-                            [
-                                'title'             => __("Send Money Log"),
-                                'icon'              => "menu-icon las la-paper-plane",
-                                'links'     => [
+                            // [
+                            //     'title'             => __("Send Money Log"),
+                            //     'icon'              => "menu-icon las la-paper-plane",
+                            //     'links'     => [
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.send.money.index",
-                                    ]
-                                ],
-                            ],
-                            [
-                                'title'             => __("Money Out Logs"),
-                                'icon'              => "menu-icon las la-arrow-alt-circle-left",
-                                'links'     => [
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.send.money.index",
+                            //         ]
+                            //     ],
+                            // ],
+                            // [
+                            //     'title'             => __("Money Out Logs"),
+                            //     'icon'              => "menu-icon las la-arrow-alt-circle-left",
+                            //     'links'     => [
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.agent.money.out.index",
-                                    ]
-                                ],
-                            ],
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.agent.money.out.index",
+                            //         ]
+                            //     ],
+                            // ],
                             [
                                 'title'             => __("Make Payment Log"),
                                 'icon'              => "menu-icon las la-arrow-alt-circle-right",
@@ -297,40 +297,40 @@
                                     ]
                                 ],
                             ],
-                            [
-                                'title'             => __("Money In Log"),
-                                'icon'              => "menu-icon las la-paper-plane",
-                                'links'     => [
+                            // [
+                            //     'title'             => __("Money In Log"),
+                            //     'icon'              => "menu-icon las la-paper-plane",
+                            //     'links'     => [
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.money.in.index",
-                                    ]
-                                ],
-                            ],
-                            [
-                                'title'             => __("request Money Log"),
-                                'icon'              => "menu-icon las la-hand-holding-usd",
-                                'links'     => [
-                                    [
-                                        'title'     => "Pending Logs",
-                                        'route'     => "admin.request.money.pending",
-                                    ],
-                                    [
-                                        'title'     => "Completed Logs",
-                                        'route'     => "admin.request.money.complete",
-                                    ],
-                                    [
-                                        'title'     => "Canceled Logs",
-                                        'route'     => "admin.request.money.canceled",
-                                    ],
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.money.in.index",
+                            //         ]
+                            //     ],
+                            // ],
+                            // [
+                            //     'title'             => __("request Money Log"),
+                            //     'icon'              => "menu-icon las la-hand-holding-usd",
+                            //     'links'     => [
+                            //         [
+                            //             'title'     => "Pending Logs",
+                            //             'route'     => "admin.request.money.pending",
+                            //         ],
+                            //         [
+                            //             'title'     => "Completed Logs",
+                            //             'route'     => "admin.request.money.complete",
+                            //         ],
+                            //         [
+                            //             'title'     => "Canceled Logs",
+                            //             'route'     => "admin.request.money.canceled",
+                            //         ],
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.request.money.index",
-                                    ]
-                                ],
-                            ],
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.request.money.index",
+                            //         ]
+                            //     ],
+                            // ],
                             // [
                             //     'title'             => __("Virtual Card Logs"),
                             //     'icon'              => "menu-icon las la-wallet",
@@ -364,17 +364,17 @@
                             //         ],
                             //     ],
                             // ],
-                            [
-                                'title'             => __("Gift Card Logs"),
-                                'icon'              => "menu-icon las la-gift",
-                                'links'     => [
+                            // [
+                            //     'title'             => __("Gift Card Logs"),
+                            //     'icon'              => "menu-icon las la-gift",
+                            //     'links'     => [
 
-                                    [
-                                        'title'     => __("All Logs"),
-                                        'route'     => "admin.gift.card.logs",
-                                    ]
-                                ],
-                            ],
+                            //         [
+                            //             'title'     => __("All Logs"),
+                            //             'route'     => "admin.gift.card.logs",
+                            //         ]
+                            //     ],
+                            // ],
                             [
                                 'title'             => __("Profit Logs"),
                                 'icon'              => "menu-icon las la-coins",

@@ -73,8 +73,8 @@ class PaymentGatewayConst {
     const COINGATE              = 'coingate';
     const TATUM                 = 'tatum';
     const PERFECT_MONEY         = 'perfect-money';
-    const ZAI                   = 'zai';
-    const VOLT                  = 'volt';
+    // const ZAI                   = 'zai';
+    // const VOLT                  = 'volt';
     const AZUPAY                = 'azupay';
 
 
@@ -122,8 +122,8 @@ class PaymentGatewayConst {
             self::COINGATE  => 'coingateInit',
             self::TATUM         => 'tatumInit',
             self::PERFECT_MONEY => 'perfectMoneyInit',
-            self::ZAI       => 'zaiInit',
-            self::VOLT      => 'voltInit',
+            // self::ZAI       => 'zaiInit',
+            // self::VOLT      => 'voltInit',
             self::AZUPAY    => 'azupayInit'
         ];
 
@@ -158,7 +158,7 @@ class PaymentGatewayConst {
             'isTatum'       => self::TATUM,
             'isRazorpay'        => self::RAZORPAY,
             'isPerfectMoney'    => self::PERFECT_MONEY,
-            'isVolt'         => self::VOLT,
+            // 'isVolt'         => self::VOLT,
             'isAzupay'       => self::AZUPAY
         ];
     }

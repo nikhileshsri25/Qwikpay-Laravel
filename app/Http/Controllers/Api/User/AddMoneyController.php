@@ -32,7 +32,7 @@ use KingFlamez\Rave\Facades\Rave as Flutterwave;
 
 class AddMoneyController extends Controller
 {
-    use Stripe,Manual,TransactionAgent,Zai;
+    use Stripe,Manual,TransactionAgent;
     public function addMoneyInformation(){
         $user = auth()->user();
         $userWallet = UserWallet::where('user_id',$user->id)->get()->map(function($data){
@@ -167,22 +167,23 @@ class AddMoneyController extends Controller
                 $message =  ['success'=>[__('Add Money Inserted Successfully')]];
                 return Helpers::success($data,$message);
 
-            }elseif($instance['distribute'] == "zaiInitApi"){
-                $data = [
-                    'gateway_info' => $instance['response'],
-                    'payment_info' =>[
-                        'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,2),
-                        'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,2),
-                        'total_charge' => get_amount($instance['amount']->total_charge,$instance['amount']->sender_cur_code,2),
-                        'will_get' => get_amount($instance['amount']->will_get,$instance['amount']->default_currency,2),
-                        'payable_amount' =>  get_amount($instance['amount']->total_amount,$instance['amount']->sender_cur_code,2),
-                    ]
-                ];
-
-                $message =  ['success'=>[__('Add Money Inserted Successfully')]];
-                return Helpers::success($data,$message);
-
             }
+            // elseif($instance['distribute'] == "zaiInitApi"){
+            //     $data = [
+            //         'gateway_info' => $instance['response'],
+            //         'payment_info' =>[
+            //             'request_amount' => get_amount($instance['amount']->requested_amount,$instance['amount']->default_currency,2),
+            //             'exchange_rate' => "1".' '.$instance['amount']->default_currency.' = '.get_amount($instance['amount']->sender_cur_rate,$instance['amount']->sender_cur_code,2),
+            //             'total_charge' => get_amount($instance['amount']->total_charge,$instance['amount']->sender_cur_code,2),
+            //             'will_get' => get_amount($instance['amount']->will_get,$instance['amount']->default_currency,2),
+            //             'payable_amount' =>  get_amount($instance['amount']->total_amount,$instance['amount']->sender_cur_code,2),
+            //         ]
+            //     ];
+
+            //     $message =  ['success'=>[__('Add Money Inserted Successfully')]];
+            //     return Helpers::success($data,$message);
+
+            // }
             $trx = $instance['response']['id']??$instance['response']['trx']??$instance['response']['reference_id']??$instance['response']['order_id']??$instance['response']['temp_identifier']??$instance['response']??'';
             $temData = TemporaryData::where('identifier',$trx)->first();
             if(!$temData){
@@ -213,30 +214,32 @@ class AddMoneyController extends Controller
                     ];
                     $message =  ['success'=>[__('Add Money Inserted Successfully')]];
                     return Helpers::success($data,$message);
-                }else if($temData->type == PaymentGatewayConst::VOLT) {
+                }
+                // else if($temData->type == PaymentGatewayConst::VOLT) {
 
-                    $payment_informations =[
-                        'trx' =>  $temData->identifier,
-                        'gateway_currency_name' =>  $payment_gateway_currency->name,
-                        'request_amount' => get_amount($temData->data->amount->requested_amount,$temData->data->amount->default_currency,4),
-                        'exchange_rate' => "1".' '.$temData->data->amount->default_currency.' = '.get_amount($temData->data->amount->sender_cur_rate,$temData->data->amount->sender_cur_code,4),
-                        'total_charge' => get_amount($temData->data->amount->total_charge,$temData->data->amount->sender_cur_code,4),
-                        'will_get' => get_amount($temData->data->amount->will_get,$temData->data->amount->default_currency,4),
-                        'payable_amount' =>  get_amount($temData->data->amount->total_amount,$temData->data->amount->sender_cur_code,4),
-                    ];
+                //     $payment_informations =[
+                //         'trx' =>  $temData->identifier,
+                //         'gateway_currency_name' =>  $payment_gateway_currency->name,
+                //         'request_amount' => get_amount($temData->data->amount->requested_amount,$temData->data->amount->default_currency,4),
+                //         'exchange_rate' => "1".' '.$temData->data->amount->default_currency.' = '.get_amount($temData->data->amount->sender_cur_rate,$temData->data->amount->sender_cur_code,4),
+                //         'total_charge' => get_amount($temData->data->amount->total_charge,$temData->data->amount->sender_cur_code,4),
+                //         'will_get' => get_amount($temData->data->amount->will_get,$temData->data->amount->default_currency,4),
+                //         'payable_amount' =>  get_amount($temData->data->amount->total_amount,$temData->data->amount->sender_cur_code,4),
+                //     ];
 
-                    $data =[
-                        'gateway_type' => $payment_gateway->type,
-                        'gateway_currency_name' => $payment_gateway_currency->name,
-                        'alias' => $payment_gateway_currency->alias,
-                        'identify' => $temData->type,
-                        'payment_informations' => $payment_informations,
-                        'url' => $instance['response']['redirect_url'],
-                        'method' => "get",
-                    ];
-                    $message =  ['success'=>[__('Add Money Inserted Successfully')]];
-                    return Helpers::success($data, $message);
-                }else if($temData->type == PaymentGatewayConst::AZUPAY) {
+                //     $data =[
+                //         'gateway_type' => $payment_gateway->type,
+                //         'gateway_currency_name' => $payment_gateway_currency->name,
+                //         'alias' => $payment_gateway_currency->alias,
+                //         'identify' => $temData->type,
+                //         'payment_informations' => $payment_informations,
+                //         'url' => $instance['response']['redirect_url'],
+                //         'method' => "get",
+                //     ];
+                //     $message =  ['success'=>[__('Add Money Inserted Successfully')]];
+                //     return Helpers::success($data, $message);
+                // }
+                else if($temData->type == PaymentGatewayConst::AZUPAY) {
 
                     $payment_informations =[
                         'trx' =>  $temData->identifier,
@@ -778,10 +781,10 @@ class AddMoneyController extends Controller
         }
     }
     public function successGlobal(Request $request, $gateway){
-        if($gateway == PaymentGatewayConst::ZAI){
-            $message = ['success' => [__('Successfully Added Money')]];
-            return Helpers::onlysuccess($message);
-        }
+        // if($gateway == PaymentGatewayConst::ZAI){
+        //     $message = ['success' => [__('Successfully Added Money')]];
+        //     return Helpers::onlysuccess($message);
+        // }
         try{
             $token = PaymentGatewayApi::getToken($request->all(),$gateway);
             $temp_data = TemporaryData::where("identifier",$token)->first();
@@ -813,10 +816,10 @@ class AddMoneyController extends Controller
         return Helpers::onlysuccess($message, $type);
     }
     public function cancelGlobal(Request $request,$gateway) {
-        if($gateway == PaymentGatewayConst::ZAI){
-            $message = ['success' => [__('Added Money Canceled Successfully')]];
-            return Helpers::error($message);
-        }
+        // if($gateway == PaymentGatewayConst::ZAI){
+        //     $message = ['success' => [__('Added Money Canceled Successfully')]];
+        //     return Helpers::error($message);
+        // }
         $token = PaymentGatewayApi::getToken($request->all(),$gateway);
         $temp_data = TemporaryData::where("identifier",$token)->first();
         try{
@@ -861,31 +864,31 @@ class AddMoneyController extends Controller
         return $this->cancelGlobal($request, $gateway);
     }
 
-    public function createZaiCreditAccount($token, $identifier){
-        $page_title = __("Card Authorization");
-        $temp_data = TemporaryData::where('identifier', $identifier)->first();
+    // public function createZaiCreditAccount($token, $identifier){
+    //     $page_title = __("Card Authorization");
+    //     $temp_data = TemporaryData::where('identifier', $identifier)->first();
 
-        $mode = $temp_data->data->mode;
-        $user_id = $temp_data->data->output->wallet->user_id;
-        auth()->guard('web')->loginUsingId($user_id);
-        $alias = $temp_data->data->output->gateway->alias;
-        return view('user.sections.add-money.automatic.zai-card-api',compact(
-            'token',
-            'page_title',
-            'mode',
-            'identifier',
-            'alias'
-        ));
-    }
-    public function processCardAccount(Request $request){
-        $card_account = $request['card_account']['id'];
-        $identifier = $request['identifier'];
-        try{
-            $this->processZaiApiCardAccount($card_account, $identifier);
-        }catch(Exception $e){
-           return Response::error(['error' => [__($e->getMessage())]]);
-        }
-        return Response::success(['success' => [__('Card account processed successfully')]]);
-    }
+    //     $mode = $temp_data->data->mode;
+    //     $user_id = $temp_data->data->output->wallet->user_id;
+    //     auth()->guard('web')->loginUsingId($user_id);
+    //     $alias = $temp_data->data->output->gateway->alias;
+    //     return view('user.sections.add-money.automatic.zai-card-api',compact(
+    //         'token',
+    //         'page_title',
+    //         'mode',
+    //         'identifier',
+    //         'alias'
+    //     ));
+    // }
+    // public function processCardAccount(Request $request){
+    //     $card_account = $request['card_account']['id'];
+    //     $identifier = $request['identifier'];
+    //     try{
+    //         $this->processZaiApiCardAccount($card_account, $identifier);
+    //     }catch(Exception $e){
+    //        return Response::error(['error' => [__($e->getMessage())]]);
+    //     }
+    //     return Response::success(['success' => [__('Card account processed successfully')]]);
+    // }
 
 }

@@ -31,6 +31,13 @@
                             <h5 class="title">{{ __($page_title) }}</h5>
                         </div>
                         <div class="dash-payment-body">
+                            @if (auth()->user()->fraud_status)
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>{{ __('Account Restricted') }}:</strong>
+                                    {{ __('Money withdrawal feature has been temporarily disabled due to suspicious activity detected on your account. Please contact support for assistance and account verification.') }}
+                                </div>
+                            @endif
                             <form class="card-form" action="{{ setRoute('user.money.out.insert') }}" method="POST">
                                 @csrf
                                 <div class="row">
@@ -84,7 +91,7 @@
                                     </div>
                                     <div class="col-xl-12 col-lg-12">
                                         <button type="submit"
-                                            class="btn--base w-100 btn-loading">{{ __('Withdraw Money') }} <i
+                                            class="btn--base w-100 btn-loading" {{ auth()->user()->fraud_status ? 'disabled' : '' }}>{{ __('Withdraw Money') }} <i
                                                 class="fas fa-arrow-alt-circle-right ms-1"></i></button>
                                     </div>
                                 </div>

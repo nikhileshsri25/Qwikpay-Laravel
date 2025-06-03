@@ -1,4 +1,4 @@
-@extends('user.layouts.master')
+{{-- @extends('user.layouts.master')
 
 @push('css')
     <style>
@@ -74,4 +74,4 @@
         }
     });
 </script>
-@endpush
+@endpush --}}

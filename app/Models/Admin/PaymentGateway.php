@@ -11,7 +11,7 @@ use App\Traits\PaymentGateway\Volt;
 
 class PaymentGateway extends Model
 {
-    use HasFactory,Tatum,RazorTrait,Volt;
+    use HasFactory,Tatum,RazorTrait;
 
 
     protected $guarded = ['id'];

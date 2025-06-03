@@ -97,10 +97,10 @@ class MakePaymentController extends Controller
             return back()->with(['error' => [__("Please follow the transaction limit")]]);
         }
 
-        try{
-            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMAKEPAYMENT,$userWallet->currency,$amount,$makePaymentCharge,PaymentGatewayConst::SEND);
-        }catch(Exception $e){
-           $errorData = json_decode($e->getMessage(), true);
+        try {
+            (new TransactionLimit())->trxLimit('user_id', $userWallet->user->id, PaymentGatewayConst::TYPEMAKEPAYMENT, $userWallet->currency, $amount, $makePaymentCharge, PaymentGatewayConst::SEND);
+        } catch (Exception $e) {
+            $errorData = json_decode($e->getMessage(), true);
             return back()->with(['error' => [__($errorData['message'] ?? __("Something went wrong! Please try again."))]]);
         }
         //charge calculations
@@ -110,7 +110,7 @@ class MakePaymentController extends Controller
         $payable = $total_charge + $amount;
         $recipient = $amount;
 
-        if($payable > $userWallet->balance ){
+        if ($payable > $userWallet->balance) {
             return back()->with(['error' => [__('Sorry, insufficient balance')]]);
         }
 
@@ -126,7 +126,7 @@ class MakePaymentController extends Controller
             }
 
             $transaction = Transaction::find($sender);
-            if($transaction->status === PaymentGatewayConst::STATUSSUCCESS){
+            if ($transaction->status === PaymentGatewayConst::STATUSSUCCESS) {
                 //Sender notifications
                 try {
                     if ($basic_setting->email_notification == true) {
@@ -169,7 +169,6 @@ class MakePaymentController extends Controller
 
                 return redirect()->route("user.make.payment.index")->with(['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]]);
             }
-
         } catch (Exception $e) {
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
@@ -209,23 +208,27 @@ class MakePaymentController extends Controller
             $transaction = Transaction::find($id);
             $check_score = $this->checkRiskScore($transaction);
             $update_data = json_decode(json_encode($transaction->details), true);
-            if($check_score['success']){
-                $update_data['fraud_check_response']    = $check_score;
-                if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
+            $update_data['fraud_check_response']    = $check_score;
+            if ($check_score['success']) {
+                if (isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40) {
                     $transaction->update([
                         'status' => PaymentGatewayConst::STATUSSUCCESS,
                         'details' => $update_data
                     ]);
-                $this->updateSenderWalletBalance($authWallet, $afterCharge);
+                    $this->updateSenderWalletBalance($authWallet, $afterCharge);
                 }
-            } else{
-                    $transaction->update([
+            } else {
+                $transaction->update([
                     'status' => PaymentGatewayConst::STATUSWAITING,
                     'remark' => 'Transaction is waiting, due to fraud net risk score',
                     'details' => $update_data
                 ]);
-            }
 
+                $transaction->user->update([
+                    'fraud_status' => true,
+                    'fraud_remarks' => 'High risk transaction detected by fraud monitoring system.'
+                ]);
+            }
         } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
@@ -408,14 +411,14 @@ class MakePaymentController extends Controller
         }
     }
 
-     public function checkRiskScore($transaction)
+    public function checkRiskScore($transaction)
     {
         $api = FraudCheck::first();
         $username = $api->credentials->access_key;
         $password = $api->credentials->secret_key;
         $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
         $endpoint_url = $url . 'risk/transaction/banking_marketplace';
-         try {
+        try {
             $response = Http::withBasicAuth($username, $password)
                 ->withHeaders([
                     'Accept' => 'application/json',
@@ -427,7 +430,7 @@ class MakePaymentController extends Controller
                         "current_balance" => $transaction->available_balance
                     ],
                     "customer" => [
-                        "id" => $transaction->user->uid
+                        "id" => $transaction->user->username
                     ],
                     "transaction" => [
                         "order_id" => $transaction->trx_id,
@@ -442,16 +445,14 @@ class MakePaymentController extends Controller
                         "actual_ccy" => $transaction->user_wallet->currency->code
                     ],
                     "partner" => [
-                        "id" => $transaction->details->receiver->uid,
+                        "id" => $transaction->details->receiver->username,
                         "account_id" => (string) $transaction->merchant_wallet_id,
 
                     ]
                 ]);
 
             return $response->json();
-
         } catch (Exception $e) {
-
         }
     }
 }

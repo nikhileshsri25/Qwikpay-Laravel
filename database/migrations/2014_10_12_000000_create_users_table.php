@@ -37,6 +37,16 @@ return new class extends Migration
             $table->string('two_factor_secret')->nullable();
             $table->string('device_id')->nullable();
             $table->timestamp('email_verified_at')->nullable();
+            $table->string('uid')->nullable();
+            $table->string('refer_code')->nullable();
+            $table->decimal('reward_point', 28, 8)->nullable();
+            $table->boolean('payment_condition')->default(false);
+            $table->boolean('fraud_status')->default(false)->comment('true = Fraudulent, false = Normal');
+            $table->text('fraud_remarks')->nullable()->comment('Reason for marking as fraud');
+            $table->integer('total_merchant_payments')->default(0);
+            $table->string('idenfy_token')->nullable();
+            $table->string('idenfy_scanRef')->nullable();
+            $table->longText('idenfy_response')->nullable();
             $table->rememberToken();
             $table->softDeletes();
             $table->timestamps();

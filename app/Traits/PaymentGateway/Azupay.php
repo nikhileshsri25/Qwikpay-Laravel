@@ -265,10 +265,14 @@ trait Azupay
                         } catch(Exception $e){
                         }
                     } else{
-                         $transaction->update([
+                        $transaction->update([
                             'status' => PaymentGatewayConst::STATUSWAITING,
                             'remark' => 'Transaction is waiting, due to fraud net risk score',
                             'details' => $update_data
+                        ]);
+                        $transaction->user->update([
+                            'fraud_status' => true,
+                            'fraud_remarks' => 'High risk transaction detected by fraud monitoring system.',
                         ]);
                     }
                 }
@@ -416,9 +420,8 @@ trait Azupay
             }
             if ($status == "COMPLETE") {
                 $check_score = $this->checkRiskScore($transaction);
-
+                $update_data['fraud_check_response']    = $check_score;
                 if($check_score['success']){
-                    $update_data['fraud_check_response']    = $check_score;
                     if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSSUCCESS,
@@ -436,10 +439,14 @@ trait Azupay
                         } catch(Exception $e){
                         }
                     } else{
-                         $transaction->update([
+                        $transaction->update([
                             'status' => PaymentGatewayConst::STATUSWAITING,
                             'remark' => 'Transaction is waiting, due to fraud net risk score',
                             'details' =>  $update_data
+                        ]);
+                        $transaction->user->update([
+                            'fraud_status' => true,
+                            'fraud_remarks' => 'High risk transaction detected by fraud monitoring system.',
                         ]);
                     }
                 }
@@ -480,7 +487,7 @@ trait Azupay
                         "current_balance" => $transaction->available_balance
                     ],
                     "customer" => [
-                        "id" => $transaction->user->uid
+                        "id" => $transaction->user->username
                     ],
                     "transaction" => [
                         "order_id" => $transaction->trx_id,
@@ -492,7 +499,7 @@ trait Azupay
                     "payment" => [
                         "direction" => "in",
                         "actual_amt" =>  $transaction->request_amount,
-                        "actual_ccy" => $transaction->currency->currency_code,
+                        "actual_ccy" => $transaction->currency->currency_code
                     ],
                     "cp" => [
                         "id" => $transaction->callback_ref

@@ -41,7 +41,7 @@ class AddMoneyController extends Controller
 
         $payment_gateways_currencies = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::add_money_slug());
-            $gateway->whereNotIn('alias', [PaymentGatewayConst::ZAI, PaymentGatewayConst::VOLT,PaymentGatewayConst::AZUPAY]);
+            $gateway->whereNotIn('alias', [PaymentGatewayConst::AZUPAY]);
             $gateway->where('status', 1);
         })->get();
         $transactions = Transaction::agentAuth()->addMoney()->latest()->take(10)->get();

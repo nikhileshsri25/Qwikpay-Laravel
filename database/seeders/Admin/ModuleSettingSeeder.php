@@ -34,23 +34,7 @@ class ModuleSettingSeeder extends Seeder
                 'admin_id'          => 1,
                 'slug'              => $slug,
                 'user_type'         => "USER",
-                'status'            => in_array($slug, [
-                    ModuleSetting::VIRTUAL_CARD,
-                    ModuleSetting::BILL_PAY,
-                    ModuleSetting::MOBILE_TOPUP,
-                    ModuleSetting::PAY_LINK,
-                    ModuleSetting::REMITTANCE_MONEY,
-                    ModuleSetting::SEND_MONEY,
-                    ModuleSetting::RECEIVE_MONEY,
-                    ModuleSetting::REMITTANCE_MONEY,
-                    ModuleSetting::VIRTUAL_CARD,
-                    ModuleSetting::BILL_PAY,
-                    ModuleSetting::MOBILE_TOPUP,
-                    ModuleSetting::REQUEST_MONEY,
-                    ModuleSetting::PAY_LINK,
-                    ModuleSetting::AGENTMONEYOUT,
-                    ModuleSetting::GIFTCARDS
-                ]) ? false : true,
+                'status'            => true,
                 'created_at'        => now(),
             ];
         }

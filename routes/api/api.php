@@ -188,8 +188,8 @@ Route::prefix('user')->group(function(){
              //add money
             Route::controller(AddMoneyController::class)->prefix("add-money")->group(function(){
                 Route::get('/information','addMoneyInformation');
-                Route::get("zai/credit/account/{token}/{identifier}", 'createZaiCreditAccount')->name('api.user.add.money.zai.credit.account')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-                Route::post("process/card/account", "processCardAccount")->name('api.user.add.money.process.card.account')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                // Route::get("zai/credit/account/{token}/{identifier}", 'createZaiCreditAccount')->name('api.user.add.money.zai.credit.account')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+                // Route::post("process/card/account", "processCardAccount")->name('api.user.add.money.process.card.account')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
                 Route::post('submit-data','submitData')->middleware('api.kyc');
                 //manual gateway
                 Route::post('manual/payment/confirmed','manualPaymentConfirmedApi')->name('api.manual.payment.confirmed')->middleware('api.kyc');
@@ -234,12 +234,12 @@ Route::prefix('user')->group(function(){
                 Route::get('/','index');
             });
             //zai account
-            Route::controller(ZaiAccountController::class)->prefix('zai-account')->group(function(){
-                Route::get('info','index');
-                Route::get('card/{id}','cardAccount')->name('api.user.zai.account.card')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-                Route::post('card/store', 'cardStore')->name('api.user.zai.account.card.store')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-                Route::get('card/store/success','cardSuccess')->name('api.user.zai.account.store.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
-            });
+            // Route::controller(ZaiAccountController::class)->prefix('zai-account')->group(function(){
+            //     Route::get('info','index');
+            //     Route::get('card/{id}','cardAccount')->name('api.user.zai.account.card')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+            //     Route::post('card/store', 'cardStore')->name('api.user.zai.account.card.store')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+            //     Route::get('card/store/success','cardSuccess')->name('api.user.zai.account.store.success')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api']);
+            // });
             //Send Money
             Route::controller(SendMoneyController::class)->prefix('send-money')->group(function(){
                 Route::get('info','sendMoneyInfo');
@@ -283,7 +283,7 @@ Route::prefix('user')->group(function(){
                 Route::post('manual/confirmed','moneyOutConfirmed')->name('api.withdraw.manual.confirmed')->middleware('api.kyc');
                 Route::post('automatic/confirmed','confirmMoneyOutAutomatic')->name('api.withdraw.automatic.confirmed')->middleware('api.kyc');
                 Route::get('success/response/{gateway}','successGlobal')->withoutMiddleware(['auth:api','auth.api','CheckStatusApiUser','verification.guard.api','user.google.two.factor.api'])->name("api.user.withdraw.money.payment.global.success");
-                Route::post('zai/automatic/confirmed','confirmMoneyOutZaiAutomatic')->name('api.withdraw.zai.automatic.confirmed')->middleware('api.kyc');
+                // Route::post('zai/automatic/confirmed','confirmMoneyOutZaiAutomatic')->name('api.withdraw.zai.automatic.confirmed')->middleware('api.kyc');
                //get flutterWave banks
                Route::get('get/flutterwave/banks','getBanks');
             });

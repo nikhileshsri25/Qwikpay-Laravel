@@ -35,6 +35,8 @@ class User extends Authenticatable
         'status'                    => 'integer',
         'email_verified_at'         => 'datetime',
         'address'                   => 'object',
+        'fraud_remarks'             => 'object',
+        'fraud_status'              => 'integer',
         'email_verified'            => 'integer',
         'sms_verified'              => 'integer',
         'kyc_verified'              => 'integer',
@@ -46,12 +48,12 @@ class User extends Authenticatable
         'device_id'                 => 'string',
         'sudo_customer'             => 'object',
         'sudo_account'              => 'object',
-        'zai_account'               => 'string',
-        'zai_card_account'          => 'string',
-        'zai_virtual_account'       => 'string',
-        'zai_wallet_account'        => 'string',
-        'zai_wallet_reference'      => 'string',
-        'zai_payid'                 => 'object',
+        // 'zai_account'               => 'string',
+        // 'zai_card_account'          => 'string',
+        // 'zai_virtual_account'       => 'string',
+        // 'zai_wallet_account'        => 'string',
+        // 'zai_wallet_reference'      => 'string',
+        // 'zai_payid'                 => 'object',
         'idenfy_response'           => 'object',
         'uid'                       => 'string',
         'reward_point'              => 'double',
@@ -277,5 +279,3 @@ class User extends Authenticatable
 
 }
 
-//fin6746dd166f7795.73050545@volt.io -volt username
-// asGk8$3e!ULo@9w&2*%F51AtxZ74K#I1 - volt password
