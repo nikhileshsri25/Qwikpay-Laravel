@@ -389,7 +389,7 @@ class RegisterController extends Controller
             'city'          => 'required|string|max:150',
             'phone_code'    => 'required|string|max:10',
             'phone'         => 'required|string|max:20',
-            'zip_code'         => 'required|string|max:8',
+            'zip_code'      => 'required|string|max:8',
             'agree'         =>  $agree,
         ]);
     }
