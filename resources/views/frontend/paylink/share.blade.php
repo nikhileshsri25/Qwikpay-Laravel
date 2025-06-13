@@ -192,13 +192,13 @@
                         {{-- Wallet System Fields --}}
                         @auth('web')
                             <div class="col-xl-6 mb-30 {{ $payLink->wallet_status === false ? 'd-none':'' }}">
-                                <label>{{ __('Pay With')}} {{ @$basic_setting->site_name??"QRPAY" }} {{ __('wallet Balance') }}</label>
+                                <label>{{ __('Pay With')}} {{ @$basic_setting->site_name??"QwikPay" }} {{ __('wallet Balance') }}</label>
                                 <div class="payment-form-area">
                                     <div class="payment-form-wrapper">
                                         <div class="paylink-radio-wrapper">
                                                 <div class="paylink-radio-item">
                                                     <input type="radio" id="radio-wallet" name="wallet_system" value="{{ get_default_currency_code() }}">
-                                                    <label for="radio-wallet"><img src="{{get_fav($basic_settings) }}" alt="{{ @$basic_setting->site_name??"QRPAY" }}"></label>
+                                                    <label for="radio-wallet"><img src="{{get_fav($basic_settings) }}" alt="{{ @$basic_setting->site_name??"QwikPay" }}"></label>
                                                 </div>
 
                                         </div>
@@ -208,13 +208,13 @@
                         @else
                         <div class="col-xl-6 mb-30 {{ $payLink->wallet_status === false ? 'd-none' : '' }}">
                             <a href="javascript:void(0)" class="d-inline login-redirection">
-                                <label>{{ __('Pay With')}} {{ @$basic_setting->site_name??"QRPAY" }} {{ __('wallet Balance') }}</label>
+                                <label>{{ __('Pay With')}} {{ @$basic_setting->site_name??"QwikPay" }} {{ __('wallet Balance') }}</label>
                                     <div class="payment-form-area">
                                         <div class="payment-form-wrapper">
                                             <div class="paylink-radio-wrapper">
                                                 <div class="paylink-radio-item">
                                                     <input type="radio" id="" name="" value="{{ get_default_currency_code() }}">
-                                                    <label for=""><img src="{{ get_fav($basic_settings) }}" alt="{{ @$basic_setting->site_name ?? "QRPAY" }}"></label>
+                                                    <label for=""><img src="{{ get_fav($basic_settings) }}" alt="{{ @$basic_setting->site_name ?? "QwikPay" }}"></label>
                                                 </div>
                                             </div>
                                         </div>

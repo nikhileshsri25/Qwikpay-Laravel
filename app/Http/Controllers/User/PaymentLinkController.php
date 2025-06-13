@@ -672,7 +672,6 @@ class PaymentLinkController extends Controller
             $this->createWalletTransactionPayLink($validated,PaymentGatewayConst::STATUSSUCCESS);
             return redirect()->route('payment-link.transaction.success', $payment_link->token)->with(['success' => [__('Transaction Successful')]]);
        } catch (Exception $e) {
-            dd($e);
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
        }
 

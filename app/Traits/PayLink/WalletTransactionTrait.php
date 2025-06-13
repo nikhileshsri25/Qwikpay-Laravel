@@ -117,7 +117,6 @@ trait WalletTransactionTrait
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            dd($e);
             throw new Exception(__("Something went wrong! Please try again."));
         }
         return $id;
@@ -182,7 +181,6 @@ trait WalletTransactionTrait
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            dd($e);
             throw new Exception(__("Something went wrong! Please try again."));
         }
 

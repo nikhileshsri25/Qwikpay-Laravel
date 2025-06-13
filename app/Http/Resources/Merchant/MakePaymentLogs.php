@@ -25,7 +25,7 @@ class MakePaymentLogs extends JsonResource
                 'type' =>$this->attribute,
                 'trx' => @$this->trx_id,
                 'transaction_type' => $this->type,
-                'transaction_heading' => "Received Money from @" .@$this->details->sender->fullname." (".@$this->details->sender->full_mobile.")",
+                'transaction_heading' => "Received Money from " .@$this->details->sender->fullname,
                 'recipient_received' => getAmount(@$this->request_amount,2).' '.get_default_currency_code(),
                 'current_balance' => getAmount(@$this->available_balance,2).' '.get_default_currency_code(),
                 'status' => @$this->stringStatus->value ,
