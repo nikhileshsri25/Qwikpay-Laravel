@@ -348,9 +348,9 @@ class PaymentLinkController extends Controller
         $validated = $validator->validated();
 
         $payment_method = [
-            PaymentGatewayConst::TYPE_GATEWAY_PAYMENT => 'gatewayPaymentRequest',
+            // PaymentGatewayConst::TYPE_GATEWAY_PAYMENT => 'gatewayPaymentRequest',
             PaymentGatewayConst::TYPE_WALLET_SYSTEM => 'walletPaymentRequest',
-            PaymentGatewayConst::TYPE_CARD_PAYMENT => 'cardPaymentRequest',
+            // PaymentGatewayConst::TYPE_CARD_PAYMENT => 'cardPaymentRequest',
         ];
 
         if(!array_key_exists($validated['payment_type'], $payment_method)) return abort(404);
@@ -568,6 +568,7 @@ class PaymentLinkController extends Controller
         }
 
         $validated = $validator->validated();
+
         $payment_link = PaymentLink::with('user','merchant')->find($validated['target']);
         if(!empty($payment_link->price)){
             $amount = $payment_link->price * $payment_link->qty;
@@ -671,6 +672,7 @@ class PaymentLinkController extends Controller
             $this->createWalletTransactionPayLink($validated,PaymentGatewayConst::STATUSSUCCESS);
             return redirect()->route('payment-link.transaction.success', $payment_link->token)->with(['success' => [__('Transaction Successful')]]);
        } catch (Exception $e) {
+            dd($e);
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
        }
 

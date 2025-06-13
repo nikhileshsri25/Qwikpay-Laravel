@@ -136,14 +136,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('api/update', 'updateCredentials')->name('update');
     });
     //PayLink Link Api
-    // Route::controller(GatewayApiController::class)->prefix('gateway-api')->name('gateway.api.')->group(function () {
-    //     Route::get('', 'index')->name('index');
-    //     // Route::put('update', 'update')->name('update');
-    //     Route::post('update/wallet/status','updateWalletStatus')->name('update.wallet.status');
-    //     Route::post('update/payment/gateway/status','updatePaymentGatewayStatus')->name('update.payment.gateway.status');
-    //     Route::post('update/card/status','updateCardStatus')->name('update.card.status');
-    //     Route::post('update/card/credentials','updateCardCredentials')->name('update.card.credentials');
-    // });
+    Route::controller(GatewayApiController::class)->prefix('gateway-api')->name('gateway.api.')->group(function () {
+        Route::get('', 'index')->name('index');
+        // Route::put('update', 'update')->name('update');
+        Route::post('update/wallet/status','updateWalletStatus')->name('update.wallet.status');
+        Route::post('update/payment/gateway/status','updatePaymentGatewayStatus')->name('update.payment.gateway.status');
+        Route::post('update/card/status','updateCardStatus')->name('update.card.status');
+        Route::post('update/card/credentials','updateCardCredentials')->name('update.card.credentials');
+    });
      // Bill Method
     //  Route::controller(BillPayMethodController::class)->prefix('bill/pay/method')->name('bill.pay.method.')->group(function () {
     //     //manage bill method(manual)

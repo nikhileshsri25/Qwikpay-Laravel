@@ -63,11 +63,11 @@
                             'route'     => "admin.referral.settings.index",
                             'icon'      => "menu-icon las la-network-wired",
                         ],
-                        // [
-                        //     'title'     => "PayLink Api",
-                        //     'route'     => "admin.gateway.api.index",
-                        //     'icon'      => "menu-icon las la-code",
-                        // ],
+                        [
+                            'title'     => "PayLink Api",
+                            'route'     => "admin.gateway.api.index",
+                            'icon'      => "menu-icon las la-code",
+                        ],
                         // [
                         //     'title'     => __("Gift Card Api"),
                         //     'route'     => "admin.gift.card.index",

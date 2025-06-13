@@ -175,7 +175,7 @@
                                     <img src="{{  get_fav($basic_settings) }}" alt="logo">
                                 </div>
                             </div>
-                            <div class="payment-preview-box-right">
+                            {{-- <div class="payment-preview-box-right">
                                 <form class="payment-preview-box-right-form">
                                     <div class="row">
                                         <div class="col-xl-12 form-group">
@@ -213,7 +213,7 @@
                                         </div>
                                     </div>
                                 </form>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>
@@ -234,7 +234,7 @@
                                 <img src="{{  get_fav($basic_settings) }}" alt="logo">
                             </div>
                         </div>
-                        <div class="payment-preview-box-right">
+                        {{-- <div class="payment-preview-box-right">
                             <form class="payment-preview-box-right-form">
                                 <div class="row">
                                     <div class="col-xl-12 form-group">
@@ -273,7 +273,7 @@
                                     </div>
                                 </div>
                             </form>
-                        </div>
+                        </div> --}}
                     </div>
                 </div>
             </div>

@@ -528,7 +528,7 @@
                     var status  = response.status;
                     var message = response.message;
                     var amount_data = response.data;
-                    
+
                     if(status == false){
                         $('.addMoneyBtn').attr('disabled',true);
                         if(daily_limit > 0){

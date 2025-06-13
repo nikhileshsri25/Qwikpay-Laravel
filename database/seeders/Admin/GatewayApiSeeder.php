@@ -16,7 +16,7 @@ class GatewayApiSeeder extends Seeder
     public function run()
     {
         $gateway_a_pis = array(
-            array('id' => '1','admin_id' => '1','secret_key' => 'sk_test_51Mpk84GY5ZDP96XrMNorbwzOpXavCSsrvcGjSJnMLYHRWUJnmCQ4Yi5nN6HtgOjWhFLcoIOnW1MotmCnVO06xlH600gFvv6o6d','public_key' => 'pk_test_51Mpk84GY5ZDP96XrcctPNWO7ckpsPtxj3sBVL1tmI93rxZnBTA4RKvluLqvtkoGTnZEsaatIw1BExBCcqSb7UMwB00QzQMSLXz','account_id' => NULL,'created_at' => '2023-10-21 10:03:02','updated_at' => '2023-10-21 10:03:02')
+           array('id' => '1','admin_id' => '1','payment_gateway_status' => '0','card_status' => '0','wallet_status' => '1','secret_key' => 'sk_test_51Mpk84GY5ZDP96XrMNorbwzOpXavCSsrvcGjSJnMLYHRWUJnmCQ4Yi5nN6HtgOjWhFLcoIOnW1MotmCnVO06xlH600gFvv6o6d','public_key' => 'pk_test_51Mpk84GY5ZDP96XrcctPNWO7ckpsPtxj3sBVL1tmI93rxZnBTA4RKvluLqvtkoGTnZEsaatIw1BExBCcqSb7UMwB00QzQMSLXz','account_id' => NULL,'created_at' => '2023-10-21 10:03:02','updated_at' => '2025-06-13 11:01:56')
         );
 
         GatewayAPi::insert($gateway_a_pis);

@@ -42,7 +42,8 @@ trait WalletTransactionTrait {
             if($basic_setting->email_notification == true){
                 $sender_user->notify(new BuyerNotification($sender_user,$output,$trx_id));
             }
-        }catch (\Exception $e) {}
+        }catch (\Exception $e) {
+        }
 
     }
 

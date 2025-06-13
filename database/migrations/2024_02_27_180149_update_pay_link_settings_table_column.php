@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::table('gateway_a_pis', function (Blueprint $table) {
             $table->boolean('wallet_status')->default(1)->after('admin_id');
-            $table->boolean('card_status')->default(1)->after('admin_id');
-            $table->boolean('payment_gateway_status')->default(1)->after('admin_id');
+            $table->boolean('card_status')->default(0)->after('admin_id');
+            $table->boolean('payment_gateway_status')->default(0)->after('admin_id');
         });
     }
 
