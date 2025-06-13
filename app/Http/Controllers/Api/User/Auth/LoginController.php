@@ -203,7 +203,6 @@ class LoginController extends Controller
             $api = KycApi::first();
             $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
 
-            // if(!$user->idenfy_token){
             try {
                 $create_token = $this->createToken($api, $user->uid);
                 $data = [
@@ -219,14 +218,37 @@ class LoginController extends Controller
                 return Response::error($error);
             }
 
-            // }
-
             $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_token;
         }
 
         $data = ['token' => $token, 'user' => $user, 'url'  => $redirect_url];
         $message =  ['success' => [__('Registration Successful')]];
         return ApiHelpers::success($data, $message);
+    }
+
+    public function verifyKyc($id)
+    {
+        $api = KycApi::first();
+        $user = User::where('id', $id)->first();
+        $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
+
+        try{
+            $create_token = $this->createToken($api, $user->uid);
+            $data = [
+                'gateway_response' => $create_token,
+            ];
+            $user->update([
+                'idenfy_token' => $create_token['authToken'],
+                'idenfy_scanRef' => $create_token['scanRef'],
+                'idenfy_response' => $data
+            ]);
+        }catch (Exception $e){
+            $error =  [__('Something went wrong! Please try again')];
+            return Response::error($error);
+        }
+
+        $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_token;
+        return redirect()->away($redirect_url);
     }
 
      public function createToken($api, $uid)

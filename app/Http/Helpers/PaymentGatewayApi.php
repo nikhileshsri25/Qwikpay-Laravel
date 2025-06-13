@@ -25,8 +25,6 @@ use App\Traits\PaymentGateway\Tatum;
 use App\Models\Admin\PaymentGateway as PaymentGatewayModel;
 use App\Traits\PaymentGateway\Azupay;
 use App\Traits\PaymentGateway\PerfectMoney;
-use App\Traits\PaymentGateway\Volt;
-use App\Traits\PaymentGateway\Zai;
 use Illuminate\Validation\ValidationException;
 
 class PaymentGatewayApi {
@@ -409,17 +407,7 @@ class PaymentGatewayApi {
             if(method_exists(PerfectMoney::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
-        }
-        // elseif($type == 'zai'){
-        //     if(method_exists(Zai::class,$method_name)) {
-        //         return $this->$method_name($this->output);
-        //     }
-        // }elseif($type == 'volt'){
-        //     if(method_exists(Volt::class,$method_name)) {
-        //         return $this->$method_name($this->output);
-        //     }
-        // }
-        elseif($type == 'azupay'){
+        }elseif($type == 'azupay'){
             if(method_exists(Azupay::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
@@ -656,9 +644,6 @@ class PaymentGatewayApi {
             case PaymentGatewayConst::RAZORPAY:
                 return $response['token'] ?? "";
                 break;
-            // case PaymentGatewayConst::VOLT:
-            //     return $response['token'] ?? "";
-            //     break;
             case PaymentGatewayConst::AZUPAY:
                 return $response['token'] ?? "";
                 break;

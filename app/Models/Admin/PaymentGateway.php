@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Traits\PaymentGateway\Tatum;
 use App\Traits\PaymentGateway\RazorTrait;
-use App\Traits\PaymentGateway\Volt;
 
 class PaymentGateway extends Model
 {

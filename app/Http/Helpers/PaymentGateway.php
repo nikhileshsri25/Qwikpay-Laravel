@@ -25,8 +25,7 @@ use App\Traits\PaymentGateway\CoinGate;
 use Illuminate\Support\Facades\Route;
 use App\Traits\PaymentGateway\Tatum;
 use App\Traits\PaymentGateway\PerfectMoney;
-use App\Traits\PaymentGateway\Volt;
-use App\Traits\PaymentGateway\Zai;
+
 
 
 class PaymentGateway {
@@ -388,17 +387,7 @@ class PaymentGateway {
             if(method_exists(PerfectMoney::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
-        }
-        // elseif($type == 'zai'){
-        //     if(method_exists(Zai::class,$method_name)) {
-        //         return $this->$method_name($this->output);
-        //     }
-        // }elseif($type == 'volt'){
-        //     if(method_exists(Volt::class,$method_name)) {
-        //         return $this->$method_name($this->output);
-        //     }
-        // }
-        elseif($type == 'azupay'){
+        }elseif($type == 'azupay'){
             if(method_exists(Azupay::class,$method_name)) {
                 return $this->$method_name($this->output);
             }
@@ -616,9 +605,6 @@ class PaymentGateway {
             case PaymentGatewayConst::RAZORPAY:
                 return $response['token'] ?? "";
                 break;
-            // case PaymentGatewayConst::VOLT:
-            //     return $response['token'] ?? "";
-            //     break;
             case PaymentGatewayConst::AZUPAY:
                 return $response['token'] ?? "";
                 break;

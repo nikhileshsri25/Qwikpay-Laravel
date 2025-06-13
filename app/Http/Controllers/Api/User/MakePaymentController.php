@@ -99,10 +99,14 @@ class MakePaymentController extends Controller
                 'currency' => get_default_currency_code(),
             ];
         })->first();
-
+        $get_remaining_fields = [
+            'transaction_type'  =>  PaymentGatewayConst::TYPEMAKEPAYMENT,
+            'attribute'         =>  PaymentGatewayConst::SEND,
+        ];
         $data = [
             'base_curr' => get_default_currency_code(),
             'base_curr_rate' => get_default_currency_rate(),
+            'get_remaining_fields'  => (object) $get_remaining_fields,
             'makePaymentcharge' => (object)$makePaymentcharge,
             'userWallet' =>  (object)$userWallet,
             'transactions'   => $transactions,

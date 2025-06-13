@@ -38,7 +38,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\Admin\Localization::class,
             // \App\Http\Middleware\LanguageMiddleware::class,
-            // \App\Http\Middleware\StartingPoint::class,
+            \App\Http\Middleware\StartingPoint::class,
         ],
 
         'api' => [

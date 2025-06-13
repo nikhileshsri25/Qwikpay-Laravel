@@ -32,7 +32,7 @@ use App\Http\Controllers\User\StripeVirtualController;
 use App\Http\Controllers\User\StrowalletVirtualController;
 use App\Http\Controllers\User\SudoVirtualCardController;
 use App\Http\Controllers\User\SupportTicketController;
-use App\Http\Controllers\User\ZaiAccountController;
+
 
 Route::prefix("user")->name("user.")->group(function(){
     Route::post("info",[GlobalController::class,'userInfo'])->name('info');
@@ -51,12 +51,6 @@ Route::prefix("user")->name("user.")->group(function(){
         Route::put('update','update')->name('update');
     });
 
-    //zai account
-    // Route::controller(ZaiAccountController::class)->prefix("zai-account")->name("zai.account.")->group(function(){
-    //     Route::get('/','index')->name('index');
-    //     Route::get('card','cardAccount')->name('card')->middleware("kyc.verification.guard");
-    //     Route::post('card/store', 'cardStore')->name('card.store')->middleware("kyc.verification.guard");
-    // });
      //Request Money
     Route::middleware('module:request-money')->group(function(){
         Route::controller(RequestMoneyController::class)->prefix("request-money")->name("request.money.")->group(function(){
@@ -142,10 +136,6 @@ Route::prefix("user")->name("user.")->group(function(){
             Route::post('submit','submit')->name('submit')->middleware('kyc.verification.guard');
             Route::get('success/response/paypal/{gateway}','success')->name('payment.success');
             Route::get("cancel/response/paypal/{gateway}",'cancel')->name('payment.cancel');
-            // Route::get("zai/credit/account/{token}/{identifier}", 'createZaiCreditAccount')->name('zai.credit.account');
-            // Route::get("zai/user/account/{identifier}", 'getZaiUserAccount')->name('zai.user.account');
-            // Route::post("zai/user/account/store", 'storeZaiUserAccount')->name('zai.account.store');
-            // Route::post("process/card/account", "processCardAccount")->name('process.card.account');
             //manual gateway
             Route::get('manual/payment','manualPayment')->name('manual.payment');
             Route::post('manual/payment/confirmed','manualPaymentConfirmed')->name('manual.payment.confirmed');
@@ -185,7 +175,6 @@ Route::prefix("user")->name("user.")->group(function(){
         Route::controller(MoneyOutController::class)->prefix('withdraw')->name('money.out.')->group(function(){
             Route::get('/','index')->name('index');
             Route::post('insert','paymentInsert')->name('insert')->middleware('kyc.verification.guard');
-            // Route::post("zai/user/account/store", 'storeZaiUserAccount')->name('zai.account.store');
             Route::get('preview','preview')->name('preview');
             Route::post('confirm','confirmMoneyOut')->name('confirm')->middleware('kyc.verification.guard');
 

@@ -609,6 +609,7 @@ class UserController extends Controller
             }
         }catch(Exception $e){
             $errorData = json_decode($e->getMessage(), true);
+            dd($e);
             $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
             return Helpers::error($error);
         }

@@ -22,9 +22,6 @@ Route::controller(GlobalController::class)->prefix('global')->name('global.')->g
     //webhook(Airtime(Reloadly))
     Route::post('mobile-topup/webhook', 'webhookInfo')->name('mobile.topup.webhook')->withoutMiddleware(['web','auth','verification.guard','user.google.two.factor']);
 });
-//zai gateway
-// Route::post('zai/webhook/response', 'zaiWebhookResponse')->name('zai.webhook.response')->withoutMiddleware(['web','auth','verification.guard','user.google.two.factor']);
-// Route::post('/zai/webhook/response',[AddMoneyController::class,'zaiWebhookResponse'])->name('zai.webhook.response')->withoutMiddleware(['web']);
 
 // FileHolder Routes
 Route::post('/fileholder-upload',[FileController::class,'storeFile'])->name('fileholder.upload');

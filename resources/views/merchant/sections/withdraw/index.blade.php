@@ -61,10 +61,8 @@
 
                                     <label>{{ __("Amount") }}<span>*</span></label>
                                     <div class="input-group">
-                                        <input type="text" class="form--control" required placeholder="{{__('enter Amount')}}" name="amount" value="{{ old("amount") }}">
-                                        <select class="form--control nice-select">
-                                            <option value="{{ get_default_currency_code() }}">{{ get_default_currency_code() }}</option>
-                                        </select>
+                                        <input type="text" class="form--control" required placeholder="{{__('enter Amount')}}" name="amount" value="{{ old("amount") }}" maxlength="7">
+                                        <span class="wallet-info">{{ get_default_currency_code() }}</span>
                                     </div>
                                     <code class="d-block mt-10 text-end text--dark fw-bold balance-show">{{ __("Available Balance") }} {{ authWalletBalance() }} {{ get_default_currency_code() }}</code>
                                 </div>

@@ -48,7 +48,6 @@ Route::name('user.')->group(function(){
     Route::get('resend/code',[UserRegisterController::class,"resendCode"])->name('resend.code')->middleware(['user.registration.permission']);
     Route::get('register/form',[UserRegisterController::class,"registerView"])->name('register.form')->middleware(['user.registration.permission']);
     Route::get('verify/kyc',[UserRegisterController::class,"verifyKyc"])->name('kyc')->middleware(['user.registration.permission']);
-    // Route::post('submit/kyc',[UserRegisterController::class,"submitKyc"])->name('kyc.submit')->middleware(['user.registration.permission']);
     Route::get('register/{refer?}',[UserRegisterController::class,"showRegistrationForm"])->name('register')->middleware(['user.registration.permission']);
 
     // recovery password by email

@@ -284,7 +284,6 @@ class RegisterController extends Controller
         $user = auth()->user();
         $url = $api->env == 'sandbox' ? $api->credentials->sandbox_url : $api->credentials->production_url;
 
-        // if(!$user->idenfy_token){
         try{
             $create_token = $this->createToken($api);
             $data = [
@@ -298,8 +297,6 @@ class RegisterController extends Controller
         }catch (Exception $e){
             return redirect()->back()->with(['error' => [__('Something went wrong! Please try again')]]);
         }
-
-        // }
 
         $redirect_url = $url . 'redirect?authToken=' .  $user->idenfy_token;
         return redirect()->away($redirect_url);

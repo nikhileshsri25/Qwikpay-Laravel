@@ -24,6 +24,7 @@ class AddMoneyLogs extends JsonResource
             'trx' => $this->trx_id,
             'gateway_name' => $this->currency->name,
             'transaction_type' => $this->type,
+            'transaction_heading' => __('Amount Credited'),
             'request_amount' => getAmount($this->request_amount,2).' '.get_default_currency_code() ,
             'payable' => getAmount($this->payable,2).' '.$this->currency->currency_code,
             'exchange_rate' => '1 ' .get_default_currency_code().' = '.getAmount($this->currency->rate,2).' '.$this->currency->currency_code,

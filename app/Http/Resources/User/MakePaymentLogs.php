@@ -29,6 +29,7 @@ class MakePaymentLogs extends JsonResource
                 'transaction_sub_heading' => $this->details->receiver->uid,
                 'request_amount' => getAmount(@$this->request_amount,2).' '.get_default_currency_code() ,
                 'total_charge' => getAmount(@$this->charge->total_charge,2).' '.get_default_currency_code(),
+                'reward_point' => get_amount(@$this->charge->reward_point,''),
                 'payable' => getAmount(@$this->payable,2).' '.get_default_currency_code(),
                 'recipient_received' => getAmount(@$this->details->recipient_amount,2).' '.get_default_currency_code(),
                 'current_balance' => getAmount(@$this->available_balance,2).' '.get_default_currency_code(),

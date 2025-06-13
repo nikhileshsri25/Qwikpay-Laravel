@@ -31,7 +31,7 @@ class KycApi
             $user = auth()->user();
             if ($guard === 'USER') {
                 if ($user->kyc_verified === GlobalConst::UNVERIFIED) {
-                    $url = route('api.user.kyc.form',$user->id);
+                    $url = route('api.user.kyc',$user->id);
                     return Response::error([__('Please submit kyc information!')],['url' => $url]);
                 }
             } else {

@@ -13,7 +13,6 @@ use App\Models\Admin\Currency;
 use Illuminate\Support\Carbon;
 use App\Models\UserNotification;
 use App\Traits\TransactionAgent;
-use App\Traits\PaymentGateway\Zai;
 use Illuminate\Support\Facades\DB;
 use App\Constants\NotificationConst;
 use App\Http\Controllers\Controller;
@@ -429,57 +428,4 @@ class AddMoneyController extends Controller
 
         return view('payment-gateway.redirect-form', compact('redirect_form_data', 'action_url', 'form_method'));
     }
-
-    // public function createZaiCreditAccount($token, $identifier){
-    //     $page_title = __("Card Authorization");
-    //     $temp_data = TemporaryData::where('identifier', $identifier)->first();
-    //     $mode = $temp_data->data->mode;
-    //     return view('user.sections.add-money.automatic.zai-card',compact(
-    //         'token',
-    //         'page_title',
-    //         'mode',
-    //         'identifier'
-    //     ));
-    // }
-
-    // public function processCardAccount(Request $request){
-    //     $card_account = $request['card_account']['id'];
-    //     $identifier = $request['identifier'];
-    //     try{
-    //         $this->processZaiCardAccount($card_account, $identifier);
-    //     }catch(Exception $e) {
-    //         //handle error
-    //     }
-    //     return Response::success(['success' => [__('Card account processed successfully')]]);
-
-    // }
-
-    // public function zaiWebhookResponse(Request $request){
-    //     $data = $request->input('transactions');
-    //     if($data['type_method'] === 'credit_card' && $data['state'] === 'successful'){
-    //         $item_name = $data['item_name'];
-    //         $transaction = Transaction::where('callback_ref', $item_name)->first();
-    //         if($transaction){
-    //             $transaction->status = PaymentGatewayConst::STATUSSUCCESS;
-    //             $details = json_decode(json_encode($transaction->details), true);
-    //             $details['webhook_response'] = $data;
-    //             $transaction->details = $details;
-    //             $transaction->save();
-    //         }
-    //     }else if($data['type_method'] === 'wallet_account_transfer' && $data['state'] === 'successful'){
-    //         $relatedTransactions = $data['related']['transactions'];
-    //         foreach ($relatedTransactions as $relatedTransaction) {
-    //             $account_id = $relatedTransaction['account_id'];
-    //             $transaction = Transaction::whereJsonContains('details->gateway_response->items->id', $account_id)->first();
-    //             if($transaction){
-    //                 $transaction->status = PaymentGatewayConst::STATUSSUCCESS;
-    //                 $details = json_decode(json_encode($transaction->details), true);
-    //                 $details['webhook_response'] = $data;
-    //                 $transaction->details = $details;
-    //                 $transaction->save();
-    //             }
-    //         }
-
-    //     }
-    // }
 }

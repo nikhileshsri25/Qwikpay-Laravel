@@ -13,7 +13,6 @@ use App\Models\TemporaryData;
 use App\Models\Admin\Currency;
 use App\Models\Admin\FraudCheck;
 use App\Models\UserNotification;
-use App\Traits\PaymentGateway\Zai;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\Admin\BasicSettings;
@@ -122,159 +121,10 @@ class MoneyOutController extends Controller
 
         session()->put('moneyoutData', $data);
         return redirect()->route('user.money.out.preview');
-        // if($gate->alias == "zai-aud-money-out-automatic"){
-        //     $credentials = $gate->gateway->credentials;
-        //     $mode = $gate->gateway->env;
-        //     $sandbox_token_url =  getPaymentCredentials($credentials,'Token URL(Sandbox)');
-        //     $live_token_url =  getPaymentCredentials($credentials,'Token URL(Live)');
-        //     $payid_url_sandbox =  getPaymentCredentials($credentials,'PayID Base URL(Sandbox)');
-        //     $payid_url_live =  getPaymentCredentials($credentials,'PayID Base URL(Live)');
-        //     $sandbox_url =  getPaymentCredentials($credentials,'Sandbox URL');
-        //     $live_url =  getPaymentCredentials($credentials,'Production URL');
-        //     $client_id = getPaymentCredentials($credentials, 'Client Id');
-        //     $client_secret = getPaymentCredentials($credentials, 'Client Secret');
-        //     $scope = getPaymentCredentials($credentials, 'Scope');
-        //     $seller_id = getPaymentCredentials($credentials, 'Seller Id');
-        //     $username = getPaymentCredentials($credentials, 'Username');
-        //     $password = getPaymentCredentials($credentials, 'Password');
-
-        //     $zai_register_mode = [
-        //         PaymentGatewayConst::ENV_SANDBOX => "sandbox",
-        //         PaymentGatewayConst::ENV_PRODUCTION => "live",
-        //     ];
-
-        //     if(array_key_exists($mode,$zai_register_mode)) {
-        //         $mode = $zai_register_mode[$mode];
-        //     }else {
-        //         $mode = "sandbox";
-        //     }
-
-        //     $url = $mode === 'sandbox' ? $sandbox_url : $live_url;
-        //     $token_url = $mode === 'sandbox' ? $sandbox_token_url : $live_token_url;
-        //     $payid_url = $mode === 'sandbox' ? $payid_url_sandbox : $payid_url_live;
-        //     $credentials = (object) [
-        //         'client_id'     => $client_id,
-        //         'client_secret' => $client_secret,
-        //         'scope'         => $scope,
-        //         'seller_id'     => $seller_id,
-        //         'token_url'     => $token_url,
-        //         'payid_url'     => $payid_url,
-        //         'username'      => $username,
-        //         'password'      => $password,
-        //         'mode'          => $mode,
-        //         'url'           => $url
-        //     ];
-        //     $zai_user = $user->zai_account;
-        //     $basic_setting = BasicSettings::first();
-        //     $moneyOutData = (object) $data;
-        //     $temp_data = $this->junkInsert($credentials);
-
-        //     try{
-        //         $token = $this->getAccessToken($credentials);
-        //         if($zai_user == null){
-        //             $zai_user = $this->createZaiUser($token, $user, $credentials);
-        //             $user->zai_account = $zai_user['users']['id'];
-        //             $user->save();
-        //         }
-        //         $webhook_state = $this->registerZaiWebhook($temp_data);
-        //         $temp_data->delete();
-        //         $merchant_wallet = $this->getZaiWallet($credentials->seller_id, $credentials);
-        //         $zai_wallet_id = $merchant_wallet['wallet_accounts']['id'];
-        //         $trx_id = Str::uuid();
-        //         $transaction = $this->createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData);
-        //         $transaction_object = json_decode(json_encode($transaction));
-        //         $payment = ['gateway_response' => $transaction_object];
-        //         $item = $transaction['items']['id'];
-        //         $this->completeZaiTransaction($credentials, $zai_wallet_id, $item);
-        //         $inserted_id = $this->insertRecordManual($moneyOutData,$gate->gateway,$payment,$trx_id,PaymentGatewayConst::STATUSPENDING);
-        //         $this->insertChargesAutomatic($moneyOutData,$inserted_id);
-        //         $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
-        //         $this->insertDeviceManual($moneyOutData,$inserted_id);
-        //         session()->forget('moneyoutData');
-        //     }catch(Exception $e){
-        //         return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
-        //     }
-
-        //     try{
-        //         if( $basic_setting->email_notification == true){
-        //             $user->notify(new WithdrawMail($user,$moneyOutData));
-        //         }
-        //     }catch(Exception $e){
-
-        //     }
-        //     return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
-
-
-        // }else{
-
-        // }
 
    }
 
-//    public function junkInsert($credentials){
-//     $data = [
-//         'credentials'       => $credentials,
-//     ];
 
-//     return TemporaryData::create([
-//         'type'          => PaymentGatewayConst::ZAI,
-//         'identifier'    => generate_unique_string('temporary_datas', 'identifier', '60'),
-//         'data'          => $data,
-//     ]);
-//    }
-
-//    public function createZaiTransaction($credentials,$zai_user,$trx_id, $moneyOutData){
-//     $client = new Client();
-//     $url = $credentials->url. '/items';
-//     $token = $this->getAccessToken($credentials);
-
-//     $body = json_encode([
-//         'id' => getTrxNum(),
-//         'name' => $trx_id,
-//         'amount' => $moneyOutData->will_get * 100,
-//         'payment_type' => '2',
-//         'buyer_id' => $credentials->seller_id,
-//         'seller_id' => $zai_user
-//     ]);
-//     try {
-//         $response = $client->request('POST', $url, [
-//             'body' => $body,
-//             'headers' => [
-//                 'accept' => 'application/json',
-//                 'authorization' => 'Bearer ' . $token,
-//                 'content-type' => 'application/json',
-//             ],
-//         ]);
-
-//         return json_decode($response->getBody(), true);
-//     } catch (Exception $e) {
-//         throw new Exception(_('Failed to create transaction'));
-//     }
-
-//    }
-
-//    public function completeZaiTransaction($credentials, $zai_wallet_id, $item){
-//     $client = new Client();
-//     $url = $credentials->url. '/items'. '/'. $item . '/make_payment';
-//     $token = $this->getAccessToken($credentials);
-//     $body = json_encode([
-//         'account_id' => $zai_wallet_id,
-//     ]);
-//     try {
-//         $response = $client->request('PATCH', $url, [
-//             'body' => $body,
-//             'headers' => [
-//                 'accept' => 'application/json',
-//                 'authorization' => 'Bearer ' . $token,
-//                 'content-type' => 'application/json',
-//             ],
-//         ]);
-
-//         return json_decode($response->getBody(), true);
-//     } catch (Exception $e) {
-//         throw new Exception(__('Failed to make payment'));
-//     }
-//    }
    public function preview(){
     $moneyOutData = (object)session()->get('moneyoutData');
     $moneyOutDataExist = session()->get('moneyoutData');

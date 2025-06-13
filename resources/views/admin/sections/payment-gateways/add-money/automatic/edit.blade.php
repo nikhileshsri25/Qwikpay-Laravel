@@ -79,10 +79,6 @@
                             {{ setRoute('user.add.money.payment.callback',[$gateway->alias, 'token' => payment_gateway_const()::CALLBACK_HANDLE_INTERNAL]) }}
 
                         @endif
-                        {{-- @if ($gateway->isVolt($gateway))
-                            {{ __("Callback URL") }} <br>
-                            {{ setRoute('user.add.money.payment.callback',[$gateway->alias, 'token' => payment_gateway_const()::CALLBACK_HANDLE_INTERNAL]) }}
-                        @endif --}}
                     </div>
                     <div class="col-xl-3 col-lg-3 form-group">
                         @include('admin.components.payment-gateway.automatic.supported-currencies',compact('gateway'))
