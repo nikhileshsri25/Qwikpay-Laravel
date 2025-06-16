@@ -222,7 +222,12 @@ class MoneyOutController extends Controller
                     session()->forget('moneyoutData');
                     try{
                         if( $basic_setting->merchant_email_notification == true){
-                            $user->notify(new WithdrawMail($user,$moneyOutData));
+                            try{
+                                $user->notify(new WithdrawMail($user,$moneyOutData));
+                            }catch(Exception $e){
+
+                            }
+
                         }
                     }catch(Exception $e){
 
