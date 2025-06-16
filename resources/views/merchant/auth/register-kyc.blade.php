@@ -21,7 +21,7 @@
                 </a>
             </div>
             <h5 class="title">{{ __("KYC Form") }}</h5>
-            <p>{{ __("Please input all the fild for login to your account to get access to your dashboard.") }}</p>
+            <p>{{ __("Please input all the fields for login to your account to get access to your dashboard.") }}</p>
             <form class="account-form" action="{{ setRoute('merchant.register.submit') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row ml-b-20">

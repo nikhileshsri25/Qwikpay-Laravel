@@ -205,6 +205,13 @@ class GlobalController extends Controller
         }
     }
 
+    public function fraudCheckWebhookResponse(Request $request)
+    {
+        logger('Fraud Check Webhook Response', [
+            'request' => $request->all(),
+        ]);
+    }
+
     public function webSuccessIdenfy(Request $request, $uid)
     {
         $user = User::where('uid', $uid)->first();

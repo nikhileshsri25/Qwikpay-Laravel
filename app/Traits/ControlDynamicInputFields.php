@@ -12,7 +12,7 @@ trait ControlDynamicInputFields {
             $validation_rules[$item->name] = ($item->required) ? "required" : "nullable";
             $min = $item->validation->min ?? 0;
             $max = $item->validation->max ?? 0;
-            if($item->type == "text" || $item->type == "textarea") {
+            if($item->type == "text" || $item->type == "textarea" || $item->type == "number") {
                 $validation_rules[$item->name]  .= "|string|min:". $min ."|max:". $max;
             }elseif($item->type == "file") {
                 $max = $max * 1024;
@@ -27,7 +27,7 @@ trait ControlDynamicInputFields {
     public function placeValueWithFields($kyc_fields,$form_data) {
         $fields_with_value = [];
         foreach($kyc_fields ?? [] as $key => $item) {
-            if($item->type == "text" || $item->type == "textarea") {
+            if($item->type == "text" || $item->type == "textarea" || $item->type == "number") {
                 $vlaue = $form_data[$item->name] ?? "";
             }elseif($item->type == "file") {
                 $form_file = $form_data[$item->name] ?? "";
@@ -52,7 +52,7 @@ trait ControlDynamicInputFields {
     public function registerPlaceValueWithFields($kyc_fields,$form_data) {
         $fields_with_value = [];
         foreach($kyc_fields ?? [] as $key => $item) {
-            if($item->type == "text" || $item->type == "textarea") {
+            if($item->type == "text" || $item->type == "textarea" || $item->type == "number") {
                 $vlaue = $form_data[$item->name] ?? "";
             }elseif($item->type == "file") {
                 $form_file = $form_data[$item->name] ?? "";

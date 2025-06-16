@@ -24,7 +24,7 @@
                     </a>
                 </div>
                 <h5 class="title">{{ __('Registration Form') }}</h5>
-                <p>{{ __('Please input all the field for login to your account to get access to your dashboard.') }}</p>
+                <p>{{ __('Please input all the fields for login to your account to get access to your dashboard.') }}</p>
                 <form class="account-form" action="{{ setRoute('user.register.submit') }}" method="POST"
                     enctype="multipart/form-data">
                     @csrf

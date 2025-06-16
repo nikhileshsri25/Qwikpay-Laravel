@@ -46,7 +46,7 @@
                             </div>
                             <div class="col-xl-2 col-lg-2 form-group">
                                 @php
-                                    $selectOptions = ['text' => "Input Text", 'file' => "File", 'textarea' => "Textarea",'select' => "Select"];
+                                    $selectOptions = ['text' => "Input Text", 'file' => "File", 'textarea' => "Textarea",'select' => "Select", 'number' => "Input Number"];
                                 @endphp
                                 <label>{{ __("Field Types*") }}</label>
                                 <select class="form--control nice-select field-input-type" name="input_type[]" data-old="{{ $item->type }}" data-show-db="true">
@@ -144,7 +144,7 @@
                             </div>
                             <div class="col-xl-2 col-lg-2 form-group">
                                 @php
-                                    $selectOptions = ['text' => "Input Text", 'file' => "File", 'textarea' => "Textarea",'select' => "Select"];
+                                    $selectOptions = ['text' => "Input Text", 'file' => "File", 'textarea' => "Textarea",'select' => "Select", 'number' => "Input Number"];
                                 @endphp
                                 <label>{{ __("Field Types*") }}</label>
                                 <select class="form--control nice-select field-input-type" name="input_type[]" data-old="file">

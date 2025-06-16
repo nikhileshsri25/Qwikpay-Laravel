@@ -2016,6 +2016,7 @@ option {
     color: rgba(70, 67, 70, 0.7);
 }
 .form--control::placeholder {
+    opacity: 0.3;
     color: rgba(70, 67, 70, 0.7);
 }
 

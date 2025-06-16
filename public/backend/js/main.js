@@ -1117,6 +1117,7 @@ var storedHtmlMarkup = {
           <option value="file">File</option>
           <option value="textarea">Textarea</option>
           <option value="select">Select</option>
+          <option value="number">Input Number</option>
       </select>
   </div>
 

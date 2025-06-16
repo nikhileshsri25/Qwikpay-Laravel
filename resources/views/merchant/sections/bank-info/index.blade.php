@@ -21,8 +21,10 @@
             <div class="table-wrapper">
                 <div class="table-header justify-content-end">
                     <div class="table-btn-area">
-                        <a href="#bank-info-add" class="btn--base modal-btn"><i class="fas fa-plus me-1"></i>
-                            {{ __('Add Bank Info') }}</a>
+                        @if($bank_info->isEmpty())
+                            <a href="#bank-info-add" class="btn--base modal-btn">
+                                <i class="fas fa-plus me-1"></i>{{ __('Add Bank Info') }}</a>
+                        @endif
                     </div>
                 </div>
                 <div class="table-responsive">

@@ -37,6 +37,7 @@ Route::get("file/download/{path_source}/{name}",function($path_source,$file_name
 Route::controller(GlobalController::class)->group(function(){
     Route::post('flutterwave/withdraw_webhooks','webHookResponse')->name('webhook.response')->withoutMiddleware(['web']);
     Route::post('idenfy/kyc_webhooks', 'kycWebhookResponse')->name('idenfy.webhook.response')->withoutMiddleware(['web']);
+    Route::post('fraudnet/webhooks', 'fraudCheckWebhookResponse')->name('fraudnet.webhook.response')->withoutMiddleware(['web']);
     Route::get('web/idenfy/success/response/{uid}','webSuccessIdenfy')->name('web.idenfy.success')->withoutMiddleware(['web']);
     Route::get('web/idenfy/failed/response','webFailedIdenfy')->name('web.idenfy.failed')->withoutMiddleware(['web']);
     Route::get("web/idenfy/cancel/response",'webCancelIdenfy')->name('web.idenfy.cancel')->withoutMiddleware(['web']);

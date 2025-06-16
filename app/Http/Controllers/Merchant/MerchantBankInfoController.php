@@ -23,12 +23,18 @@ class MerchantBankInfoController extends Controller
 
     public function store(Request $request)
     {
+        $existing_account = MerchantBankInfo::auth()->first();
+
+        if ($existing_account) {
+            return back()->with(['error' => [__('You already have an active bank account. Please update the existing one or delete it to add new.')]]);
+        }
+
         $validator = Validator::make($request->all(), [
             'bank_name'             => 'required|string',
             'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
-            'payid'                 => 'nullable|string'
+            'bsb_number'            => 'required|string|confirmed|size:7',
+            'account_number'        => 'required|string|confirmed',
+            'payid'                 => 'nullable|string',
         ]);
 
         if ($validator->fails()) return back()->withErrors($validator)->withInput()->with('modal', 'bank-info-add');
@@ -37,7 +43,7 @@ class MerchantBankInfoController extends Controller
         $validated['merchant_id'] = auth()->user()->id;
         try {
             MerchantBankInfo::create($validated);
-        }catch (Exception $e) {
+        } catch (Exception $e) {
             return back()->withErrors($validator)->withInput()->with(['error' => [__('Something went wrong! Please try again.')]]);
         }
         return back()->with(['success' => [__('Bank info added successfully!')]]);
@@ -69,8 +75,9 @@ class MerchantBankInfoController extends Controller
         return back()->with(['success' => [__('Bank info updated successfully!')]]);
     }
 
-    public function delete(Request $request){
-        $validator = Validator::make($request->all(),[
+    public function delete(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
             'target'        => 'required|string|exists:merchant_bank_infos,id',
         ]);
         $validated = $validator->validate();
@@ -85,7 +92,5 @@ class MerchantBankInfoController extends Controller
             return back()->with(['error' => [__('Something went wrong! Please try again.')]]);
         }
         return back()->with(['success' => [__('Bank info deleted successfully!')]]);
-
     }
-
 }

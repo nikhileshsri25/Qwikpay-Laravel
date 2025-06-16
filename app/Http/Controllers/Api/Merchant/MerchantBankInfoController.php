@@ -24,11 +24,18 @@ class MerchantBankInfoController extends Controller
 
     public function store(Request $request)
     {
+        $existing_account = MerchantBankInfo::auth()->first();
+
+        if ($existing_account) {
+            $error = ['error' => [__('You already have an active bank account. Please update the existing one or delete it to add new.')]];
+            return Helpers::error($error);
+        }
+
         $validator = Validator::make($request->all(), [
             'bank_name'             => 'required|string',
             'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
+            'bsb_number'            => 'required|string|confirmed|size:7',
+            'account_number'        => 'required|string|confirmed',
             'payid'                 => 'nullable|string'
         ]);
 
@@ -39,7 +46,7 @@ class MerchantBankInfoController extends Controller
 
         $validated = $validator->validate();
         $validated['merchant_id'] = auth()->user()->id;
-        
+
         try {
             MerchantBankInfo::create($validated);
         } catch (Exception $e) {

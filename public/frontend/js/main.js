@@ -610,6 +610,22 @@
     });
 
     $(document).ready(function () {
+        $(".show_hide_password-4 a").on("click", function (event) {
+            event.preventDefault();
+            if ($(".show_hide_password-4 input").attr("type") == "text") {
+                $(".show_hide_password-4 input").attr("type", "password");
+                $(".show_hide_password-4 i").addClass("fa-eye-slash");
+                $(".show_hide_password-4 i").removeClass("fa-eye");
+            } else if (
+                $(".show_hide_password-4 input").attr("type") == "password"
+            ) {
+                $(".show_hide_password-4 input").attr("type", "text");
+                $(".show_hide_password-4 i").removeClass("fa-eye-slash");
+                $(".show_hide_password-4 i").addClass("fa-eye");
+            }
+        });
+    });
+    $(document).ready(function () {
         $.each($(".switch-toggles"), function (index, item) {
             var firstSwitch = $(item).find(".switch").first();
             var lastSwitch = $(item).find(".switch").last();

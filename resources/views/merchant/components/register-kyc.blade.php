@@ -1,7 +1,6 @@
-
-@if($basic_settings->merchant_kyc_verification)
+@if ($basic_settings->merchant_kyc_verification)
     @foreach ($kyc_fields as $item)
-        @if ($item->type == "select")
+        @if ($item->type == 'select')
             <div class="col-lg-12 form-group">
                 <label for="{{ $item->name }}">{{ __($item->label) }}</label>
                 <select name="{{ $item->name }}" id="{{ $item->name }}" class="form--control nice-select">
@@ -16,32 +15,44 @@
                     </span>
                 @enderror
             </div>
-        @elseif ($item->type == "file")
+        @elseif ($item->type == 'file')
             <div class="col-xl-6 col-lg-6 col-md-4 form-group">
                 <div class="file-holder-wrapper">
-                    @include('admin.components.form.input',[
-                        'label'     =>__( $item->label),
-                        'name'      => $item->name,
-                        'type'      => $item->type,
-                        'value'     => old($item->name),
+                    @include('admin.components.form.input', [
+                        'label' => __($item->label),
+                        'name' => $item->name,
+                        'type' => $item->type,
+                        'value' => old($item->name),
                     ])
                 </div>
             </div>
-        @elseif ($item->type == "text")
+        @elseif ($item->type == 'text')
             <div class="col-lg-12 form-group">
-                @include('admin.components.form.input',[
-                    'label'     => __($item->label),
-                    'name'      => $item->name,
-                    'type'      => $item->type,
-                    'value'     => old($item->name),
+                @include('admin.components.form.input', [
+                    'label' => __($item->label),
+                    'name' => $item->name,
+                    'type' => $item->type,
+                    'value' => old($item->name),
                 ])
             </div>
-        @elseif ($item->type == "textarea")
+        @elseif ($item->type == 'number')
             <div class="col-lg-12 form-group">
-                @include('admin.components.form.textarea',[
-                    'label'     => __($item->label),
-                    'name'      => $item->name,
-                    'value'     => old($item->name),
+                @include('admin.components.form.input', [
+                    'label' => __($item->label),
+                    'name' => $item->name,
+                    'type' => $item->type,
+                    'value' => old($item->name),
+                    'max' => $item->validation->max ?? "11",
+                    'min' => $item->validation->min ?? "9",
+                ])
+            </div>
+
+        @elseif ($item->type == 'textarea')
+            <div class="col-lg-12 form-group">
+                @include('admin.components.form.textarea', [
+                    'label' => __($item->label),
+                    'name' => $item->name,
+                    'value' => old($item->name),
                 ])
             </div>
         @endif

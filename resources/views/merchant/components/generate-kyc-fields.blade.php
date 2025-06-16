@@ -34,6 +34,17 @@
                     'value'     => old($item->name),
                 ])
             </div>
+        @elseif ($item->type == 'number')
+            <div class="col-lg-12 form-group">
+                @include('admin.components.form.input', [
+                    'label' => __($item->label),
+                    'name' => $item->name,
+                    'type' => $item->type,
+                    'value' => old($item->name),
+                    'max' => $item->validation->max ?? "11",
+                    'min' => $item->validation->min ?? "9",
+                ])
+            </div>
         @elseif ($item->type == "textarea")
             <div class="col-lg-12 form-group">
                 @include('admin.components.form.textarea',[
@@ -41,7 +52,8 @@
                     'name'      => $item->name,
                     'value'     => old($item->name),
                 ])
-            </div>
+            </div>-
         @endif
     @endforeach
 @endisset
+
