@@ -166,7 +166,7 @@ class MerchantCareController extends Controller
             'city'                  => "nullable|string|max:50",
             'zip_code'              => "nullable|numeric|max_digits:8",
             'email_verified'        => 'required|boolean',
-            'two_factor_status'   => 'required|boolean',
+            'two_factor_status'     => 'required|boolean',
             'kyc_verified'          => 'required|boolean',
             'status'                => 'required|boolean',
         ]);

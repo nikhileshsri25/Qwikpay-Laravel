@@ -92,8 +92,9 @@ class LoginController extends Controller
             'country'       => 'required|string|max:150',
             'city'          => 'required|string|max:150',
             'phone_code'    => 'required|string|max:10',
-            'phone'         => 'required|string|max:20',
+            'phone'         => 'required|string|max:10',
             'zip_code'      => 'required|string|max:8',
+            'address'       => "nullable|string|max:250",
             'agree'         =>  $agree,
 
         ]);

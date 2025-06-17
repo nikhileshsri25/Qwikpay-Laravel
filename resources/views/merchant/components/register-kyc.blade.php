@@ -33,6 +33,7 @@
                     'name' => $item->name,
                     'type' => $item->type,
                     'value' => old($item->name),
+                    'placeholder' => 'Enter ' . $item->label
                 ])
             </div>
         @elseif ($item->type == 'number')
@@ -40,10 +41,12 @@
                 @include('admin.components.form.input', [
                     'label' => __($item->label),
                     'name' => $item->name,
-                    'type' => $item->type,
+                    'type' => 'text',
+                    'class' => 'number-input',
                     'value' => old($item->name),
-                    'max' => $item->validation->max ?? "11",
-                    'min' => $item->validation->min ?? "9",
+                    'maxlength' => $item->validation->max ?? "11",
+                    'minlength' => $item->validation->min ?? "9",
+                    'placeholder' => 'Enter ' . $item->label
                 ])
             </div>
 
@@ -53,6 +56,7 @@
                     'label' => __($item->label),
                     'name' => $item->name,
                     'value' => old($item->name),
+                    'placeholder' => 'Enter ' . $item->label
                 ])
             </div>
         @endif

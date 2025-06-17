@@ -21,7 +21,7 @@
             <div class="table-wrapper">
                 <div class="table-header justify-content-end">
                     <div class="table-btn-area">
-                        @if($bank_info->isEmpty())
+                        @if ($bank_info->isEmpty())
                             <a href="#bank-info-add" class="btn--base modal-btn">
                                 <i class="fas fa-plus me-1"></i>{{ __('Add Bank Info') }}</a>
                         @endif
@@ -41,7 +41,7 @@
                         </thead>
                         <tbody>
                             @forelse ($bank_info ?? [] as $key => $item)
-                                <tr  data-item="{{ $item->editData }}">
+                                <tr data-item="{{ $item->editData }}">
                                     <td>{{ $item->bank_name ?? 'N/A' }}</td>
                                     <td>{{ $item->account_name ?? 'N/A' }} </td>
                                     <td>{{ $item->bsb_number ?? 'N/A' }}</td>
@@ -50,8 +50,8 @@
                                     <td>
                                         <button class="btn btn--base edit-modal-button" data-id="{{ $item->id }}"><i
                                                 class="las la-pencil-alt"></i></button>
-                                        <button class="btn btn--base bg-danger delete-modal-button" data-id="{{ $item->id }}"><i
-                                                class="las la-trash-alt"></i></button>
+                                        <button class="btn btn--base bg-danger delete-modal-button"
+                                            data-id="{{ $item->id }}"><i class="las la-trash-alt"></i></button>
                                     </td>
                                 </tr>
                             @empty
@@ -79,6 +79,7 @@
                                     'label' => __('Bank Name') . '*',
                                     'name' => 'bank_name',
                                     'value' => old('bank_name'),
+                                    'placeholder' => __('Enter the full name of your bank'),
                                 ])
                             </div>
                             <div class="form-group">
@@ -86,28 +87,50 @@
                                     'label' => __('Account Name') . '*',
                                     'name' => 'account_name',
                                     'value' => old('account_name'),
+                                    'placeholder' => __('Enter the name on your bank account'),
                                 ])
                             </div>
-                            <div class="form-group">
-                                @include('admin.components.form.input', [
-                                    'label' => __('BSB Number') . '*',
-                                    'name' => 'bsb_number',
-                                    'value' => old('bsb_number'),
-                                ])
+                            <div class="form-group show_hide_password" id="">
+                                <label for="bsb_number">{{ __('BSB Number') }}*</label>
+                                <input type="password" class="form--control" name="bsb_number"
+                                    placeholder="{{ __('Enter BSB Number') }}" maxlength="7" minlength="7" required>
+                                <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
+                                        aria-hidden="true"></i></a>
                             </div>
-                            <div class="form-group">
-                                @include('admin.components.form.input', [
-                                    'label' => __('Account Number') . '*',
-                                    'name' => 'account_number',
-                                    'value' => old('account_number'),
-                                ])
+                            <div class="form-group show_hide_password-2" id="">
+                                <label for="bsb_number_confirmation">{{ __('Confirm BSB Number') }}*</label>
+                                <input type="password" class="form--control" name="bsb_number_confirmation"
+                                    placeholder="{{ __('Confirm BSB Number') }}" maxlength="7" minlength="7" required>
+                                <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
+                                        aria-hidden="true"></i></a>
+                            </div>
+                            <div class="form-group show_hide_password-3" id="">
+                                <label for="account_number">{{ __('Account Number') }}*</label>
+                                <input type="password" class="form--control" name="account_number"
+                                    placeholder="{{ __('Enter Account Number') }}" required>
+                                <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
+                                        aria-hidden="true"></i></a>
+                            </div>
+                            <div class="form-group show_hide_password-4" id="">
+                                <label for="account_number_confirmation">{{ __('Confirm Account Number') }}*</label>
+                                <input type="password" class="form--control" name="account_number_confirmation"
+                                    placeholder="{{ __('Confirm Account Number') }}" required>
+                                <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
+                                        aria-hidden="true"></i></a>
                             </div>
                             <div class="form-group">
                                 @include('admin.components.form.input', [
                                     'label' => __('PayID'),
                                     'name' => 'payid',
                                     'value' => old('payid'),
+                                    'placeholder' => __('Enter your PayID (optional)'),
                                 ])
+                            </div>
+                            <div class="form-group">
+                                <div class="alert alert-info" role="alert">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    {{ __('Take a moment to double-check your banking details to ensure a smooth payment experience. Accurate entries help avoid delays and keep things hassle-free!') }}
+                                </div>
                             </div>
                             <div
                                 class="col-xl-12 col-lg-12 form-group d-flex align-items-center justify-content-between mt-4">
@@ -143,14 +166,14 @@
 
         });
 
-        $(".delete-modal-button").click(function(){
+        $(".delete-modal-button").click(function() {
             var oldData = JSON.parse($(this).parents("tr").attr("data-item"));
             var id = $(this).data('id');
-            var actionRoute =  "{{ setRoute('merchant.bank.info.delete') }}";
-            var target      = id;
-            var message     = `{{ __("Are you sure to delete this item?") }}`;
+            var actionRoute = "{{ setRoute('merchant.bank.info.delete') }}";
+            var target = id;
+            var message = `{{ __('Are you sure to delete this item?') }}`;
 
-            openDeleteModal(actionRoute,target,message);
+            openDeleteModal(actionRoute, target, message);
         });
     </script>
 @endpush
