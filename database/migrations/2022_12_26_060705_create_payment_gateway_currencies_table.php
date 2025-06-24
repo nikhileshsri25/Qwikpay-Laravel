@@ -25,7 +25,6 @@ return new class extends Migration
             $table->decimal('min_limit',28,8,true)->unsigned()->default(0);
             $table->decimal('max_limit',28,8,true)->unsigned()->default(0);
             $table->decimal('daily_limit',28,8,true)->default(0);
-            $table->decimal('monthly_limit',28,8,true)->default(0);
             $table->decimal('percent_charge',28,8,true)->unsigned()->default(0);
             $table->decimal('fixed_charge',28,8,true)->unsigned()->default(0);
             $table->decimal('rate',28,8,true)->unsigned()->default(0);

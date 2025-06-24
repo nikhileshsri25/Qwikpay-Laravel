@@ -126,7 +126,8 @@ class LoginController extends Controller
         }
 
         $userName = make_username($data['firstname'],$data['lastname'], "merchants");
-        $check_user_name = Merchant::where('username',$userName)->first();
+        $update_username = $userName. "_qpm";
+        $check_user_name = Merchant::where('username', $update_username)->first();
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }

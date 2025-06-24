@@ -66,7 +66,6 @@ class GlobalController extends Controller
     public function getTimezones(Request $request)
     {
         $timeZones = get_all_timezones();
-
         return response()->json($timeZones, 200);
     }
     public function userInfo(Request $request)

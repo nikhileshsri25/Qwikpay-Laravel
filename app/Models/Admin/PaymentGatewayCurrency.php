@@ -22,7 +22,6 @@ class PaymentGatewayCurrency extends Model
         'min_limit'                 => 'double',
         'max_limit'                 => 'double',
         'daily_limit'               => 'double',
-        'monthly_limit'             => 'double',
         'percent_charge'            => 'double',
         'fixed_charge'              => 'double',
         'rate'                      => 'double',

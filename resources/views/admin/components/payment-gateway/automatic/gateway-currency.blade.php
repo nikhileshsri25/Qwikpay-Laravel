@@ -65,16 +65,6 @@
                                                 ])
                                             </div>
                                         </div>
-                                        <div class="col-xl-12 form-group">
-                                            <div class="form-group">
-                                                @include('admin.components.form.input-amount',[
-                                                    'label'         => __("Monthly Limit"),
-                                                    'name'          => "gateway_currency[".$item->currency_code."][monthly_limit]",
-                                                    'value'         => old("gateway_currency.".$item->currency_code.".monthly_limit",get_amount($item->monthly_limit,null,$pricison)),
-                                                    'currency'      => $item->currency_code,
-                                                ])
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
                             </div>

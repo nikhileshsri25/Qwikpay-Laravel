@@ -84,7 +84,6 @@ class MoneyOutController extends Controller
                     'percent_charge' => getAmount($data->percent_charge, 2),
                     'fixed_charge' => getAmount($data->fixed_charge, 2),
                     'daily_limit'  => get_amount($data->daily_limit, null, $precision),
-                    'monthly_limit' => get_amount($data->monthly_limit, null, $precision),
                     'rate' => getAmount($data->rate, 2),
                     'created_at' => $data->created_at,
                     'updated_at' => $data->updated_at,

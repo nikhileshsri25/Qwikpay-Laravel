@@ -69,7 +69,6 @@ class RemittanceController extends Controller
                 'percent_charge' => getAmount($data->percent_charge,2),
                 'min_limit' => getAmount($data->min_limit,2),
                 'max_limit' => getAmount($data->max_limit,2),
-                'monthly_limit' => getAmount($data->monthly_limit,2),
                 'daily_limit' => getAmount($data->daily_limit,2),
             ];
         })->first();

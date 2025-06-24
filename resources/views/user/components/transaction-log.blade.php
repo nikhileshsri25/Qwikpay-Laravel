@@ -50,7 +50,7 @@
                                 @if ($item->isAuthUser())
                                     @if ($item->attribute == payment_gateway_const()::SEND)
                                         <h4 class="title">{{ __('Make Payment to') }}
-                                            {{ __('@' . @$item->details->receiver->username . ' (' . @$item->details->receiver->uid . ')') }}
+                                            {{ __('@' . @$item->details->receiver->business_name . ' (' . @$item->details->receiver->uid . ')') }}
                                         </h4>
                                     @elseif ($item->attribute == payment_gateway_const()::RECEIVED)
                                         <h4 class="title">{{ __('Make Payment From') }}

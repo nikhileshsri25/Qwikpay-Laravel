@@ -242,41 +242,7 @@
                                         </div>
                                     </div>
                                 @endif
-                                @if ($makePaymentCharge->monthly_limit > 0)
-                                    <div class="preview-list-item">
-                                        <div class="preview-list-left">
-                                            <div class="preview-list-user-wrapper">
-                                                <div class="preview-list-user-icon">
-                                                    <i class="las la-wallet"></i>
-                                                </div>
-                                                <div class="preview-list-user-content">
-                                                    <span>{{ __("Monthly Limit") }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="preview-list-right">
-                                            <span class="limit-monthly">--</span>
-                                        </div>
-                                    </div>
-                                    <div class="preview-list-item">
-                                        <div class="preview-list-left">
-                                            <div class="preview-list-user-wrapper">
-                                                <div class="preview-list-user-icon">
-                                                    <i class="las la-wallet"></i>
-                                                </div>
-                                                <div class="preview-list-user-content">
-                                                    <span>{{ __("Remaining Monthly Limit") }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="preview-list-right">
-                                            <span class="monthly-remaining">--</span>
-                                        </div>
-                                    </div>
-                                @endif
-
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -446,7 +412,7 @@
             var currencyFixedCharge = "{{ getAmount($makePaymentCharge->fixed_charge) }}"
             var currencyPercentCharge = "{{ getAmount($makePaymentCharge->percent_charge) }}"
             var currencyDailyLimit      = "{{getAmount($makePaymentCharge->daily_limit)}}";
-            var currencyMonthlyLimit    = "{{getAmount($makePaymentCharge->monthly_limit)}}";
+
 
             if(walletCurrencyType == "CRYPTO"){
                 var senderPrecison = "{{ get_precision_from_admin()['crypto_precision_value'] }}";
@@ -464,7 +430,6 @@
                 selectedVal: null,
                 sPrecison:senderPrecison,
                 currencyDailyLimit:currencyDailyLimit,
-                currencyMonthlyLimit:currencyMonthlyLimit,
 
             };
         }
@@ -473,30 +438,19 @@
             var sender_currency = acceptVar().currencyCode;
             var sender_currency_rate = acceptVar().currencyRate;
             var daily_limit = acceptVar().currencyDailyLimit;
-            var monthly_limit = acceptVar().currencyMonthlyLimit
 
-            if($.isNumeric(daily_limit) && $.isNumeric(monthly_limit)) {
+
+            if($.isNumeric(daily_limit)) {
                 if(daily_limit > 0 ){
                     var daily_limit_calc = parseFloat(daily_limit * sender_currency_rate).toFixed(acceptVar().sPrecison);
                     $('.limit-daily').html( daily_limit_calc + " " + sender_currency);
                 }else{
                     $('.limit-daily').html("");
                 }
-
-                if(monthly_limit > 0 ){
-                    var montly_limit_clac = parseFloat(monthly_limit * sender_currency_rate).toFixed(acceptVar().sPrecison);
-                    $('.limit-monthly').html( montly_limit_clac + " " + sender_currency);
-
-                }else{
-                    $('.limit-monthly').html("");
-                }
-
             }else {
                 $('.limit-daily').html("--");
-                $('.limit-monthly').html("--");
                 return {
                     dailyLimit:0,
-                    monthlyLimit:0,
                 };
             }
 
@@ -643,13 +597,11 @@
                     if(status == false){
                         $('.transfer').attr('disabled',true);
                         $('.daily-remaining').html(amount_data.remainingDailyTxnSelected + " " + sender_currency);
-                        $('.monthly-remaining').html(amount_data.remainingMonthlyTxnSelected + " " + sender_currency);
                         throwMessage('error',[message]);
                         return false;
                     }else{
                         $('.transfer').attr('disabled',false);
                         $('.daily-remaining').html(amount_data.remainingDailyTxnSelected + " " + sender_currency);
-                        $('.monthly-remaining').html(amount_data.remainingMonthlyTxnSelected + " " + sender_currency);
                     }
                 },
             });

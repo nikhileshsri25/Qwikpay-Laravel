@@ -55,8 +55,7 @@
                             ])
                         </div>
                         <div class="col-xl-4 col-lg-4 col-md-4 form-group">
-                            <select name="country" class="form--control country-select select2-basic"
-                                data-placeholder="{{ __('select Country') }}" data-old="{{ old('country', $default_country_name) }}"> </select>
+                            <input type="text" name="country" class="form--control" value="{{ old('country', $default_country_name) }}" readonly>
                         </div>
                         <div class="col-xl-4 col-lg-4 col-md-4 form-group">
                             <div class="input-group">

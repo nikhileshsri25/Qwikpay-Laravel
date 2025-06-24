@@ -393,7 +393,7 @@ class UserController extends Controller
             "instanceId" => $notification_config->instance_id ?? '',
             "secretKey" => $notification_config->primary_key ?? '',
         ];
-
+        $kyc_url = route('api.user.kyc',$user->id);
         $data =[
             'base_curr'                 => get_default_currency_code(),
             'pusher_credentials'        => (object)$pusher_credentials,
@@ -405,6 +405,7 @@ class UserController extends Controller
             'default_image'             => "public/backend/images/default/profile-default.webp",
             "image_path"                => "public/frontend/user",
             'user'                      => $user,
+            'kyc_url'                   => $kyc_url,
             'totalAddMoney'             => getAmount($totalAddMoney,2).' '.get_default_currency_code(),
             'totalReceiveRemittance'    => getAmount($totalReceiveRemittance,2).' '.get_default_currency_code(),
             'totalSendRemittance'       => getAmount($totalSendRemittance,2).' '.get_default_currency_code(),
@@ -596,7 +597,6 @@ class UserController extends Controller
                 'status'            =>  $result['status'],
                 'transaction_type'  =>  $result['transaction_type'],
                 'remainingDaily'    =>  $result['data']['remainingDailyTxnSelected'],
-                'remainingMonthly'  =>  $result['data']['remainingMonthlyTxnSelected'],
                 'currency'          =>  $sender_wallet->currency->code ?? get_default_currency_code(),
             ];
 
@@ -609,7 +609,6 @@ class UserController extends Controller
             }
         }catch(Exception $e){
             $errorData = json_decode($e->getMessage(), true);
-            dd($e);
             $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
             return Helpers::error($error);
         }
