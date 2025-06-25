@@ -58,8 +58,8 @@ class MerchantBankInfoController extends Controller
         $validator = Validator::make($request->all(), [
             'bank_name'             => 'required|string',
             'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
+            'bsb_number'            => 'required|string|confirmed|size:7',
+            'account_number'        => 'required|string|confirmed',
             'payid'                 => 'nullable|string'
         ]);
 

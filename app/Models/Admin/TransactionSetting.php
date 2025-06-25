@@ -18,7 +18,6 @@ class TransactionSetting extends Model
         'percent_charge' => 'double',
         'min_limit' => 'double',
         'max_limit' => 'double',
-        'monthly_limit' => 'double',
         'daily_limit' => 'double',
         'status' => 'integer',
         'agent_fixed_commissions' => 'double',

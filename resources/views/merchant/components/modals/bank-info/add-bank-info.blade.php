@@ -12,6 +12,7 @@
                             'label' => __('Bank Name') . '*',
                             'name' => 'bank_name',
                             'value' => old('bank_name'),
+                            'placeholder' => __('Enter the full name of your bank'),
                         ])
                     </div>
                     <div class="form-group">
@@ -19,19 +20,20 @@
                             'label' => __('Account Name') . '*',
                             'name' => 'account_name',
                             'value' => old('account_name'),
+                            'placeholder' => __('Enter the name on your bank account'),
                         ])
                     </div>
                     <div class="form-group show_hide_password" id="">
                         <label for="bsb_number">{{ __('BSB Number') }}*</label>
                         <input type="password" class="form--control"
-                            name="bsb_number" placeholder="{{ __('Write Here..') }}" maxlength="7" minlength="7" required>
+                            name="bsb_number" placeholder="{{ __('Enter BSB Number') }}" maxlength="7" minlength="7" required>
                         <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
                                 aria-hidden="true"></i></a>
                     </div>
                     <div class="form-group show_hide_password-2" id="">
                         <label for="bsb_number_confirmation">{{ __('Confirm BSB Number') }}*</label>
                         <input type="password" class="form--control"
-                            name="bsb_number_confirmation" placeholder="{{ __('Write Here..') }}" maxlength="7" minlength="7" required>
+                            name="bsb_number_confirmation" placeholder="{{ __('Confirm BSB Number') }}" maxlength="7" minlength="7" required>
                         <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
                                 aria-hidden="true"></i></a>
 
@@ -39,14 +41,14 @@
                      <div class="form-group show_hide_password-3" id="">
                         <label for="account_number">{{ __('Account Number') }}*</label>
                         <input type="password" class="form--control"
-                            name="account_number" placeholder="{{ __('Write Here..') }}" required>
+                            name="account_number" placeholder="{{ __('Enter Account Number') }}" required>
                         <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
                                 aria-hidden="true"></i></a>
                     </div>
                     <div class="form-group show_hide_password-4" id="">
                         <label for="account_number_confirmation">{{ __('Confirm Account Number') }}*</label>
                         <input type="password" class="form--control"
-                            name="account_number_confirmation" placeholder="{{ __('Write Here..') }}"  required>
+                            name="account_number_confirmation" placeholder="{{ __('Confirm Account Number') }}"  required>
                         <a href="javascript:void(0)" class="show-pass profile"><i class="fa fa-eye-slash"
                                 aria-hidden="true"></i></a>
 
@@ -56,6 +58,7 @@
                             'label' => __('PayID'),
                             'name' => 'payid',
                             'value' => old('payid'),
+                            'placeholder' => __('Enter your PayID (optional)'),
                         ])
                     </div>
                     <div class="form-group">

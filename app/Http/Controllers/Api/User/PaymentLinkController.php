@@ -297,7 +297,7 @@ class PaymentLinkController extends Controller
             $validated['user_id'] = Auth::id();
 
             if($paymentLink->type == PaymentGatewayConst::LINK_TYPE_PAY){
-
+                
                 $validated['image']      = NULL;
                 $validated['details']    = NULL;
                 $validated['limit']      = 2;

@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\User\StrowalletVirtualCardController;
 use App\Http\Helpers\Api\Helpers;
 use App\Models\Admin\SetupKyc;
 use App\Providers\Admin\BasicSettingsProvider;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 /*
@@ -60,7 +61,8 @@ Route::get('get/basic/data', function() {
         'kyc_verification' => $basic_settings->kyc_verification,
         'mobile_code' => getDialCode(),
         'register_kyc_fields' =>$user_kyc,
-        'countries' => freedom_countries(GlobalConst::USER)
+        'countries' => freedom_countries(GlobalConst::USER),
+        'time' => Carbon::now()->format('Y-m-d H:i:s'),
     ];
     $message =  ['success'=>[__('Basic information fetch successfully')]];
     return Helpers::success($data,$message);

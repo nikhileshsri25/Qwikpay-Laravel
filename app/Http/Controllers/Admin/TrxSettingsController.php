@@ -42,10 +42,8 @@ class TrxSettingsController extends Controller
         }
         if($request->slug == 'gift_card' || $request->slug == 'pay-link'){
             $daily_limit    = 'nullable';
-            $monthly_limit  = 'nullable';
         }else{
             $daily_limit    = 'required|numeric';
-            $monthly_limit  = 'required|numeric';
         }
         $validator = Validator::make($request->all(),[
             'slug'                                          => 'required|string',
@@ -54,7 +52,6 @@ class TrxSettingsController extends Controller
             $request->slug.'_min_limit'                     => 'required|numeric',
             $request->slug.'_max_limit'                     => 'required|numeric',
             $request->slug.'_daily_limit'                   => $daily_limit,
-            $request->slug.'_monthly_limit'                 => $monthly_limit,
             $request->slug.'_agent_percent_commissions'     => $agent_percent_commission,
             $request->slug.'_agent_fixed_commissions'       => $agent_fixed_commission,
         ]);

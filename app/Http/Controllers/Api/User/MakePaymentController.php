@@ -53,7 +53,6 @@ class MakePaymentController extends Controller
                 'max_limit' => getAmount($data->max_limit, 2),
                 'reward_rate' => getAmount($reward_setting->reward_rate,2),
                 'daily_limit'       => getAmount($data->daily_limit,get_wallet_precision()),
-                'monthly_limit'     => getAmount($data->monthly_limit,get_wallet_precision()),
             ];
         })->first();
         $transactions = Transaction::auth()->makePayment()->latest()->take(10)->get()->map(function ($item) {

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Helpers\Api\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\PushNotificationHelper;
+use App\Models\Admin\SetupKyc;
 use App\Models\Merchants\MerchantNotification;
 use App\Models\Merchants\MerchantWallet;
 use Illuminate\Support\Facades\Hash;
@@ -84,7 +85,7 @@ class UserController extends Controller
                         'id' => @$item->id,
                         'type' =>$item->attribute,
                         'trx' => @$item->trx_id,
-                        'transaction_type' => $item->type,
+                        'transaction_type' => __('Received Funds'),
                         'request_amount' => getAmount(@$item->request_amount,2).' '.get_default_currency_code() ,
                         'payable' => getAmount(@$item->payable,2).' '.get_default_currency_code(),
                         'status' => @$item->stringStatus->value ,
@@ -97,7 +98,7 @@ class UserController extends Controller
                         'id' => @$item->id,
                         'type' =>$item->attribute,
                         'trx' => @$item->trx_id,
-                        'transaction_type' => $item->type,
+                        'transaction_type' => __('Received Funds'),
                         'request_amount' => getAmount(@$item->request_amount,2).' '.get_default_currency_code() ,
                         'payable' => getAmount(@$item->payable,2).' '.get_default_currency_code(),
                         'status' => @$item->stringStatus->value ,
@@ -167,10 +168,12 @@ class UserController extends Controller
     }
     public function profile(){
         $user = auth()->user();
+        $kyc_data = $user->kyc->data ?? [];
         $data =[
             'default_image'    => "public/backend/images/default/profile-default.webp",
             "image_path"  =>  "public/frontend/merchant",
             'merchant'         =>   $user,
+            'kyc_data'         =>   $kyc_data
         ];
         $message =  ['success'=>[__('Merchant Profile')]];
         return Helpers::success($data,$message);

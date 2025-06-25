@@ -92,8 +92,9 @@ class LoginController extends Controller
             'country'       => 'required|string|max:150',
             'city'          => 'required|string|max:150',
             'phone_code'    => 'required|string|max:10',
-            'phone'         => 'required|string|max:20',
+            'phone'         => 'required|string|max:10',
             'zip_code'      => 'required|string|max:8',
+            'address'       => "nullable|string|max:250",
             'agree'         =>  $agree,
 
         ]);
@@ -125,7 +126,8 @@ class LoginController extends Controller
         }
 
         $userName = make_username($data['firstname'],$data['lastname'], "merchants");
-        $check_user_name = Merchant::where('username',$userName)->first();
+        $update_username = $userName. "_qpm";
+        $check_user_name = Merchant::where('username', $update_username)->first();
         if($check_user_name){
             $userName = $userName.'-'.rand(123,456);
         }

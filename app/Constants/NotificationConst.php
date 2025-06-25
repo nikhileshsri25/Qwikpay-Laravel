@@ -6,6 +6,7 @@ class NotificationConst {
     const SIDE_NAV          = "SIDE_NAV";
     const LOGIN             = "LOGGED_IN";
     const BALANCE_UPDATE    = "BALANCE_UPDATE";
+    const POINT_UPDATE      = "POINT_UPDATE";
     const BALANCE_ADDED     = "BALANCE_ADDED";
     const ADD_MONEY         = "ADD-MONEY";
     const MONEY_OUT         = "WITHDRAW";

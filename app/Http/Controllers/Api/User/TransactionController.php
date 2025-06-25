@@ -8,6 +8,7 @@ use App\Constants\PaymentGatewayConst;
 use App\Http\Helpers\Api\Helpers;
 use App\Http\Resources\User\AddMoneyLogs;
 use App\Http\Resources\User\AddSubBalanceLogs;
+use App\Http\Resources\User\AddSubPointLogs;
 use App\Http\Resources\User\AgentMoneyOutLogs;
 use App\Http\Resources\User\BillPayLogs;
 use App\Http\Resources\User\GiftCardLogs;
@@ -73,6 +74,7 @@ class TransactionController extends Controller
         $make_payment       = Transaction::auth()->makePayment()->orderByDesc("id")->get();
         $giftCards          = Transaction::auth()->giftCards()->orderByDesc("id")->get();
         $addSubBalance      = Transaction::auth()->addSubBalance()->orderByDesc("id")->get();
+        $addSubBalance      = Transaction::auth()->addSubPoint()->orderByDesc("id")->get();
 
 
         $transactions = [
@@ -92,6 +94,7 @@ class TransactionController extends Controller
             'make_payment'      => MakePaymentLogs::collection($make_payment),
             'gift_cards'        => GiftCardLogs::collection($giftCards),
             'add_sub_balance'   => AddSubBalanceLogs::collection($addSubBalance),
+            'add_sub_point'     => AddSubPointLogs::collection($addSubBalance),
         ];
         $transactions = (object)$transactions;
 
@@ -112,6 +115,7 @@ class TransactionController extends Controller
             'make_payment'      => PaymentGatewayConst::TYPEMAKEPAYMENT,
             'gift_cards'        => PaymentGatewayConst::GIFTCARD,
             'add_sub_balance'   => PaymentGatewayConst::TYPEADDSUBTRACTBALANCE,
+            'add_sub_point'     => PaymentGatewayConst::TYPEADDSUBTRACTPOINT,
 
         ];
         $transaction_types = (object)$transaction_types;

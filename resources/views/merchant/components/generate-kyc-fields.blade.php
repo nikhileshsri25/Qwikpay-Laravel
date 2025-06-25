@@ -32,6 +32,7 @@
                     'name'      => $item->name,
                     'type'      => $item->type,
                     'value'     => old($item->name),
+                    'placeholder' => 'Enter ' . $item->label
                 ])
             </div>
         @elseif ($item->type == 'number')
@@ -39,10 +40,12 @@
                 @include('admin.components.form.input', [
                     'label' => __($item->label),
                     'name' => $item->name,
-                    'type' => $item->type,
+                    'type' => 'text',
                     'value' => old($item->name),
-                    'max' => $item->validation->max ?? "11",
-                    'min' => $item->validation->min ?? "9",
+                    'class' => 'number-input',
+                    'placeholder' => 'Enter ' . $item->label,
+                    'maxlength' => $item->validation->max ?? "11",
+                    'minlength' => $item->validation->min ?? "9",
                 ])
             </div>
         @elseif ($item->type == "textarea")
@@ -51,6 +54,7 @@
                     'label'     => $item->label,
                     'name'      => $item->name,
                     'value'     => old($item->name),
+                    'placeholder' => 'Enter ' . $item->label
                 ])
             </div>-
         @endif

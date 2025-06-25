@@ -59,11 +59,11 @@ class MerchantBankInfoController extends Controller
 
     public function update(Request $request){
         $validator = Validator::make($request->all(), [
-            'id'                    => 'required|integer|exists:bank_infos,id',
+            'id'                    => 'required|integer|exists:merchant_bank_infos,id',
             'bank_name'             => 'required|string',
             'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
+            'bsb_number'           => 'required|string|confirmed|size:7',
+            'account_number'        => 'required|string|confirmed',
             'payid'                 => 'nullable|string'
         ]);
 
@@ -93,7 +93,7 @@ class MerchantBankInfoController extends Controller
 
     public function delete(Request $request){
         $validator = Validator::make($request->all(), [
-            'id'                    => 'required|integer|exists:bank_infos,id'
+            'id'                    => 'required|integer|exists:merchant_bank_infos,id',
         ]);
 
         if ($validator->fails()) {
