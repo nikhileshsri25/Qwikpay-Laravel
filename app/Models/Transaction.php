@@ -197,6 +197,9 @@ class Transaction extends Model
     public function scopeAddSubBalance($query) {
         return $query->where("type",PaymentGatewayConst::TYPEADDSUBTRACTBALANCE);
     }
+    public function scopeAddSubPoint($query) {
+        return $query->where("type",PaymentGatewayConst::TYPEADDSUBTRACTPOINT);
+    }
     public function scopeRequestMoney($query) {
         return $query->where("type",PaymentGatewayConst::REQUESTMONEY);
     }

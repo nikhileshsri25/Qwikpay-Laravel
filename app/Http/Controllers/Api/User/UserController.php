@@ -268,6 +268,19 @@ class UserController extends Controller
 
                 ];
 
+            }elseif($item->type == payment_gateway_const()::TYPEADDSUBTRACTPOINT){
+                return[
+                    'id' => $item->id,
+                    'type' =>$item->attribute,
+                    'trx' => $item->trx_id,
+                    'transaction_type' => $item->type,
+                    'request_amount' =>  get_transaction_numeric_attribute($item->attribute).getAmount($item->request_amount,2) ,
+                    'remark' => $item->remark??"",
+                    'status' => $item->stringStatus->value ,
+                    'date_time' => $item->created_at ,
+
+                ];
+
             }elseif($item->type == payment_gateway_const()::TYPEPAYLINK){
                 return[
                     'id' => $item->id,

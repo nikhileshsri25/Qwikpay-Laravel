@@ -61,7 +61,10 @@
 
                                     <label>{{ __("Amount") }}<span>*</span></label>
                                     <div class="input-group">
-                                        <input type="text" class="form--control" required placeholder="{{__('enter Amount')}}" name="amount" value="{{ old("amount") }}" maxlength="7">
+                                        <input type="text" class="form--control" required placeholder="{{__('enter Amount')}}" name="amount" value="{{ old("amount") }}" maxlength="7"
+                                        pattern="^\d+(\.\d{0,2})?$"
+                                        inputmode="decimal"
+                                        oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^(\d+(\.\d{0,2})?).*$/, '$1');">
                                         <span class="wallet-info">{{ get_default_currency_code() }}</span>
                                     </div>
                                     <code class="d-block mt-10 text-end text--dark fw-bold balance-show">{{ __("Available Balance") }} {{ authWalletBalance() }} {{ get_default_currency_code() }}</code>

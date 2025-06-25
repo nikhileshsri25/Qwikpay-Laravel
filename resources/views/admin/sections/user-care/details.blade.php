@@ -79,6 +79,23 @@
                 <div class="dashbord-item">
                     <div class="dashboard-content">
                         <div class="left">
+                            <h6 class="title">{{ __("Total Reward Point") }}</h6>
+                            <div class="user-info">
+                                <h2 class="user-count">{{ get_amount($data['reward_point']) }}</h2>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <div class="dashboard-icon">
+                                <i class="las la-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xxxl-4 col-xxl-4 col-xl-4 col-lg-6 col-md-6 col-sm-12 mb-15">
+                <div class="dashbord-item">
+                    <div class="dashboard-content">
+                        <div class="left">
                             <h6 class="title">{{ __("Total Transactions") }}</h6>
                             <div class="user-info">
                                 <h2 class="user-count">{{ get_amount($data['total_transaction'], get_default_currency_code()) }}</h2>
@@ -113,6 +130,15 @@
                                     'text'          => __("Add/Subtract Balance"),
                                     'icon'          => "las la-wallet me-1",
                                     'permission'    => "admin.users.wallet.balance.update",
+                                ])
+                            </div>
+                            <div class="user-action-btn">
+                                @include('admin.components.button.custom',[
+                                    'type'          => "button",
+                                    'class'         => "reward-point-update-btn bg--danger one",
+                                    'text'          => __("Add/Subtract Point"),
+                                    'icon'          => "las la-wallet me-1",
+                                    'permission'    => "admin.users.reward.point.update",
                                 ])
                             </div>
                             <div class="user-action-btn">
@@ -364,6 +390,55 @@
           </div>
       </div>
     @endif
+     @if (admin_permission_by_name("admin.users.reward.point.update"))
+      <div id="reward-point-update-modal" class="mfp-hide large">
+          <div class="modal-data">
+              <div class="modal-header px-0">
+                  <h5 class="modal-title">{{ __("Add/Subtract Point") }}</h5>
+              </div>
+              <div class="modal-form-data">
+                  <form class="modal-form" method="POST" action="{{ setRoute('admin.users.reward.point.update',$user->username) }}" enctype="multipart/form-data">
+                      @csrf
+                      <div class="row mb-10-none">
+                          <div class="col-xl-12 col-lg-12 form-group">
+                              <label for="balance">{{__("type")}}<span>*</span></label>
+                              <select name="type" id="balance" class="form--control nice-select">
+                                  <option disabled selected>{{ __("Select Type") }}</option>
+                                  <option value="add">{{ __("Point Add") }}</option>
+                                  <option value="subtract">{{ __("Point Subtract") }}</option>
+                              </select>
+                          </div>
+                          <div class="col-xl-12 col-lg-12 form-group">
+                              @include('admin.components.form.input',[
+                                  'label'         => __("Amount"),
+                                  'label_after'   => "<span>*</span>",
+                                  'type'          => 'text',
+                                  'name'          => 'amount',
+                                  'attribute'     => 'step="any"',
+                                  'value'         => old("amount"),
+                                  'placeholder'   =>  __("Write Here.."),
+                                  'class'           =>  "number-input",
+                              ])
+                          </div>
+                          <div class="col-xl-12 col-lg-12 form-group">
+                              @include('admin.components.form.input',[
+                                  'label'         => __("remark"),
+                                  'label_after'   => "<span>*</span>",
+                                  'name'          => "remark",
+                                  'value'         => old("remark"),
+                                  'placeholder'   =>  __("Write Here.."),
+                              ])
+                          </div>
+                          <div class="col-xl-12 col-lg-12 form-group d-flex align-items-center justify-content-between mt-4">
+                              <button type="button" class="btn btn--danger modal-close">{{ __("closeS") }}</button>
+                              <button type="submit" class="btn btn--base">{{__("action")}}</button>
+                          </div>
+                      </div>
+                  </form>
+              </div>
+          </div>
+      </div>
+    @endif
 @endsection
 
 @push('script')
@@ -396,5 +471,8 @@
         $(".wallet-balance-update-btn").click(function(){
             openModalBySelector("#wallet-balance-update-modal");
         });
+        $(".reward-point-update-btn").click(function () {
+            openModalBySelector("#reward-point-update-modal");
+        })
     </script>
 @endpush

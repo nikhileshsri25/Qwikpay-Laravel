@@ -23,6 +23,7 @@ use App\Models\PaymentLink;
 use App\Models\TemporaryData;
 use App\Models\User;
 use App\Notifications\Admin\ActivityNotification;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ class SiteController extends Controller
 {
     public function home()
     {
+        // dd(Carbon::now()->format('Y-m-d H:i:s'));
         $basic_settings = BasicSettings::first();
         $page_title = $basic_settings->site_title ?? "Home";
         $app_urls = AppSettings::first();

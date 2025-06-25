@@ -335,6 +335,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('kyc/reject/{username}','kycReject')->name('kyc.reject');
         Route::post('search','search')->name('search');
         Route::post('wallet/balance/update/{username}','walletBalanceUpdate')->name('wallet.balance.update');
+        Route::post('reward/point/update/{username}','rewardPointUpdate')->name('reward.point.update');
     });
     // Merchant Care Section
     Route::controller(MerchantCareController::class)->prefix('merchants')->name('merchants.')->group(function () {

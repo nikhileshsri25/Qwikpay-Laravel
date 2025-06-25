@@ -34,6 +34,10 @@
                                 <h4 class="title">
                                     {{ __('Balance Update From Admin') }}{{ __(' (' . $item->creator_wallet->currency->code . ')') }}
                                 </h4>
+                            @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTPOINT)
+                                <h4 class="title">
+                                    {{ __('Point Update From Admin') }}
+                                </h4>
                             @elseif ($item->type == payment_gateway_const()::TYPETRANSFERMONEY)
                                 @if ($item->isAuthUser())
                                     @if ($item->attribute == payment_gateway_const()::SEND)
@@ -157,7 +161,12 @@
                             {{ get_transaction_numeric_attribute($item->attribute) }}{{ get_amount($item->request_amount, $item->user_wallet->currency->code) }}
                         </h4>
                         <h6 class="exchange-money">
-                            {{ get_amount($item->available_balance, $item->user_wallet->currency->code) }}</h6>
+                            {{ get_amount($item->available_balance, $item->user_wallet->currency->code) }}
+                        </h6>
+                    @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTPOINT)
+                        <h4 class="main-money text--base">
+                            {{ get_transaction_numeric_attribute($item->attribute) }}{{ get_amount($item->request_amount) }}
+                        </h4>
                     @elseif ($item->type == payment_gateway_const()::TYPETRANSFERMONEY)
                         @if ($item->attribute == payment_gateway_const()::SEND)
                             <h6 class="exchange-money text--warning ">
@@ -275,55 +284,56 @@
                                         @if ($item->type != payment_gateway_const()::AGENTMONEYOUT)
                                             @if ($item->type != payment_gateway_const()::MONEYIN)
                                                 @if ($item->type != payment_gateway_const()::TYPEADDMONEY)
-                                                    <div class="preview-list-item">
-
-                                                        <div class="preview-list-left">
-                                                            <div class="preview-list-user-wrapper">
-                                                                <div class="preview-list-user-icon">
-                                                                    <i class="las la-exchange-alt"></i>
-                                                                </div>
-                                                                <div class="preview-list-user-content">
-                                                                    <span>{{ __('Exchange Rate') }}</span>
+                                                    @if ($item->type != payment_gateway_const()::TYPEADDSUBTRACTPOINT)
+                                                        <div class="preview-list-item">
+                                                            <div class="preview-list-left">
+                                                                <div class="preview-list-user-wrapper">
+                                                                    <div class="preview-list-user-icon">
+                                                                        <i class="las la-exchange-alt"></i>
+                                                                    </div>
+                                                                    <div class="preview-list-user-content">
+                                                                        <span>{{ __('Exchange Rate') }}</span>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
 
-                                                        <div class="preview-list-right">
-                                                            {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                            <span>1 {{ get_default_currency_code() }} = {{ get_amount(@$item->currency->rate??1,$item->currency->currency_code??get_default_currency_code(),4) }}</span> --}}
-                                                            @if ($item->type == payment_gateway_const()::SENDREMITTANCE)
-                                                                <span>1 {{ get_default_currency_code() }} =
-                                                                    {{ get_amount($item->details->to_country->rate, $item->details->to_country->code) }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
-                                                                <span>1 {{ get_default_currency_code() }} =
-                                                                    {{ get_amount(@$item->currency->rate ?? 1, $item->currency->currency_code ?? get_default_currency_code()) }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
-                                                                <span>1 {{ $item->user_wallet->currency->code }} =
-                                                                    {{ get_amount($item->details->exchange_rate, $item->details->exchange_currency) }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
-                                                                <span>1 {{ get_default_currency_code() }} =
-                                                                    {{ get_amount($item->user_wallet->currency->rate, $item->user_wallet->currency->code) }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::TYPEPAYLINK)
-                                                                @if ($item->attribute == payment_gateway_const()::RECEIVED)
-                                                                    <span>1
-                                                                        {{ @$item->details->charge_calculation->receiver_currency_code }}
-                                                                        =
-                                                                        {{ get_amount(@$item->details->charge_calculation->exchange_rate, @$item->details->charge_calculation->sender_cur_code) }}</span>
-                                                                @else
-                                                                    <span>1
-                                                                        {{ @$item->details->charge_calculation->sender_cur_code }}
-                                                                        =
-                                                                        {{ get_amount(@$item->details->charge_calculation->exchange_rate, @$item->details->charge_calculation->receiver_currency_code) }}</span>
+                                                            <div class="preview-list-right">
+                                                                {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                                <span>1 {{ get_default_currency_code() }} = {{ get_amount(@$item->currency->rate??1,$item->currency->currency_code??get_default_currency_code(),4) }}</span> --}}
+                                                                @if ($item->type == payment_gateway_const()::SENDREMITTANCE)
+                                                                    <span>1 {{ get_default_currency_code() }} =
+                                                                        {{ get_amount($item->details->to_country->rate, $item->details->to_country->code) }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
+                                                                    <span>1 {{ get_default_currency_code() }} =
+                                                                        {{ get_amount(@$item->currency->rate ?? 1, $item->currency->currency_code ?? get_default_currency_code()) }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
+                                                                    <span>1 {{ $item->user_wallet->currency->code }} =
+                                                                        {{ get_amount($item->details->exchange_rate, $item->details->exchange_currency) }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                                    <span>1 {{ get_default_currency_code() }} =
+                                                                        {{ get_amount($item->user_wallet->currency->rate, $item->user_wallet->currency->code) }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::TYPEPAYLINK)
+                                                                    @if ($item->attribute == payment_gateway_const()::RECEIVED)
+                                                                        <span>1
+                                                                            {{ @$item->details->charge_calculation->receiver_currency_code }}
+                                                                            =
+                                                                            {{ get_amount(@$item->details->charge_calculation->exchange_rate, @$item->details->charge_calculation->sender_cur_code) }}</span>
+                                                                    @else
+                                                                        <span>1
+                                                                            {{ @$item->details->charge_calculation->sender_cur_code }}
+                                                                            =
+                                                                            {{ get_amount(@$item->details->charge_calculation->exchange_rate, @$item->details->charge_calculation->receiver_currency_code) }}</span>
+                                                                    @endif
+                                                                @elseif ($item->type == payment_gateway_const()::BILLPAY)
+                                                                    <span>{{ billPayExchangeRate($item)['exchange_info'] }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
+                                                                    <span>{{ topUpExchangeRate($item)['exchange_info'] }}</span>
+                                                                @elseif ($item->type == payment_gateway_const()::GIFTCARD)
+                                                                    <span>{{ get_amount(1, $item->details->charge_info->card_currency) . ' = ' . get_amount($item->details->card_info->exchange_rate, $item->details->card_info->user_wallet_currency) }}</span>
                                                                 @endif
-                                                            @elseif ($item->type == payment_gateway_const()::BILLPAY)
-                                                                <span>{{ billPayExchangeRate($item)['exchange_info'] }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
-                                                                <span>{{ topUpExchangeRate($item)['exchange_info'] }}</span>
-                                                            @elseif ($item->type == payment_gateway_const()::GIFTCARD)
-                                                                <span>{{ get_amount(1, $item->details->charge_info->card_currency) . ' = ' . get_amount($item->details->card_info->exchange_rate, $item->details->card_info->user_wallet_currency) }}</span>
-                                                            @endif
+                                                            </div>
                                                         </div>
-                                                    </div>
+                                                    @endif
                                                 @endif
                                             @endif
                                         @endif
@@ -504,42 +514,44 @@
                                 @if ($item->type != payment_gateway_const()::AGENTMONEYOUT)
                                     @if ($item->type != payment_gateway_const()::MONEYIN)
                                         @if ($item->type != payment_gateway_const()::TYPEADDMONEY)
-                                            <div class="preview-list-item">
-                                                <div class="preview-list-left">
-                                                    <div class="preview-list-user-wrapper">
-                                                        <div class="preview-list-user-icon">
-                                                            <i class="las la-battery-half"></i>
-                                                        </div>
-                                                        <div class="preview-list-user-content">
-                                                            <span>{{ __('fees And Charges') }}</span>
+                                            @if($item->type != payment_gateway_const()::TYPEADDSUBTRACTPOINT)
+                                                <div class="preview-list-item">
+                                                    <div class="preview-list-left">
+                                                        <div class="preview-list-user-wrapper">
+                                                            <div class="preview-list-user-icon">
+                                                                <i class="las la-battery-half"></i>
+                                                            </div>
+                                                            <div class="preview-list-user-content">
+                                                                <span>{{ __('fees And Charges') }}</span>
+                                                            </div>
                                                         </div>
                                                     </div>
+                                                    <div class="preview-list-right">
+                                                        {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                                    <span>{{ get_amount($item->charge->total_charge??0,$item->currency->currency_code??get_default_currency_code(),8) }}</span> --}}
+                                                        @if ($item->type == payment_gateway_const()::TYPEMONEYOUT)
+                                                            <span>{{ get_amount($item->charge->total_charge ?? 0, $item->currency->currency_code ?? (get_default_currency_code() ?? 0)) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::SENDREMITTANCE)
+                                                            <span>{{ get_amount($item->charge->total_charge, get_default_currency_code()) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::BILLPAY)
+                                                            <span>{{ get_amount($item->charge->total_charge, billPayCurrency($item)['wallet_currency']) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
+                                                            <span>{{ get_amount($item->charge->total_charge, topUpCurrency($item)['wallet_currency']) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
+                                                            <span>{{ get_amount($item->charge->total_charge, get_default_currency_code()) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
+                                                            <span>{{ get_amount($item->details->total_charge, $item->user_wallet->currency->code) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                            <span>{{ get_amount($item->charge->total_charge, $item->user_wallet->currency->code) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::TYPEPAYLINK)
+                                                            <span
+                                                                class="text--danger">{{ get_amount(@$item->details->charge_calculation->conversion_charge ?? 0, $item->details->charge_calculation->receiver_currency_code, 4) }}</span>
+                                                        @elseif ($item->type == payment_gateway_const()::GIFTCARD)
+                                                            <span>{{ get_amount($item->charge->total_charge, $item->details->card_info->user_wallet_currency) }}</span>
+                                                        @endif
+                                                    </div>
                                                 </div>
-                                                <div class="preview-list-right">
-                                                    {{-- @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                                <span>{{ get_amount($item->charge->total_charge??0,$item->currency->currency_code??get_default_currency_code(),8) }}</span> --}}
-                                                    @if ($item->type == payment_gateway_const()::TYPEMONEYOUT)
-                                                        <span>{{ get_amount($item->charge->total_charge ?? 0, $item->currency->currency_code ?? (get_default_currency_code() ?? 0)) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::SENDREMITTANCE)
-                                                        <span>{{ get_amount($item->charge->total_charge, get_default_currency_code()) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::BILLPAY)
-                                                        <span>{{ get_amount($item->charge->total_charge, billPayCurrency($item)['wallet_currency']) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
-                                                        <span>{{ get_amount($item->charge->total_charge, topUpCurrency($item)['wallet_currency']) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
-                                                        <span>{{ get_amount($item->charge->total_charge, get_default_currency_code()) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
-                                                        <span>{{ get_amount($item->details->total_charge, $item->user_wallet->currency->code) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
-                                                        <span>{{ get_amount($item->charge->total_charge, $item->user_wallet->currency->code) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::TYPEPAYLINK)
-                                                        <span
-                                                            class="text--danger">{{ get_amount(@$item->details->charge_calculation->conversion_charge ?? 0, $item->details->charge_calculation->receiver_currency_code, 4) }}</span>
-                                                    @elseif ($item->type == payment_gateway_const()::GIFTCARD)
-                                                        <span>{{ get_amount($item->charge->total_charge, $item->details->card_info->user_wallet_currency) }}</span>
-                                                    @endif
-                                                </div>
-                                            </div>
+                                            @endif
                                         @endif
                                     @endif
                                 @endif
@@ -555,63 +567,65 @@
                                             @if ($item->type != payment_gateway_const()::AGENTMONEYOUT)
                                                 @if ($item->type != payment_gateway_const()::MONEYIN)
                                                     @if ($item->type != payment_gateway_const()::GIFTCARD)
-                                                        <div class="preview-list-item">
-                                                            <div class="preview-list-left">
-                                                                <div class="preview-list-user-wrapper">
-                                                                    <div class="preview-list-user-icon">
-                                                                        <i class="lab la-get-pocket"></i>
-                                                                    </div>
-                                                                    <div class="preview-list-user-content">
-                                                                        @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                                                                            <span>{{ __('Current Balance') }}</span>
-                                                                        @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
-                                                                            <span>{{ __('Conversion Amount') }}</span>
-                                                                        @elseif ($item->type == payment_gateway_const()::BILLPAY)
-                                                                            <span>{{ __('Payable Amount') }}</span>
-                                                                        @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
-                                                                            <span>{{ __('Payable Amount') }}</span>
-                                                                        @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
-                                                                            <span>{{ __('Total Payable') }}</span>
-                                                                        @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
-                                                                            @if ($item->attribute == payment_gateway_const()::SEND)
-                                                                                <span>{{ __('Total Deducted') }}</span>
-                                                                            @else
-                                                                                <span>{{ __('total Received') }}</span>
+                                                        @if($item->type != payment_gateway_const()::TYPEADDSUBTRACTPOINT)
+                                                            <div class="preview-list-item">
+                                                                <div class="preview-list-left">
+                                                                    <div class="preview-list-user-wrapper">
+                                                                        <div class="preview-list-user-icon">
+                                                                            <i class="lab la-get-pocket"></i>
+                                                                        </div>
+                                                                        <div class="preview-list-user-content">
+                                                                            @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                                                                                <span>{{ __('Current Balance') }}</span>
+                                                                            @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
+                                                                                <span>{{ __('Conversion Amount') }}</span>
+                                                                            @elseif ($item->type == payment_gateway_const()::BILLPAY)
+                                                                                <span>{{ __('Payable Amount') }}</span>
+                                                                            @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
+                                                                                <span>{{ __('Payable Amount') }}</span>
+                                                                            @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
+                                                                                <span>{{ __('Total Payable') }}</span>
+                                                                            @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                                                @if ($item->attribute == payment_gateway_const()::SEND)
+                                                                                    <span>{{ __('Total Deducted') }}</span>
+                                                                                @else
+                                                                                    <span>{{ __('total Received') }}</span>
+                                                                                @endif
+                                                                            @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
+                                                                                <span>{{ __('card Amount') }}</span>
                                                                             @endif
-                                                                        @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
-                                                                            <span>{{ __('card Amount') }}</span>
-                                                                        @endif
+                                                                        </div>
                                                                     </div>
                                                                 </div>
+                                                                <div class="preview-list-right">
+                                                                    @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
+                                                                        <span
+                                                                            class="text-danger">{{ get_amount($item->available_balance, get_default_currency_code()) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
+                                                                        @php
+                                                                            $conversionAmount =
+                                                                                $item->request_amount *
+                                                                                    $item->currency->rate ??
+                                                                                1;
+                                                                        @endphp
+                                                                        <span>{{ get_amount($conversionAmount, $item->currency->currency_code ?? get_default_currency_code()) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::BILLPAY)
+                                                                        <span
+                                                                            class="fw-bold">{{ get_amount($item->payable, get_default_currency_code()) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
+                                                                        <span
+                                                                            class="fw-bold">{{ get_amount($item->payable, get_default_currency_code()) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
+                                                                        <span class="fw-bold">
+                                                                            {{ get_amount(@$item->details->card_info->amount ?? @$item->details->card_info->balance, get_default_currency_code()) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
+                                                                        <span>{{ get_amount($item->payable, $item->user_wallet->currency->code) }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                                        <span>{{ get_amount($item->payable, $item->user_wallet->currency->code) }}</span>
+                                                                    @endif
+                                                                </div>
                                                             </div>
-                                                            <div class="preview-list-right">
-                                                                @if ($item->type == payment_gateway_const()::TYPEADDMONEY)
-                                                                    <span
-                                                                        class="text-danger">{{ get_amount($item->available_balance, get_default_currency_code()) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::TYPEMONEYOUT)
-                                                                    @php
-                                                                        $conversionAmount =
-                                                                            $item->request_amount *
-                                                                                $item->currency->rate ??
-                                                                            1;
-                                                                    @endphp
-                                                                    <span>{{ get_amount($conversionAmount, $item->currency->currency_code ?? get_default_currency_code()) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::BILLPAY)
-                                                                    <span
-                                                                        class="fw-bold">{{ get_amount($item->payable, get_default_currency_code()) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::MOBILETOPUP)
-                                                                    <span
-                                                                        class="fw-bold">{{ get_amount($item->payable, get_default_currency_code()) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::VIRTUALCARD)
-                                                                    <span class="fw-bold">
-                                                                        {{ get_amount(@$item->details->card_info->amount ?? @$item->details->card_info->balance, get_default_currency_code()) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
-                                                                    <span>{{ get_amount($item->payable, $item->user_wallet->currency->code) }}</span>
-                                                                @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
-                                                                    <span>{{ get_amount($item->payable, $item->user_wallet->currency->code) }}</span>
-                                                                @endif
-                                                            </div>
-                                                        </div>
+                                                        @endif
                                                     @endif
                                                 @endif
                                             @endif
@@ -649,6 +663,8 @@
                                                                     @elseif ($item->type == payment_gateway_const()::TYPEMONEYEXCHANGE)
                                                                         <span>{{ __('Exchange Amount') }}</span>
                                                                     @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                                        <span>{{ __('remark') }}</span>
+                                                                    @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTPOINT)
                                                                         <span>{{ __('remark') }}</span>
                                                                     @endif
                                                                 </div>
@@ -694,6 +710,8 @@
                                                                 <span
                                                                     class="text--warning">{{ get_amount($item->details->exchange_amount, $item->details->exchange_currency) }}</span>
                                                             @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTBALANCE)
+                                                                <span class="text--warning">{{ $item->remark }}</span>
+                                                            @elseif ($item->type == payment_gateway_const()::TYPEADDSUBTRACTPOINT)
                                                                 <span class="text--warning">{{ $item->remark }}</span>
                                                             @endif
                                                         </div>
@@ -895,7 +913,8 @@
                             </div>
 
                             <div class="preview-list-right">
-                                <span class="text-base fw-bold"> {{ number_format(@$item->details->recipient_amount, 2) }}
+                                <span class="text-base fw-bold">
+                                    {{ number_format(@$item->details->recipient_amount, 2) }}
                                     {{ $item->details->to_country->code }}</span>
                             </div>
                         </div>

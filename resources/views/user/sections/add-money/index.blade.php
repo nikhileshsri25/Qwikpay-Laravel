@@ -54,7 +54,10 @@
                                         <div class="input-group">
                                             <input type="text" class="form--control number-input"
                                                 placeholder="{{ __('enter Amount') }}" required name="amount"
-                                                value="{{ old('amount') }}" maxlength="7">
+                                                value="{{ old('amount') }}" maxlength="10"
+                                                pattern="^\d{0,7}(\.\d{0,2})?$"
+                                                inputmode="decimal"
+                                                oninput="this.value = this.value.replace(/^(\d{0,7})(\.\d{0,2})?.*$/, function(_, int, dec){ return int + (dec || ''); });">
                                             <span class="wallet-info">{{ get_default_currency_code() }}</span>
                                         </div>
                                         <code
