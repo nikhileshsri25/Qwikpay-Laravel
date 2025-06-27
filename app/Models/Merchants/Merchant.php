@@ -116,6 +116,10 @@ class Merchant extends Authenticatable
     {
         return $this->hasMany(MerchantWallet::class);
     }
+    public function wallet()
+    {
+        return $this->hasOne(MerchantWallet::class,'merchant_id');
+    }
     public function sandboxWallets() {
         return $this->hasMany(SandboxWallet::class,'merchant_id','id');
     }

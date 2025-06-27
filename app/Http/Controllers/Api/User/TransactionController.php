@@ -74,7 +74,7 @@ class TransactionController extends Controller
         $make_payment       = Transaction::auth()->makePayment()->orderByDesc("id")->get();
         $giftCards          = Transaction::auth()->giftCards()->orderByDesc("id")->get();
         $addSubBalance      = Transaction::auth()->addSubBalance()->orderByDesc("id")->get();
-        $addSubBalance      = Transaction::auth()->addSubPoint()->orderByDesc("id")->get();
+        $addSubPoint      = Transaction::auth()->addSubPoint()->orderByDesc("id")->get();
 
 
         $transactions = [
@@ -94,7 +94,7 @@ class TransactionController extends Controller
             'make_payment'      => MakePaymentLogs::collection($make_payment),
             'gift_cards'        => GiftCardLogs::collection($giftCards),
             'add_sub_balance'   => AddSubBalanceLogs::collection($addSubBalance),
-            'add_sub_point'     => AddSubPointLogs::collection($addSubBalance),
+            'add_sub_point'     => AddSubPointLogs::collection($addSubPoint),
         ];
         $transactions = (object)$transactions;
 

@@ -121,6 +121,7 @@ class MakePaymentController extends Controller
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
             ]);
+
             if ($sender) {
                 $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver, $reward_point);
             }
@@ -166,12 +167,12 @@ class MakePaymentController extends Controller
                     //Error Handle
                 }
                 $this->adminNotification($trx_id, $total_charge, $amount, $payable, $user, $receiver);
-
                 return redirect()->route("user.make.payment.index")->with(['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]]);
             }
         } catch (Exception $e) {
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
+        return back()->with(['error' => [__('Make Payment is waiting for fraud check approval.')]]);
     }
 
 
@@ -223,7 +224,7 @@ class MakePaymentController extends Controller
                     'remark' => 'Transaction is waiting, due to fraud net risk score',
                     'details' => $update_data
                 ]);
-
+                $this->updateSenderWalletBalance($authWallet, $afterCharge);
                 $transaction->user->update([
                     'fraud_status' => true,
                     'fraud_remarks' => 'High risk transaction detected by fraud monitoring system.'
@@ -330,8 +331,8 @@ class MakePaymentController extends Controller
         try {
             DB::table('transaction_charges')->insert([
                 'transaction_id'    => $id,
-                'percent_charge'    => $percent_charge,
-                'fixed_charge'      => $fixedCharge,
+                'percent_charge'    => 0,
+                'fixed_charge'      => 0,
                 'total_charge'      => 0,
                 'created_at'        => now(),
             ]);

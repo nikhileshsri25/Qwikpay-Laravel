@@ -1190,6 +1190,16 @@ function system_super_admin()
     })->exists()) return true;
     return false;
 }
+function get_super_admin()
+{
+    $super_admin_const = AdminRoleConst::SUPER_ADMIN;
+    $super_admin = Admin::whereHas('roles', function ($query) use ($super_admin_const) {
+        $query->whereHas('role', function ($query_role) use ($super_admin_const) {
+            $query_role->where('name', $super_admin_const);
+        });
+    })->first();
+    return $super_admin;
+}
 
 function admin_role_const()
 {

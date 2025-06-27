@@ -38,29 +38,30 @@ class MoneyOutController extends Controller
     {
         $page_title = __("Withdraw Money");
         $user_wallets = UserWallet::auth()->get();
-        $user_currencies = Currency::whereIn('id',$user_wallets->pluck('id')->toArray())->get();
+        $user_currencies = Currency::whereIn('id', $user_wallets->pluck('id')->toArray())->get();
         $payment_gateways = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::money_out_slug());
             $gateway->where('status', 1);
         })->get();
         $transactions = Transaction::auth()->moneyOut()->orderByDesc("id")->latest()->take(10)->get();
-        return view('user.sections.money-out.index',compact('page_title','payment_gateways','transactions','user_wallets'));
+        return view('user.sections.money-out.index', compact('page_title', 'payment_gateways', 'transactions', 'user_wallets'));
     }
 
-   public function paymentInsert(Request $request){
+    public function paymentInsert(Request $request)
+    {
         $request->validate([
             'amount' => 'required|numeric|gt:0',
             'gateway' => 'required'
         ]);
         $user = auth()->user();
-        if($user->fraud_status){
+        if ($user->fraud_status) {
             return back()->with(['error' => [__("Money withdrawal feature has been temporarily disabled due to suspicious activity detected on your account. Please contact support for assistance and account verification.")]]);
         }
-        $userWallet = UserWallet::where('user_id',$user->id)->where('status',1)->first();
-        $gate =PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
+        $userWallet = UserWallet::where('user_id', $user->id)->where('status', 1)->first();
+        $gate = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::money_out_slug());
             $gateway->where('status', 1);
-        })->where('alias',$request->gateway)->first();
+        })->where('alias', $request->gateway)->first();
 
         if (!$gate) {
             return back()->with(['error' => [__("Gateway is not available right now! Please contact with system administration")]]);
@@ -73,20 +74,20 @@ class MoneyOutController extends Controller
 
         $min_limit =  $gate->min_limit / $gate->rate;
         $max_limit =  $gate->max_limit / $gate->rate;
-        if($amount < $min_limit || $amount > $max_limit) {
+        if ($amount < $min_limit || $amount > $max_limit) {
             return back()->with(['error' => [__("Please follow the transaction limit")]]);
         }
 
-        try{
-            (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMONEYOUT,$userWallet->currency,$amount, $gate,PaymentGatewayConst::SEND);
-        }catch(Exception $e){
+        try {
+            (new TransactionLimit())->trxLimit('user_id', $userWallet->user->id, PaymentGatewayConst::TYPEMONEYOUT, $userWallet->currency, $amount, $gate, PaymentGatewayConst::SEND);
+        } catch (Exception $e) {
             $errorData = json_decode($e->getMessage(), true);
             return back()->with(['error' => [__($errorData['message'] ?? __("Something went wrong! Please try again."))]]);
         }
 
         //gateway charge
         $fixedCharge = $gate->fixed_charge;
-        $percent_charge =  (((($request->amount * $gate->rate)/ 100) * $gate->percent_charge));
+        $percent_charge =  (((($request->amount * $gate->rate) / 100) * $gate->percent_charge));
         $charge = $fixedCharge + $percent_charge;
         $conversion_amount = $request->amount * $gate->rate;
         $will_get = $conversion_amount -  $charge;
@@ -97,14 +98,14 @@ class MoneyOutController extends Controller
         $base_total_charge = $baseFixedCharge + $basePercent_charge;
         // $reduceAbleTotal = $amount + $base_total_charge;
         $reduceAbleTotal = $amount;
-        if( $reduceAbleTotal > $userWallet->balance){
+        if ($reduceAbleTotal > $userWallet->balance) {
             return back()->with(['error' => [__('Sorry, insufficient balance')]]);
         }
-        $data['user_id']= $user->id;
-        $data['gateway_name']= $gate->gateway->name;
-        $data['gateway_type']= $gate->gateway->type;
-        $data['wallet_id']= $userWallet->id;
-        $data['trx_id']= 'MO'.getTrxNum();
+        $data['user_id'] = $user->id;
+        $data['gateway_name'] = $gate->gateway->name;
+        $data['gateway_type'] = $gate->gateway->type;
+        $data['wallet_id'] = $userWallet->id;
+        $data['trx_id'] = 'MO' . getTrxNum();
         $data['amount'] =  $amount;
         $data['base_cur_charge'] = $base_total_charge;
         $data['base_cur_rate'] = $baseCurrency->rate;
@@ -121,176 +122,172 @@ class MoneyOutController extends Controller
 
         session()->put('moneyoutData', $data);
         return redirect()->route('user.money.out.preview');
-
-   }
-
-
-   public function preview(){
-    $moneyOutData = (object)session()->get('moneyoutData');
-    $moneyOutDataExist = session()->get('moneyoutData');
-    if($moneyOutDataExist  == null){
-        return redirect()->route('user.money.out.index');
-    }
-    $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
-    if($gateway->type == "AUTOMATIC"){
-        $page_title = "Withdraw Via ".$gateway->name;
-        if(strtolower($gateway->name) == "flutterwave"){
-            $credentials = $gateway->credentials;
-            $data = null;
-            foreach ($credentials as $object) {
-                $object = (object)$object;
-                if ($object->label === "Secret key") {
-                    $data = $object;
-                    break;
-                }
-            }
-            $countries = get_all_countries();
-            $currency =  $moneyOutData->gateway_currency;
-            $country = Collection::make($countries)->first(function ($item) use ($currency) {
-                return $item->currency_code === $currency;
-            });
-
-            $allBanks = getFlutterwaveBanks($country->iso2);
-            return view('user.sections.money-out.automatic.'.strtolower($gateway->name),compact('page_title','gateway','moneyOutData','allBanks'));
-        }else{
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
-        }
-    }else{
-        $page_title = __("Withdraw Via")." ".$gateway->name;
-        return view('user.sections.money-out.preview',compact('page_title','gateway','moneyOutData'));
-
     }
 
 
-   }
-   public function confirmMoneyOut(Request $request){
-    $basic_setting = BasicSettings::first();
-    $moneyOutData = (object)session()->get('moneyoutData');
-    $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
-    $payment_fields = $gateway->input_fields ?? [];
-
-    $validation_rules = $this->generateValidationRules($payment_fields);
-    $payment_field_validate = Validator::make($request->all(),$validation_rules)->validate();
-    $get_values = $this->placeValueWithFields($payment_fields,$payment_field_validate);
-        try{
-            //send notifications
-            $user = auth()->user();
-            $inserted_id = $this->insertRecordManual($moneyOutData,$gateway,$get_values,$reference= null,PaymentGatewayConst::STATUSPENDING);
-            $this->insertChargesManual($moneyOutData,$inserted_id);
-            $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSPENDING);
-            $this->insertDeviceManual($moneyOutData,$inserted_id);
-            session()->forget('moneyoutData');
-            try{
-                if( $basic_setting->email_notification == true){
-                    $user->notify(new WithdrawMail($user,$moneyOutData));
-                }
-            }catch(Exception $e){
-
-            }
-            return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw Money Request Send To Admin Successful')]]);
-        }catch(Exception $e) {
-            return redirect()->route("user.money.out.index")->with(['error' => [__("Something went wrong! Please try again.")]]);
+    public function preview()
+    {
+        $moneyOutData = (object)session()->get('moneyoutData');
+        $moneyOutDataExist = session()->get('moneyoutData');
+        if ($moneyOutDataExist  == null) {
+            return redirect()->route('user.money.out.index');
         }
+        $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
+        if ($gateway->type == "AUTOMATIC") {
+            $page_title = "Withdraw Via " . $gateway->name;
+            if (strtolower($gateway->name) == "flutterwave") {
+                $credentials = $gateway->credentials;
+                $data = null;
+                foreach ($credentials as $object) {
+                    $object = (object)$object;
+                    if ($object->label === "Secret key") {
+                        $data = $object;
+                        break;
+                    }
+                }
+                $countries = get_all_countries();
+                $currency =  $moneyOutData->gateway_currency;
+                $country = Collection::make($countries)->first(function ($item) use ($currency) {
+                    return $item->currency_code === $currency;
+                });
 
-   }
-   public function confirmMoneyOutAutomatic(Request $request){
-    $basic_setting = BasicSettings::first();
-    if($request->gateway_name == 'flutterwave'){
-        $request->validate([
-            'bank_name' => 'required',
-            'account_number' => 'required'
-        ]);
+                $allBanks = getFlutterwaveBanks($country->iso2);
+                return view('user.sections.money-out.automatic.' . strtolower($gateway->name), compact('page_title', 'gateway', 'moneyOutData', 'allBanks'));
+            } else {
+                return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            }
+        } else {
+            $page_title = __("Withdraw Via") . " " . $gateway->name;
+            return view('user.sections.money-out.preview', compact('page_title', 'gateway', 'moneyOutData'));
+        }
+    }
+    public function confirmMoneyOut(Request $request)
+    {
+        $basic_setting = BasicSettings::first();
         $moneyOutData = (object)session()->get('moneyoutData');
         $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
+        $payment_fields = $gateway->input_fields ?? [];
 
-        $credentials = $gateway->credentials;
-        $secret_key = getPaymentCredentials($credentials,'Secret key');
-        $base_url = getPaymentCredentials($credentials,'Base Url');
-        $callback_url = url('/').'/flutterwave/withdraw_webhooks';
-        $ch = curl_init();
-        $url =  $base_url.'/transfers';
-        $reference =  generateTransactionReference();
-        $data = [
-            "account_bank" => $request->bank_name,
-            "account_number" => $request->account_number,
-            "amount" => $moneyOutData->will_get,
-            "narration" => "Withdraw from wallet",
-            "currency" =>$moneyOutData->gateway_currency,
-            "reference" => $reference,
-            "callback_url" => $callback_url,
-            "debit_currency" => $moneyOutData->gateway_currency
-        ];
-        $headers = [
-            'Authorization: Bearer '.$secret_key,
-            'Content-Type: application/json'
-        ];
-
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        $response = curl_exec($ch);
-
-        if (curl_errno($ch)) {
-            return back()->with(['error' => [curl_error($ch)]]);
-        } else {
-            $result = json_decode($response,true);
-            if($result['status'] && $result['status'] == 'success'){
-                try{
-                    //send notifications
-                    $user = auth()->user();
-                    $inserted_id = $this->insertRecordManual($moneyOutData,$gateway,$get_values = null,$reference,PaymentGatewayConst::STATUSWAITING);
-                    $this->insertChargesAutomatic($moneyOutData,$inserted_id,);
-                    $this->adminNotification($moneyOutData,PaymentGatewayConst::STATUSSUCCESS);
-                    $this->insertDeviceManual($moneyOutData,$inserted_id);
-                    session()->forget('moneyoutData');
-                    try{
-                        if( $basic_setting->email_notification == true){
-                            $user->notify(new WithdrawMail($user,$moneyOutData));
-                        }
-                    }catch(Exception $e){}
-                    return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
-                }catch(Exception $e) {
-                    return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
-                }
-
-            }else{
-                return back()->with(['error' => [$result['message']]]);
-            }
+        $validation_rules = $this->generateValidationRules($payment_fields);
+        $payment_field_validate = Validator::make($request->all(), $validation_rules)->validate();
+        $get_values = $this->placeValueWithFields($payment_fields, $payment_field_validate);
+        try {
+            //send notifications
+            $user = auth()->user();
+            $inserted_id = $this->insertRecordManual($moneyOutData, $gateway, $get_values, $reference = null, PaymentGatewayConst::STATUSPENDING);
+            $this->insertChargesManual($moneyOutData, $inserted_id);
+            $this->insertDeviceManual($moneyOutData, $inserted_id);
+            session()->forget('moneyoutData');
+        } catch (Exception $e) {
+            return redirect()->route("user.money.out.index")->with(['error' => [__("Something went wrong! Please try again.")]]);
         }
+        try {
+            $this->adminNotification($moneyOutData, PaymentGatewayConst::STATUSPENDING);
+            if ($basic_setting->email_notification == true) {
+                $user->notify(new WithdrawMail($user, $moneyOutData));
+            }
+        } catch (Exception $e) {
+        }
+        return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw Money Request Send To Admin Successful')]]);
+    }
+    public function confirmMoneyOutAutomatic(Request $request)
+    {
+        $basic_setting = BasicSettings::first();
+        if ($request->gateway_name == 'flutterwave') {
+            $request->validate([
+                'bank_name' => 'required',
+                'account_number' => 'required'
+            ]);
+            $moneyOutData = (object)session()->get('moneyoutData');
+            $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
 
-        curl_close($ch);
+            $credentials = $gateway->credentials;
+            $secret_key = getPaymentCredentials($credentials, 'Secret key');
+            $base_url = getPaymentCredentials($credentials, 'Base Url');
+            $callback_url = url('/') . '/flutterwave/withdraw_webhooks';
+            $ch = curl_init();
+            $url =  $base_url . '/transfers';
+            $reference =  generateTransactionReference();
+            $data = [
+                "account_bank" => $request->bank_name,
+                "account_number" => $request->account_number,
+                "amount" => $moneyOutData->will_get,
+                "narration" => "Withdraw from wallet",
+                "currency" => $moneyOutData->gateway_currency,
+                "reference" => $reference,
+                "callback_url" => $callback_url,
+                "debit_currency" => $moneyOutData->gateway_currency
+            ];
+            $headers = [
+                'Authorization: Bearer ' . $secret_key,
+                'Content-Type: application/json'
+            ];
 
-    }else{
-        return back()->with(['error' => [__("Invalid request,please try again later")]]);
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+            $response = curl_exec($ch);
+
+            if (curl_errno($ch)) {
+                return back()->with(['error' => [curl_error($ch)]]);
+            } else {
+                $result = json_decode($response, true);
+                if ($result['status'] && $result['status'] == 'success') {
+                    try {
+                        //send notifications
+                        $user = auth()->user();
+                        $inserted_id = $this->insertRecordManual($moneyOutData, $gateway, $get_values = null, $reference, PaymentGatewayConst::STATUSWAITING);
+                        $this->insertChargesAutomatic($moneyOutData, $inserted_id,);
+                        $this->adminNotification($moneyOutData, PaymentGatewayConst::STATUSSUCCESS);
+                        $this->insertDeviceManual($moneyOutData, $inserted_id);
+                        session()->forget('moneyoutData');
+                        try {
+                            if ($basic_setting->email_notification == true) {
+                                $user->notify(new WithdrawMail($user, $moneyOutData));
+                            }
+                        } catch (Exception $e) {
+                        }
+                        return redirect()->route("user.money.out.index")->with(['success' => [__('Withdraw money request send successful')]]);
+                    } catch (Exception $e) {
+                        return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+                    }
+                } else {
+                    return back()->with(['error' => [$result['message']]]);
+                }
+            }
+
+            curl_close($ch);
+        } else {
+            return back()->with(['error' => [__("Invalid request,please try again later")]]);
+        }
     }
 
-
-   }
-
-   //check flutterwave banks
-    public function checkBanks(Request $request){
+    //check flutterwave banks
+    public function checkBanks(Request $request)
+    {
         $bank_account = $request->account_number;
         $bank_code = $request->bank_code;
-        $exist['data'] = (checkBankAccount($secret_key = null,$bank_account,$bank_code));
-        return response( $exist);
+        $exist['data'] = (checkBankAccount($secret_key = null, $bank_account, $bank_code));
+        return response($exist);
     }
-    public function insertRecordManual($moneyOutData,$gateway,$get_values,$reference,$status) {
+    public function insertRecordManual($moneyOutData, $gateway, $get_values, $reference, $status)
+    {
 
-        $trx_id = $moneyOutData->trx_id ??'MO'.getTrxNum();
-        $authWallet = UserWallet::where('id',$moneyOutData->wallet_id)->where('user_id',$moneyOutData->user_id)->first();
-        if($moneyOutData->gateway_type != "AUTOMATIC"){
+        $trx_id = $moneyOutData->trx_id ?? 'MO' . getTrxNum();
+        $authWallet = UserWallet::where('id', $moneyOutData->wallet_id)->where('user_id', $moneyOutData->user_id)->first();
+        if ($moneyOutData->gateway_type != "AUTOMATIC") {
             $afterCharge = ($authWallet->balance - ($moneyOutData->amount));
-        }else{
+        } else {
             $afterCharge = $authWallet->balance;
         }
         $details = [
             'input_values'   => $get_values
         ];
         DB::beginTransaction();
-        try{
+        try {
             $id = DB::table("transactions")->insertGetId([
                 'user_id'                       => auth()->user()->id,
                 'user_wallet_id'                => $moneyOutData->wallet_id,
@@ -300,26 +297,26 @@ class MoneyOutController extends Controller
                 'request_amount'                => $moneyOutData->amount,
                 'payable'                       => $moneyOutData->will_get,
                 'available_balance'             => $afterCharge,
-                'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEMONEYOUT," ")) . " by " .$gateway->name,
+                'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEMONEYOUT, " ")) . " by " . $gateway->name,
                 'details'                       => json_encode($details),
                 'status'                        => $status,
-                'callback_ref'                  => $reference??null,
+                'callback_ref'                  => $reference ?? null,
                 'created_at'                    => now(),
             ]);
 
             DB::commit();
 
-            if($moneyOutData->gateway_type != "AUTOMATIC" ){
+            if ($moneyOutData->gateway_type != "AUTOMATIC") {
                 $transaction = Transaction::find($id);
                 $update_data = json_decode(json_encode($transaction->details), true);
                 $check_score = $this->checkRiskScore($transaction);
                 $update_data['fraud_check_response'] = $check_score;
-                if($check_score['success']){
-                    if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
+                if ($check_score['success']) {
+                    if (isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40) {
                         $transaction->update([
                             'details' => $update_data
                         ]);
-                    $this->updateWalletBalanceManual($authWallet,$afterCharge);
+                        $this->updateWalletBalanceManual($authWallet, $afterCharge);
                     }
                 } else {
                     $transaction->update([
@@ -333,24 +330,26 @@ class MoneyOutController extends Controller
                     ]);
                 }
             }
-        }catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
         return $id;
     }
-    public function updateWalletBalanceManual($authWalle,$afterCharge) {
+    public function updateWalletBalanceManual($authWalle, $afterCharge)
+    {
         $authWalle->update([
             'balance'   => $afterCharge,
         ]);
     }
-    public function insertChargesManual($moneyOutData,$id) {
+    public function insertChargesManual($moneyOutData, $id)
+    {
 
-        if(Auth::guard(get_auth_guard())->check()){
+        if (Auth::guard(get_auth_guard())->check()) {
             $user = auth()->guard(get_auth_guard())->user();
         }
         DB::beginTransaction();
-        try{
+        try {
             DB::table('transaction_charges')->insert([
                 'transaction_id'    => $id,
                 'percent_charge'    => $moneyOutData->gateway_percent_charge,
@@ -359,12 +358,15 @@ class MoneyOutController extends Controller
                 'created_at'        => now(),
             ]);
             DB::commit();
-
-            //notification
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw new Exception(__("Something went wrong! Please try again."));
+        }
+        try {
             $notification_content = [
                 'title'         => __("Withdraw Money"),
-                'message'       => __("Your Withdraw Request Send To Admin")." " .$moneyOutData->amount.' '.get_default_currency_code()." ".__("Successful"),
-                'image'         => get_image($user->image,'user-profile'),
+                'message'       => __("Your Withdraw Request Send To Admin") . " " . $moneyOutData->amount . ' ' . get_default_currency_code() . " " . __("Successful"),
+                'image'         => get_image($user->image, 'user-profile'),
             ];
 
             UserNotification::create([
@@ -375,23 +377,22 @@ class MoneyOutController extends Controller
             DB::commit();
 
             //Push Notifications
-            (new PushNotificationHelper())->prepare([$user->id],[
+            (new PushNotificationHelper())->prepare([$user->id], [
                 'title' => $notification_content['title'],
                 'desc'  => $notification_content['message'],
                 'user_type' => 'user',
             ])->send();
-        }catch(Exception $e) {
-            DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+        } catch (Exception $e) {
         }
     }
-    public function insertChargesAutomatic($moneyOutData,$id) {
+    public function insertChargesAutomatic($moneyOutData, $id)
+    {
 
-        if(Auth::guard(get_auth_guard())->check()){
+        if (Auth::guard(get_auth_guard())->check()) {
             $user = auth()->guard(get_auth_guard())->user();
         }
         DB::beginTransaction();
-        try{
+        try {
             DB::table('transaction_charges')->insert([
                 'transaction_id'    => $id,
                 'percent_charge'    => $moneyOutData->gateway_percent_charge,
@@ -400,16 +401,16 @@ class MoneyOutController extends Controller
                 'created_at'        => now(),
             ]);
             DB::commit();
-        }catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
-        try{
+        try {
             //notification
             $notification_content = [
                 'title'         => __("Withdraw Money"),
-                'message'       => __("Your Withdraw Request")." " .$moneyOutData->amount.' '.get_default_currency_code()." ".__("Successful"),
-                'image'         => get_image($user->image,'user-profile'),
+                'message'       => __("Your Withdraw Request") . " " . $moneyOutData->amount . ' ' . get_default_currency_code() . " " . __("Successful"),
+                'image'         => get_image($user->image, 'user-profile'),
             ];
 
             UserNotification::create([
@@ -420,15 +421,16 @@ class MoneyOutController extends Controller
             DB::commit();
 
             //Push Notifications
-            (new PushNotificationHelper())->prepare([$user->id],[
+            (new PushNotificationHelper())->prepare([$user->id], [
                 'title' => $notification_content['title'],
                 'desc'  => $notification_content['message'],
                 'user_type' => 'user',
             ])->send();
-        }catch(Exception $e){
+        } catch (Exception $e) {
         }
     }
-    public function insertDeviceManual($output,$id) {
+    public function insertDeviceManual($output, $id)
+    {
         $client_ip = request()->ip() ?? false;
         $location = geoip()->getLocation($client_ip);
         $agent = new Agent();
@@ -439,9 +441,9 @@ class MoneyOutController extends Controller
         $mac = "";
 
         DB::beginTransaction();
-        try{
+        try {
             DB::table("transaction_devices")->insert([
-                'transaction_id'=> $id,
+                'transaction_id' => $id,
                 'ip'            => $client_ip,
                 'mac'           => $mac,
                 'city'          => $location['city'] ?? "",
@@ -453,68 +455,67 @@ class MoneyOutController extends Controller
                 'os'            => $agent->platform() ?? "",
             ]);
             DB::commit();
-        }catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
     }
     //admin notification global(Agent & User)
-    public function adminNotification($data,$status){
+    public function adminNotification($data, $status)
+    {
         $user = auth()->guard(userGuard()['guard'])->user();
-        $exchange_rate = " 1 ". get_default_currency_code().' = '. get_amount($data->gateway_rate,$data->gateway_currency);
-        if($status == PaymentGatewayConst::STATUSSUCCESS){
-            $status ="success";
-        }elseif($status == PaymentGatewayConst::STATUSPENDING){
-            $status ="Pending";
-        }elseif($status == PaymentGatewayConst::STATUSHOLD){
-            $status ="Hold";
-        }elseif($status == PaymentGatewayConst::STATUSWAITING){
-            $status ="Waiting";
-        }elseif($status == PaymentGatewayConst::STATUSPROCESSING){
-            $status ="Processing";
-        }elseif($status == PaymentGatewayConst::STATUSFAILD){
-            $status ="Failed";
+        $exchange_rate = " 1 " . get_default_currency_code() . ' = ' . get_amount($data->gateway_rate, $data->gateway_currency);
+        if ($status == PaymentGatewayConst::STATUSSUCCESS) {
+            $status = "success";
+        } elseif ($status == PaymentGatewayConst::STATUSPENDING) {
+            $status = "Pending";
+        } elseif ($status == PaymentGatewayConst::STATUSHOLD) {
+            $status = "Hold";
+        } elseif ($status == PaymentGatewayConst::STATUSWAITING) {
+            $status = "Waiting";
+        } elseif ($status == PaymentGatewayConst::STATUSPROCESSING) {
+            $status = "Processing";
+        } elseif ($status == PaymentGatewayConst::STATUSFAILD) {
+            $status = "Failed";
         }
 
         $notification_content = [
             //email notification
-            'subject' =>__("Withdraw Money")." (".userGuard()['type'].")",
-            'greeting' =>__("Withdraw Money Via")." ".$data->gateway_name.' ('.$data->gateway_type.' )',
-            'email_content' =>__("web_trx_id")." : ".$data->trx_id."<br>".__("request Amount")." : ".get_amount($data->amount,get_default_currency_code())."<br>".__("Exchange Rate")." : ". $exchange_rate."<br>".__("Fees & Charges")." : ". get_amount($data->gateway_charge,$data->gateway_currency)."<br>".__("Total Payable Amount")." : ".get_amount($data->payable,get_default_currency_code())."<br>".__("Will Get")." : ".get_amount($data->will_get,$data->gateway_currency,2)."<br>".__("Status")." : ".__($status),
+            'subject' => __("Withdraw Money") . " (" . userGuard()['type'] . ")",
+            'greeting' => __("Withdraw Money Via") . " " . $data->gateway_name . ' (' . $data->gateway_type . ' )',
+            'email_content' => __("web_trx_id") . " : " . $data->trx_id . "<br>" . __("request Amount") . " : " . get_amount($data->amount, get_default_currency_code()) . "<br>" . __("Exchange Rate") . " : " . $exchange_rate . "<br>" . __("Fees & Charges") . " : " . get_amount($data->gateway_charge, $data->gateway_currency) . "<br>" . __("Total Payable Amount") . " : " . get_amount($data->payable, get_default_currency_code()) . "<br>" . __("Will Get") . " : " . get_amount($data->will_get, $data->gateway_currency, 2) . "<br>" . __("Status") . " : " . __($status),
             //push notification
-            'push_title' =>  __("Withdraw Money")." (".userGuard()['type'].")",
-            'push_content' => __('web_trx_id')." ".$data->trx_id." ". __("Withdraw Money").' '.get_amount($data->amount,get_default_currency_code()).' '.__('By').' '.$data->gateway_name.' ('.$user->username.')',
+            'push_title' =>  __("Withdraw Money") . " (" . userGuard()['type'] . ")",
+            'push_content' => __('web_trx_id') . " " . $data->trx_id . " " . __("Withdraw Money") . ' ' . get_amount($data->amount, get_default_currency_code()) . ' ' . __('By') . ' ' . $data->gateway_name . ' (' . $user->username . ')',
 
             //admin db notification
             'notification_type' =>  NotificationConst::MONEY_OUT,
             'trx_id' => $data->trx_id,
-            'admin_db_title' =>  "Withdraw Money"." (".userGuard()['type'].")",
-            'admin_db_message' =>  "Withdraw Money".' '.get_amount($data->amount,get_default_currency_code()).' '.'By'.' '.$data->gateway_name.' ('.$user->username.')'
+            'admin_db_title' =>  "Withdraw Money" . " (" . userGuard()['type'] . ")",
+            'admin_db_message' =>  "Withdraw Money" . ' ' . get_amount($data->amount, get_default_currency_code()) . ' ' . 'By' . ' ' . $data->gateway_name . ' (' . $user->username . ')'
         ];
 
-        try{
+        try {
             //notification
-            (new NotificationHelper())->admin(['admin.money.out.index','admin.money.out.pending','admin.money.out.complete','admin.money.out.canceled','admin.money.out.details','admin.money.out.approved','admin.money.out.rejected','admin.money.out.export.data'])
-                                    ->mail(ActivityNotification::class, [
-                                        'subject'   => $notification_content['subject'],
-                                        'greeting'  => $notification_content['greeting'],
-                                        'content'   => $notification_content['email_content'],
-                                    ])
-                                    ->push([
-                                        'user_type' => "admin",
-                                        'title' => $notification_content['push_title'],
-                                        'desc'  => $notification_content['push_content'],
-                                    ])
-                                    ->adminDbContent([
-                                        'type' => $notification_content['notification_type'],
-                                        'title' => $notification_content['admin_db_title'],
-                                        'message'  => $notification_content['admin_db_message'],
-                                    ])
-                                    ->send();
-
-
-        }catch(Exception $e) {}
-
+            (new NotificationHelper())->admin(['admin.money.out.index', 'admin.money.out.pending', 'admin.money.out.complete', 'admin.money.out.canceled', 'admin.money.out.details', 'admin.money.out.approved', 'admin.money.out.rejected', 'admin.money.out.export.data'])
+                ->mail(ActivityNotification::class, [
+                    'subject'   => $notification_content['subject'],
+                    'greeting'  => $notification_content['greeting'],
+                    'content'   => $notification_content['email_content'],
+                ])
+                ->push([
+                    'user_type' => "admin",
+                    'title' => $notification_content['push_title'],
+                    'desc'  => $notification_content['push_content'],
+                ])
+                ->adminDbContent([
+                    'type' => $notification_content['notification_type'],
+                    'title' => $notification_content['admin_db_title'],
+                    'message'  => $notification_content['admin_db_message'],
+                ])
+                ->send();
+        } catch (Exception $e) {
+        }
     }
 
     public function checkRiskScore($transaction)
@@ -525,38 +526,35 @@ class MoneyOutController extends Controller
         $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
         $endpoint_url = $url . 'risk/transaction/banking_marketplace';
 
-        try{
+        try {
             $response = Http::withBasicAuth($username, $password)->withHeaders([
                 'Accept'    => 'application/json',
                 'Content-Type' => 'application/json'
             ])
-            ->post($endpoint_url, [
-                "account"   => [
-                    "account_id"    => (string) $transaction->user_wallet_id,
-                    "current_balance"   => $transaction->available_balance
-                ],
-                "customer"  => [
-                    "id"    => $transaction->user->username
-                ],
-                "transaction"   => [
-                    "order_id"  => $transaction->trx_id,
-                    "ordered_on"    => $transaction->created_at->toIso8601String(),
-                    "order_total"   => $transaction->request_amount,
-                    "order_currency"    => $transaction->currency->currency_code,
-                    "event" => $transaction->remark
+                ->post($endpoint_url, [
+                    "account"   => [
+                        "account_id"    => (string) $transaction->user_wallet_id,
+                        "current_balance"   => $transaction->available_balance
+                    ],
+                    "customer"  => [
+                        "id"    => $transaction->user->username
+                    ],
+                    "transaction"   => [
+                        "order_id"  => $transaction->trx_id,
+                        "ordered_on"    => $transaction->created_at->toIso8601String(),
+                        "order_total"   => $transaction->request_amount,
+                        "order_currency"    => $transaction->currency->currency_code,
+                        "event" => $transaction->remark
 
-                ],
-                "payment"   => [
-                    "direction" =>  "out",
-                    "actual_amt"    => $transaction->request_amount,
-                    "actual_ccy"    => $transaction->currency->currency_code
-                ]
-            ]);
+                    ],
+                    "payment"   => [
+                        "direction" =>  "out",
+                        "actual_amt"    => $transaction->request_amount,
+                        "actual_ccy"    => $transaction->currency->currency_code
+                    ]
+                ]);
             return $response->json();
-        }catch(Exception $e){
-
+        } catch (Exception $e) {
         }
-
     }
-
 }

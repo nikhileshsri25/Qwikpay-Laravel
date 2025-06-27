@@ -10,12 +10,15 @@ use App\Models\Admin\Currency;
 use App\Models\Admin\ExchangeRate;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Models\Admin\TransactionSetting;
+use App\Models\Merchants\Merchant;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserWallet;
+use App\Notifications\Admin\ReminderMail;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Jenssegers\Agent\Facades\Agent;
 
@@ -206,11 +209,165 @@ class GlobalController extends Controller
 
     public function fraudCheckWebhookResponse(Request $request)
     {
-        logger('Fraud Check Webhook Response', [
-            'request' => $request->all(),
+        $request_data = $request->all();
+        $public_key_path = storage_path('fraudnet-public.key');
+        $public_key = file_get_contents($public_key_path);
+        $signature = $request_data['signature'];
+        $payload = $request->getContent();
+        $signature = hex2bin($signature);
+        $ok = openssl_verify($payload, $signature, $public_key, OPENSSL_ALGO_SHA256);
+        if($ok != 1){
+            logger('Signature is invalid', [
+                'ok' => $ok,
+                'signature' => $signature,
+                'payload' => $payload,
+            ]);
+            return false;
+        }
+        $transaction = Transaction::where('trx_id', $request_data['order_id'])->where('attribute', PaymentGatewayConst::SEND)->first();
+        if ($request_data['status'] === 'approved' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEADDMONEY) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSSUCCESS,
+                'details' => $update_data,
+                'available_balance' => ($transaction->creator_wallet->balance + $transaction->request_amount),
+            ]);
+            $transaction->creator_wallet->update([
+                'balance' => ($transaction->creator_wallet->balance + $transaction->request_amount),
+            ]);
+            logger('Fraud Check Webhook: Transaction Approved', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        } else if ($request_data['status'] === 'approved' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEMONEYOUT) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSPENDING,
+                'details' => $update_data
+            ]);
+            if($transaction->user->fraud_status == true) {
+                $transaction->user->update([
+                    'fraud_status' => false,
+                    'fraud_remarks' => ''
+                ]);
+            }
+
+            logger('Fraud Check Webhook: Transaction Approved', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        } else if ($request_data['status'] === 'approved' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEMAKEPAYMENT) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSSUCCESS,
+                'details' => $update_data,
+                'available_balance' => $transaction->creator_wallet->balance,
+            ]);
+            $receiver = Merchant::where('id', $update_data['receiver']['id'])->where('email', $update_data['receiver']['email'])->where('status', true)->first();
+            if ($receiver) {
+                try {
+                    $id = DB::table("transactions")->insertGetId([
+                        'merchant_id'                   => $receiver->id,
+                        'merchant_wallet_id'            => $receiver->wallet->id,
+                        'payment_gateway_currency_id'   => null,
+                        'type'                          => PaymentGatewayConst::TYPEMAKEPAYMENT,
+                        'trx_id'                        => $transaction->trx_id,
+                        'request_amount'                => $transaction->request_amount,
+                        'payable'                       => $transaction->payable,
+                        'available_balance'             => $receiver->wallet->balance + $transaction->request_amount,
+                        'remark'                        => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEMAKEPAYMENT, " ")) . " From " . $transaction->user->fullname,
+                        'details'                       => json_encode($transaction->details),
+                        'attribute'                     => PaymentGatewayConst::RECEIVED,
+                        'status'                        => true,
+                        'created_at'                    => now(),
+                    ]);
+                    $this->updateReceiverWalletBalance($receiver->wallet, $transaction->request_amount);
+
+                    DB::commit();
+                } catch (Exception $e) {
+                    DB::rollBack();
+                    logger('error', ['message' => $e]);
+                }
+
+                DB::beginTransaction();
+                try {
+                    DB::table('transaction_charges')->insert([
+                        'transaction_id'    => $id,
+                        'percent_charge'    => 0,
+                        'fixed_charge'      => 0,
+                        'total_charge'      => 0,
+                        'created_at'        => now(),
+                    ]);
+                    DB::commit();
+                } catch (Exception $e) {
+                    DB::rollBack();
+                    logger('error', ['message' => $e]);
+                }
+            }
+            logger('Fraud Check Webhook: Transaction Approved', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        }
+
+        if ($request_data['status'] === 'cancelled' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEADDMONEY) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSREJECTED,
+                'details' => $update_data,
+                'available_balance' => $transaction->creator_wallet->balance,
+            ]);
+            logger('Fraud Check Webhook: Transaction Rejected', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        } else if ($request_data['status'] === 'cancelled' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEMONEYOUT) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSPENDING,
+                'details' => $update_data,
+                'remark'  => 'Transaction Rejected by Fraud Net'
+            ]);
+            $transaction->user->update([
+                        'fraud_status' => true,
+                        'fraud_remarks' => 'Transaction Rejected by Fraud Net'
+                    ]);
+            logger('Fraud Check Webhook: Transaction Rejected', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        } else if ($request_data['status'] === 'cancelled' && $transaction && $transaction->status != PaymentGatewayConst::STATUSSUCCESS && $transaction->status != PaymentGatewayConst::STATUSREJECTED && $transaction->type == PaymentGatewayConst::TYPEMAKEPAYMENT) {
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraudnet_webhook_response'] = $request_data;
+            $transaction->update([
+                'status' => PaymentGatewayConst::STATUSREJECTED,
+                'details' => $update_data,
+                'available_balance' => ($transaction->creator_wallet->balance + $transaction->request_amount),
+            ]);
+            $transaction->creator_wallet->update([
+                'balance' => ($transaction->creator_wallet->balance + $transaction->request_amount),
+            ]);
+            logger('Fraud Check Webhook: Transaction Rejected', [
+                'transaction_id' => $transaction->trx_id,
+                'status' => $request_data['status'],
+            ]);
+        }
+        if ($request_data['status'] === 'cancelled' && $transaction && $transaction->status == PaymentGatewayConst::STATUSSUCCESS) {
+            $admin = get_super_admin();
+            $admin->notify(new ReminderMail($transaction));
+        }
+    }
+    public function updateReceiverWalletBalance($receiver_wallet, $amount)
+    {
+        $receiver_wallet->update([
+            'balance' => ($receiver_wallet->balance + $amount),
         ]);
     }
-
     public function webSuccessIdenfy(Request $request, $uid)
     {
         $user = User::where('uid', $uid)->first();
@@ -255,7 +412,8 @@ class GlobalController extends Controller
         return Response::error([__('KYC verification failed! Please try again')], [], 500);
     }
 
-    public function getTotalTransactions(Request $request){
+    public function getTotalTransactions(Request $request)
+    {
         $user_field         = $request->user_field;
         $user_id            = $request->user_id;
         $transaction_type   = $request->transaction_type;
@@ -266,16 +424,14 @@ class GlobalController extends Controller
         $extra_rate         = $request->rate ?? 1;
 
 
-        $currency = Currency::where('id',$currency_id)->active()->first();
-        if($transaction_type == PaymentGatewayConst::TYPEMONEYOUT || $transaction_type == PaymentGatewayConst::TYPEADDMONEY){
-            $limits = PaymentGatewayCurrency::where('id',$charge_id)->first();
-        }else{
-            $limits = TransactionSetting::where('id',$charge_id)->first();
+        $currency = Currency::where('id', $currency_id)->active()->first();
+        if ($transaction_type == PaymentGatewayConst::TYPEMONEYOUT || $transaction_type == PaymentGatewayConst::TYPEADDMONEY) {
+            $limits = PaymentGatewayCurrency::where('id', $charge_id)->first();
+        } else {
+            $limits = TransactionSetting::where('id', $charge_id)->first();
         }
 
-        $result = (new TransactionLimit())->trxLimit($user_field,$user_id,$transaction_type,$currency,$sender_amount,$limits,$attribute,'json',$extra_rate);
+        $result = (new TransactionLimit())->trxLimit($user_field, $user_id, $transaction_type, $currency, $sender_amount, $limits, $attribute, 'json', $extra_rate);
         return response()->json($result);
-
-
     }
 }

@@ -148,8 +148,20 @@ class UserController extends Controller
             "instanceId" => $notification_config->instance_id ?? '',
             "secretKey" => $notification_config->primary_key ?? '',
         ];
-
-        $data =[
+        // Extract only label and value from KYC data
+        $kyc_data = [];
+        if (!empty($user->kyc->data) && is_array($user->kyc->data)) {
+            foreach ($user->kyc->data as $item) {
+                if (isset($item->label) && isset($item->value)) {
+                    $kyc_data[] = [
+                        'label' => $item->label,
+                        'value' => $item->value,
+                        'type' => $item->type ,
+                    ];
+                }
+            }
+        }
+        $data = [
             'base_curr'                 => get_default_currency_code(),
             'pusher_credentials'        => (object)$pusher_credentials,
             'module_access'             => (object)$module_access,
@@ -162,18 +174,18 @@ class UserController extends Controller
             'gateway_amount'            => getAmount($gateway_amount,2).' '.get_default_currency_code(),
             'total_transaction'         => $total_transaction,
             'transactions'              => $transactions,
+            'kyc_information'           => $kyc_data,
+            'kyc_image_path'            => 'public/backend/files/kyc-files'
         ];
         $message =  ['success'=>[__('Merchant Dashboard')]];
         return Helpers::success($data,$message);
     }
     public function profile(){
         $user = auth()->user();
-        $kyc_data = $user->kyc->data ?? [];
         $data =[
             'default_image'    => "public/backend/images/default/profile-default.webp",
             "image_path"  =>  "public/frontend/merchant",
-            'merchant'         =>   $user,
-            'kyc_data'         =>   $kyc_data
+            'merchant'         =>   $user
         ];
         $message =  ['success'=>[__('Merchant Profile')]];
         return Helpers::success($data,$message);
