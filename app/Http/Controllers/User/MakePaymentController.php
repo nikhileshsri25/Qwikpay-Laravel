@@ -264,7 +264,7 @@ class MakePaymentController extends Controller
             ];
 
             UserNotification::create([
-                'type'      => NotificationConst::MAKE_PAYMENT,
+                'type'     => NotificationConst::MAKE_PAYMENT,
                 'user_id'  => $user->id,
                 'message'   => $notification_content,
             ]);

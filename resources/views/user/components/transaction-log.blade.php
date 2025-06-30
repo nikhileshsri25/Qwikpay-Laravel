@@ -1535,8 +1535,7 @@
                     </div>
                 @endif
                 @if (
-                    ($item->type == payment_gateway_const()::TYPEADDMONEY ||
-                        $item->type == payment_gateway_const()::TYPEMAKEPAYMENT ||
+                    ($item->type == payment_gateway_const()::TYPEMAKEPAYMENT ||
                         $item->type == payment_gateway_const()::TYPEMONEYOUT) &&
                         $item->remark)
                     <div class="preview-list-item">

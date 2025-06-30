@@ -60,7 +60,7 @@ class UserController extends Controller
                     'id' => $item->id,
                     'type' =>$item->attribute,
                     'trx' => $item->trx_id,
-                    'transaction_type' => $item->type,
+                    'transaction_type' => __('Amount Credited'),
                     'request_amount' => getAmount($item->request_amount,2).' '.get_default_currency_code() ,
                     'payable' => getAmount($item->payable,2).' '.@$item->currency->currency_code,
                     'status' => $item->stringStatus->value ,
@@ -233,7 +233,8 @@ class UserController extends Controller
                         'type' =>$item->attribute,
                         'trx' => @$item->trx_id,
                         'transaction_type' => $item->type,
-                        'request_amount' => getAmount(@$item->request_amount,2).' '.get_default_currency_code() ,
+                        'business_name' => @$item->details->receiver->business_name,
+                        'request_amount' => getAmount(@$item->request_amount,2).' '.get_default_currency_code(),
                         'payable' => getAmount(@$item->payable,2).' '.get_default_currency_code(),
                         'remark' => $item->remark??"",
                         'status' => @$item->stringStatus->value ,
@@ -244,7 +245,7 @@ class UserController extends Controller
                         'id' => @$item->id,
                         'type' =>$item->attribute,
                         'trx' => @$item->trx_id,
-                        'transaction_type' => $item->type,
+                        'transaction_type' => __('Received Funds'),
                         'request_amount' => getAmount(@$item->request_amount,2).' '.get_default_currency_code() ,
                         'payable' => getAmount(@$item->payable,2).' '.get_default_currency_code(),
                         'remark' => $item->remark??"",
@@ -273,12 +274,11 @@ class UserController extends Controller
                     'id' => $item->id,
                     'type' =>$item->attribute,
                     'trx' => $item->trx_id,
-                    'transaction_type' => $item->type,
+                    'transaction_type' => __("Point Update From Admin"),
                     'request_amount' =>  get_transaction_numeric_attribute($item->attribute).getAmount($item->request_amount,2) ,
                     'remark' => $item->remark??"",
                     'status' => $item->stringStatus->value ,
                     'date_time' => $item->created_at ,
-
                 ];
 
             }elseif($item->type == payment_gateway_const()::TYPEPAYLINK){
