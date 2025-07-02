@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\Api\Helpers;
+use App\Models\Transaction;
 use App\Models\User\BankInfo;
 use Exception;
 use Illuminate\Http\Request;
@@ -13,7 +14,22 @@ class BankInfoController extends Controller
 {
     public function index()
     {
-        $bank_info = BankInfo::auth()->get();
+        $transactions = Transaction::addMoney()->auth()->get();
+
+        $bank_info = $transactions->map(function ($transaction) {
+            $details = $transaction->details?->gateway_response?->PaymentRequestStatus?->payerInformation ?? null;
+            if (!$details) return null;
+            return [
+                'account_name' => $details->fullLegalAccountName ?? 'N/A',
+                'bsb_number' => $details->bsb ?? 'N/A',
+                'account_number' => $details->accountNumber ?? 'N/A'
+            ];
+        })
+            ->filter()
+            ->unique(function ($item) {
+                return strtolower(trim($item['account_name'])) . '|' . trim($item['account_number']);
+            })
+            ->values();
         $data = [
             'bank_info' => $bank_info
         ];
@@ -21,96 +37,5 @@ class BankInfoController extends Controller
         $message = ['success' => [__('Bank Info Data Fetched Successfully')]];
         return Helpers::success($data, $message);
     }
-
-    public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'bank_name'             => 'required|string',
-            'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
-            'payid'                 => 'nullable|string'
-        ]);
-
-        if ($validator->fails()) {
-            $error =  ['error' => $validator->errors()->all()];
-            return Helpers::validation($error);
-        }
-
-        $validated = $validator->validate();
-        $validated['user_id'] = auth()->user()->id;
-        try {
-            BankInfo::create($validated);
-        } catch (Exception $e) {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
-            return Helpers::error($error);
-        }
-        $message =  ['success' => [__('Bank Info added successfully')]];
-        return Helpers::onlysuccess($message);
-    }
-
-    public function update(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id'                    => 'required|integer|exists:bank_infos,id',
-            'bank_name'             => 'required|string',
-            'account_name'          => 'required|string',
-            'bsb_number'            => 'required|string',
-            'account_number'        => 'required|string',
-            'payid'                 => 'nullable|string'
-        ]);
-
-        if ($validator->fails()) {
-            $error =  ['error' => $validator->errors()->all()];
-            return Helpers::validation($error);
-        }
-
-        $validated = $validator->validate();
-        $bank_info = BankInfo::where('id', $validated['id'])->first();
-
-        if (!$bank_info){
-            $error = ['error' => [__("Bank Information not found")]];
-            return Helpers::error($error);
-        }
-
-        try {
-            $bank_info->update($validated);
-        } catch (Exception $e) {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
-            return Helpers::error($error);
-        }
-        $message =  ['success' => [__('Bank info updated successfully!')]];
-        return Helpers::onlysuccess($message);
-
-    }
-
-    public function delete(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id'                    => 'required|integer|exists:bank_infos,id'
-        ]);
-
-        if ($validator->fails()) {
-            $error =  ['error' => $validator->errors()->all()];
-            return Helpers::validation($error);
-        }
-
-        $validated = $validator->validate();
-        $bank_info = BankInfo::where('id', $validated['id'])->first();
-
-        if (!$bank_info){
-            $error = ['error' => [__("Bank Information not found")]];
-            return Helpers::error($error);
-        }
-
-        try {
-            $bank_info->delete();
-        } catch (Exception $e) {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
-            return Helpers::error($error);
-        }
-        $message =  ['success' => [__('Bank info deleted successfully!')]];
-        return Helpers::onlysuccess($message);
-
-    }
-
 
 }

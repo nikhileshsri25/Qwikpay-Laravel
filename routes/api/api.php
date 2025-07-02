@@ -220,9 +220,6 @@ Route::prefix('user')->group(function(){
             //bank information
             Route::controller(BankInfoController::class)->prefix('bank-info')->group(function(){
                 Route::get('/','index');
-                Route::post('store', 'store');
-                Route::post('update', 'update');
-                Route::post('delete','delete');
             });
 
             //Reward Point

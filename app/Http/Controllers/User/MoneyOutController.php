@@ -537,7 +537,9 @@ class MoneyOutController extends Controller
                         "current_balance"   => $transaction->available_balance
                     ],
                     "customer"  => [
-                        "id"    => $transaction->user->username
+                        "id"    => $transaction->user->username,
+                        "first_name" => $transaction->user->firstname,
+                        "last_name"  => $transaction->user->lastname
                     ],
                     "transaction"   => [
                         "order_id"  => $transaction->trx_id,
