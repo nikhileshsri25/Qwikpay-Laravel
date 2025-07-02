@@ -98,9 +98,6 @@ Route::prefix("user")->name("user.")->group(function(){
     Route::middleware('module:bank-information')->group(function(){
         Route::controller(BankInfoController::class)->prefix('bank-info')->name('bank.info.')->group(function(){
             Route::get('/','index')->name('index');
-            Route::post('store', 'store')->name('store');
-            Route::post('update', 'update')->name('update');
-            Route::delete('delete', 'delete')->name('delete');
         });
     });
     //Receive Money

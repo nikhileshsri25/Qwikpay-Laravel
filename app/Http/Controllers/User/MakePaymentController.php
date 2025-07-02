@@ -431,7 +431,9 @@ class MakePaymentController extends Controller
                         "current_balance" => $transaction->available_balance
                     ],
                     "customer" => [
-                        "id" => $transaction->user->username
+                        "id" => $transaction->user->username,
+                        "first_name" => $transaction->user->firstname,
+                        "last_name"  => $transaction->user->lastname
                     ],
                     "transaction" => [
                         "order_id" => $transaction->trx_id,
@@ -448,6 +450,7 @@ class MakePaymentController extends Controller
                     "partner" => [
                         "id" => $transaction->details->receiver->username,
                         "account_id" => (string) $transaction->merchant_wallet_id,
+                        "company" => $transaction->details->receiver->business_name
 
                     ]
                 ]);

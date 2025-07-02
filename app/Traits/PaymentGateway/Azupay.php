@@ -98,7 +98,7 @@ trait Azupay
         $cancelRedirectURL = urlencode($this->setGatewayRoute($redirection['cancel_url'], PaymentGatewayConst::AZUPAY, $url_parameter));
         $url = $credentials->url . "/paymentRequest";
 
-        if($this->predefined_user) {
+        if ($this->predefined_user) {
             $user = $this->predefined_user;
         } else {
             $user = auth()->guard(get_auth_guard())->user();
@@ -110,7 +110,7 @@ trait Azupay
                 'clientTransactionId' => $temp_record_token,
                 'paymentAmount' => $amount,
                 'paymentDescription' => ucwords(remove_special_char($output['type'], " ")) . " to Qwikpay Wallet",
-                'payID'         => $user->username."@qwikpay.com.au",
+                'payID'         => $user->username . "@qwikpay.com.au",
                 'paymentNotification' => [
                     'paymentNotificationEndpointUrl' =>  $this->setGatewayRoute($redirection['callback_url'], PaymentGatewayConst::AZUPAY, $url_parameter),
                     'paymentNotificationAuthorizationHeaderValue' => $temp_record_token,
@@ -187,8 +187,9 @@ trait Azupay
         }
     }
 
-    public function createAzupayTransaction($output, $status, $temp_remove = true){
-        if($this->predefined_user) {
+    public function createAzupayTransaction($output, $status, $temp_remove = true)
+    {
+        if ($this->predefined_user) {
             $user = $this->predefined_user;
         } else {
             $user = auth()->guard(get_auth_guard())->user();
@@ -199,56 +200,57 @@ trait Azupay
         $this->insertChargesAzupay($output, $inserted_id);
         $this->insertDeviceAzupay($output, $inserted_id);
 
-        if($temp_remove){
+        if ($temp_remove) {
             $this->removeTempDataAzupay($output);
         }
 
-        if($this->requestIsApiUser()){
+        if ($this->requestIsApiUser()) {
             $api_user_login_guard = $this->output['api_user_login_guard'] ?? null;
 
-            if($api_user_login_guard != null){
+            if ($api_user_login_guard != null) {
                 auth()->guard($api_user_login_guard)->logout();
             }
         }
     }
 
-    public function insertRecordAzupay($output, $trx_id, $status){
+    public function insertRecordAzupay($output, $trx_id, $status)
+    {
         $trx_id = $trx_id;
         DB::beginTransaction();
 
-        try{
-            if($this->predefined_user){
+        try {
+            if ($this->predefined_user) {
                 $user = $this->predefined_user;
             } else {
                 $user = auth()->guard(get_auth_guard())->user();
             }
 
             $id = DB::table('transactions')->insertGetId([
-               'user_id'        => $user->id,
-               'user_wallet_id' => $output['wallet']->id,
-               'payment_gateway_currency_id'  => $output['currency']->id,
-               'type'           => $output['type'],
-               'trx_id'         => $trx_id,
-               'request_amount' => $output['amount']->requested_amount,
-               'payable'        => $output['amount']->total_amount,
-               'available_balance' => $output['wallet']->balance + $output['amount']->requested_amount,
-               'remark'          => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY, " ")) . " With " . $output['gateway']->name,
-               'details'         => json_encode(['gateway_response' => $output['capture']]),
-               'status'          => $status,
-               'callback_ref'    => $output['callback_ref'] ?? null,
-               'attribute'       => PaymentGatewayConst::SEND,
-               'created_at'      => now(),
+                'user_id'        => $user->id,
+                'user_wallet_id' => $output['wallet']->id,
+                'payment_gateway_currency_id'  => $output['currency']->id,
+                'type'           => $output['type'],
+                'trx_id'         => $trx_id,
+                'request_amount' => $output['amount']->requested_amount,
+                'payable'        => $output['amount']->total_amount,
+                'available_balance' => $output['wallet']->balance + $output['amount']->requested_amount,
+                'remark'          => ucwords(remove_speacial_char(PaymentGatewayConst::TYPEADDMONEY, " ")) . " With " . $output['gateway']->name,
+                'details'         => json_encode(['gateway_response' => $output['capture']]),
+                'status'          => $status,
+                'callback_ref'    => $output['callback_ref'] ?? null,
+                'attribute'       => PaymentGatewayConst::SEND,
+                'created_at'      => now(),
             ]);
 
             DB::commit();
 
-            if($status === PaymentGatewayConst::STATUSSUCCESS){
+            if ($status === PaymentGatewayConst::STATUSSUCCESS) {
                 $transaction = Transaction::find($id);
                 $check_score = $this->checkRiskScore($transaction);
                 $update_data = json_decode(json_encode($transaction->details), true);
-                if($check_score['success']){
+                if ($check_score['success']) {
                     $update_data['fraud_check_response']    = $check_score;
-                    if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
+                    if (isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40) {
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSSUCCESS,
                             'details' => $update_data
@@ -257,14 +259,14 @@ trait Azupay
                         $this->checkForReferBonus($user, $output);
                         $trx_id = $transaction->trx_id;
                         $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
-                        try{
+                        try {
                             $basic_setting = BasicSettings::first();
-                            if($basic_setting->email_notification == true){
-                                $user->notify(new ApprovedMail ($user, $output, $trx_id));
+                            if ($basic_setting->email_notification == true) {
+                                $user->notify(new ApprovedMail($user, $output, $trx_id));
                             }
-                        } catch(Exception $e){
+                        } catch (Exception $e) {
                         }
-                    } else{
+                    } else {
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSWAITING,
                             'remark' => 'Transaction is waiting, due to fraud net risk score',
@@ -276,25 +278,25 @@ trait Azupay
                         ]);
                     }
                 }
-
             }
-
-        }catch (Exception $e){
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
         return $id;
     }
 
-    public function updateWalletBalanceAzupay($output){
+    public function updateWalletBalanceAzupay($output)
+    {
         $update_amount = $output['wallet']->balance + $output['amount']->requested_amount;
         $output['wallet']->update([
             'balance' => $update_amount
         ]);
     }
 
-    public function insertChargesAzupay($output, $id){
-        if($this->predefined_user){
+    public function insertChargesAzupay($output, $id)
+    {
+        if ($this->predefined_user) {
             $user = $this->predefined_user;
         } else {
             $user = auth()->guard(get_auth_guard())->user();
@@ -302,7 +304,7 @@ trait Azupay
 
         DB::beginTransaction();
 
-        try{
+        try {
             DB::table('transaction_charges')->insert([
                 'transaction_id'    => $id,
                 'percent_charge'    => $output['amount']->percent_charge,
@@ -326,7 +328,7 @@ trait Azupay
                 'user_id'   => $user->id,
                 'message'   => $notification_content
             ]);
-        }catch(Exception $e){
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
@@ -340,7 +342,7 @@ trait Azupay
         $mac = "";
 
         DB::beginTransaction();
-        try{
+        try {
             DB::table("transaction_devices")->insert([
                 'transaction_id'     => $id,
                 'ip'                 => $client_ip,
@@ -354,17 +356,19 @@ trait Azupay
                 'os'            => $agent->platform() ?? "",
             ]);
             DB::commit();
-        }catch (Exception $e){
+        } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
         }
     }
 
-    public function removeTempDataAzupay($output){
+    public function removeTempDataAzupay($output)
+    {
         TemporaryData::where("identifier", $output['tempData']['identifier'])->delete();
     }
 
-    public function isAzupay($gateway){
+    public function isAzupay($gateway)
+    {
         $search_keyword = ['Azupay', 'azupay', 'AZUPAY', 'azupay gateway', 'azupay payment gateway'];
         $gateway_name = $gateway->name;
 
@@ -381,8 +385,9 @@ trait Azupay
         return false;
     }
 
-    public function azupayCallbackResponse($reference, $callback_data, $output = null){
-        if(!$output) $output = $this->output;
+    public function azupayCallbackResponse($reference, $callback_data, $output = null)
+    {
+        if (!$output) $output = $this->output;
         $status = $callback_data['PaymentRequestStatus']['status'] ?? null;
         $temp_data = TemporaryData::where('identifier', $reference)->first();
         $transaction = Transaction::where('callback_ref', $reference)->first();
@@ -421,8 +426,8 @@ trait Azupay
             if ($status == "COMPLETE") {
                 $check_score = $this->checkRiskScore($transaction);
                 $update_data['fraud_check_response']    = $check_score;
-                if($check_score['success']){
-                    if(isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40){
+                if ($check_score['success']) {
+                    if (isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40) {
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSSUCCESS,
                             'details' => $update_data
@@ -431,14 +436,14 @@ trait Azupay
                         $this->checkForReferBonus($user, $output);
                         $trx_id = $transaction->trx_id;
                         $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
-                        try{
+                        try {
                             $basic_setting = BasicSettings::first();
-                            if($basic_setting->email_notification == true){
-                                $user->notify(new ApprovedMail ($user, $output, $trx_id));
+                            if ($basic_setting->email_notification == true) {
+                                $user->notify(new ApprovedMail($user, $output, $trx_id));
                             }
-                        } catch(Exception $e){
+                        } catch (Exception $e) {
                         }
-                    } else{
+                    } else {
                         $transaction->update([
                             'status' => PaymentGatewayConst::STATUSWAITING,
                             'remark' => 'Transaction is waiting, due to fraud net risk score',
@@ -465,7 +470,6 @@ trait Azupay
                 $this->createAzupayTransaction($output, PaymentGatewayConst::STATUSPENDING, false);
             }
         }
-
     }
 
     public function checkRiskScore($transaction)
@@ -475,7 +479,9 @@ trait Azupay
         $password = $api->credentials->secret_key;
         $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
         $endpoint_url = $url . 'risk/transaction/banking_marketplace';
-         try {
+        $paymentRequestStatus = $transaction->details?->gateway_response?->PaymentRequestStatus ?? null;
+        $payerInformation = $paymentRequestStatus && isset($paymentRequestStatus->payerInformation) ? $paymentRequestStatus->payerInformation : null;
+        try {
             $response = Http::withBasicAuth($username, $password)
                 ->withHeaders([
                     'Accept' => 'application/json',
@@ -487,7 +493,9 @@ trait Azupay
                         "current_balance" => $transaction->available_balance
                     ],
                     "customer" => [
-                        "id" => $transaction->user->username
+                        "id" => $transaction->user->username,
+                        "first_name" => $transaction->user->firstname,
+                        "last_name"  => $transaction->user->lastname
                     ],
                     "transaction" => [
                         "order_id" => $transaction->trx_id,
@@ -502,18 +510,23 @@ trait Azupay
                         "actual_ccy" => $transaction->currency->currency_code
                     ],
                     "cp" => [
-                        "id" => $transaction->callback_ref
+                        "id" => $transaction->callback_ref,
+                        "name" => $payerInformation->fullLegalAccountName ?? null,
+                        "account_number" => $payerInformation->accountNumber ?? null,
+                        "bank_code" => $payerInformation->bsb ?? null
                     ]
                 ]);
 
             return $response->json();
-
+            logger('Fraud Check Response: ' . json_encode($response->json()));
         } catch (Exception $e) {
+            logger('Fraud Check Error: ' . $e);
         }
     }
 
-    public function azupayInitApi($output = null){
-        if(!$output) $output = $this->output;
+    public function azupayInitApi($output = null)
+    {
+        if (!$output) $output = $this->output;
 
         $credentials = $this->getAzupayCredentials($output);
 

@@ -20,6 +20,7 @@ use App\Models\UserWallet;
 use App\Notifications\Admin\ActivityNotification;
 use App\Http\Helpers\PushNotificationHelper;
 use App\Http\Helpers\TransactionLimit;
+use App\Models\Admin\FraudCheck;
 use App\Models\Admin\RewardSystem;
 use App\Notifications\User\MakePayment\ReceiverMail;
 use App\Notifications\User\MakePayment\SenderMail;
@@ -27,6 +28,7 @@ use App\Traits\User\ReferBonus;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 
 
@@ -36,7 +38,7 @@ class MakePaymentController extends Controller
     protected  $trx_id;
     public function __construct()
     {
-        $this->trx_id = 'SM' . getTrxNum();
+        $this->trx_id = 'MP' . getTrxNum();
     }
     public function makePaymentInfo()
     {
@@ -234,58 +236,62 @@ class MakePaymentController extends Controller
         try {
             $trx_id = $this->trx_id;
             $this->checkAndUpdateMerchantPayments($user, $amount, $receiver);
-            //sender notifications
-            $notifyDataSender = [
-                'trx_id'  => $trx_id,
-                'title'  => __("Make Payment to") . " @" . @$receiver->username . " (" . @$receiver->email . ")",
-                'request_amount'  => getAmount($amount, 2) . ' ' . get_default_currency_code(),
-                'payable'   =>  getAmount($payable, 2) . ' ' . get_default_currency_code(),
-                'charges'   => getAmount($total_charge, 2) . ' ' . get_default_currency_code(),
-                'received_amount'  => getAmount($recipient, 2) . ' ' . get_default_currency_code(),
-                'status'  => __("success"),
-            ];
-
             $sender = $this->insertSender($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver);
             $user->update([
                 'reward_point'  => $user->reward_point + $reward_point,
             ]);
+
             if ($sender) {
                 $this->insertSenderCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $sender, $receiver, $reward_point);
             }
-            try {
-                if ($basic_setting->email_notification == true) {
-                    $user->notify(new SenderMail($user, (object)$notifyDataSender));
+            $transaction = Transaction::find($sender);
+            if ($transaction->status === PaymentGatewayConst::STATUSSUCCESS) {
+                try {
+                    if ($basic_setting->email_notification == true) {
+                        $notifyDataSender = [
+                                'trx_id'  => $trx_id,
+                                'title'  => __("Make Payment to") . " @" . @$receiver->username . " (" . @$receiver->email . ")",
+                                'request_amount'  => getAmount($amount, 2) . ' ' . get_default_currency_code(),
+                                'payable'   =>  getAmount($payable, 2) . ' ' . get_default_currency_code(),
+                                'charges'   => getAmount($total_charge, 2) . ' ' . get_default_currency_code(),
+                                'received_amount'  => getAmount($recipient, 2) . ' ' . get_default_currency_code(),
+                                'status'  => __("success"),
+                            ];
+                        $user->notify(new SenderMail($user, (object)$notifyDataSender));
+                    }
+                } catch (Exception $e) {
                 }
-            } catch (Exception $e) {
-            }
 
-            //Receiver notifications
-            $notifyDataReceiver = [
-                'trx_id'  => $trx_id,
-                'title'  => __("Make Payment From") . " @" . @$user->username . " (" . @$user->email . ")",
-                'received_amount'  => getAmount($recipient, 2) . ' ' . get_default_currency_code(),
-                'status'  => __("success"),
-            ];
+                //Receiver notifications
+                $notifyDataReceiver = [
+                    'trx_id'  => $trx_id,
+                    'title'  => __("Make Payment From") . " @" . @$user->username . " (" . @$user->email . ")",
+                    'received_amount'  => getAmount($recipient, 2) . ' ' . get_default_currency_code(),
+                    'status'  => __("success"),
+                ];
 
-            $receiverTrans = $this->insertReceiver($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $receiverWallet);
-            if ($receiverTrans) {
-                $this->insertReceiverCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $receiverTrans, $receiver);
-            }
-            //send notifications
-            try {
-                if ($basic_setting->email_notification == true) {
-                    $receiver->notify(new ReceiverMail($receiver, (object)$notifyDataReceiver));
+                $receiverTrans = $this->insertReceiver($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $receiverWallet);
+                if ($receiverTrans) {
+                    $this->insertReceiverCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $receiverTrans, $receiver);
                 }
-            } catch (Exception $e) {
+                //send notifications
+                try {
+                    if ($basic_setting->email_notification == true) {
+                        $receiver->notify(new ReceiverMail($receiver, (object)$notifyDataReceiver));
+                    }
+                } catch (Exception $e) {
+                }
+                //admin notification
+                $this->adminNotification($trx_id, $total_charge, $amount, $payable, $user, $receiver);
+                $message = ['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]];
+                return Helpers::onlysuccess($message);
             }
-            //admin notification
-            $this->adminNotification($trx_id, $total_charge, $amount, $payable, $user, $receiver);
-            $message = ['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]];
-            return Helpers::onlysuccess($message);
         } catch (Exception $e) {
             $error = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($error);
         }
+        $error = ['error' => [__("Make Payment is waiting for fraud check approval.")]];
+        return Helpers::error($error);
     }
 
     //sender transaction
@@ -315,9 +321,32 @@ class MakePaymentController extends Controller
                 'status'                        => true,
                 'created_at'                    => now(),
             ]);
-            $this->updateSenderWalletBalance($authWallet, $afterCharge);
-
             DB::commit();
+            $transaction = Transaction::find($id);
+            $check_score = $this->checkRiskScore($transaction);
+            $update_data = json_decode(json_encode($transaction->details), true);
+            $update_data['fraud_check_response']    = $check_score;
+            if ($check_score['success']) {
+                if (isset($check_score['data']['risk_score']) && $check_score['data']['risk_score'] >= 0 && $check_score['data']['risk_score'] <= 40) {
+                    $transaction->update([
+                        'status' => PaymentGatewayConst::STATUSSUCCESS,
+                        'details' => $update_data
+                    ]);
+                    $this->updateSenderWalletBalance($authWallet, $afterCharge);
+                }
+            } else {
+                $transaction->update([
+                    'status' => PaymentGatewayConst::STATUSWAITING,
+                    'remark' => 'Transaction is waiting, due to fraud net risk score',
+                    'details' => $update_data
+                ]);
+                $this->updateSenderWalletBalance($authWallet, $afterCharge);
+                $transaction->user->update([
+                    'fraud_status' => true,
+                    'fraud_remarks' => 'High risk transaction detected by fraud monitoring system.'
+                ]);
+            }
+
         } catch (Exception $e) {
             DB::rollBack();
             $error = ['error' => [__("Something went wrong! Please try again.")]];
@@ -494,6 +523,53 @@ class MakePaymentController extends Controller
                     'message'  => $notification_content['admin_db_message'],
                 ])
                 ->send();
+        } catch (Exception $e) {
+        }
+    }
+     public function checkRiskScore($transaction)
+    {
+        $api = FraudCheck::first();
+        $username = $api->credentials->access_key;
+        $password = $api->credentials->secret_key;
+        $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
+        $endpoint_url = $url . 'risk/transaction/banking_marketplace';
+        try {
+            $response = Http::withBasicAuth($username, $password)
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json'
+                ])
+                ->post($endpoint_url, [
+                    "account" => [
+                        "account_id" => (string) $transaction->user_wallet_id,
+                        "current_balance" => $transaction->available_balance
+                    ],
+                    "customer" => [
+                        "id" => $transaction->user->username,
+                        "first_name" => $transaction->user->firstname,
+                        "last_name"  => $transaction->user->lastname
+                    ],
+                    "transaction" => [
+                        "order_id" => $transaction->trx_id,
+                        "ordered_on" => $transaction->created_at->toIso8601String(),
+                        "order_total" => $transaction->request_amount,
+                        "order_currency" => $transaction->user_wallet->currency->code,
+                        "event" => $transaction->remark
+                    ],
+                    "payment" => [
+                        "direction" => "out",
+                        "actual_amt" =>  $transaction->request_amount,
+                        "actual_ccy" => $transaction->user_wallet->currency->code
+                    ],
+                    "partner" => [
+                        "id" => $transaction->details->receiver->username,
+                        "account_id" => (string) $transaction->merchant_wallet_id,
+                        "company" => $transaction->details->receiver->business_name
+
+                    ]
+                ]);
+
+            return $response->json();
         } catch (Exception $e) {
         }
     }
