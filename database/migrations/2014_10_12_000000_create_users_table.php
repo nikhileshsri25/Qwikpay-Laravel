@@ -47,6 +47,7 @@ return new class extends Migration
             $table->string('idenfy_token')->nullable();
             $table->string('idenfy_scanRef')->nullable();
             $table->longText('idenfy_response')->nullable();
+            $table->text('payment_agreement')->nullable();
             $table->rememberToken();
             $table->softDeletes();
             $table->timestamps();

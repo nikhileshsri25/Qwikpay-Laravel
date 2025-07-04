@@ -33,9 +33,25 @@ trait Azupay
     public function azupayInit($output)
     {
         if (!$output) $output = $this->output;
-
-
+        $user = auth()->user();
         $credentials = $this->getAzupayCredentials($output);
+        // if ($user->payment_agreement == null) {
+        //     $transactions = Transaction::addMoney()->auth()->get();
+        //     $bank_info = $transactions->map(function ($transaction) {
+        //         $details = $transaction->details?->gateway_response?->PaymentRequestStatus?->payerInformation ?? null;
+        //         if (!$details) return null;
+        //         return [
+        //             'account_name' => $details->fullLegalAccountName ?? 'N/A',
+        //             'bsb_number' => $details->bsb ?? 'N/A',
+        //             'account_number' => $details->accountNumber ?? 'N/A'
+        //         ];
+        //     })
+        //         ->filter()
+        //         ->unique(function ($item) {
+        //             return strtolower(trim($item['account_name'])) . '|' . trim($item['account_number']);
+        //         })
+        //         ->values();
+        // }
 
         return $this->createAzupayCheckout($credentials, $output);
     }
@@ -481,6 +497,7 @@ trait Azupay
         $endpoint_url = $url . 'risk/transaction/banking_marketplace';
         $paymentRequestStatus = $transaction->details?->gateway_response?->PaymentRequestStatus ?? null;
         $payerInformation = $paymentRequestStatus && isset($paymentRequestStatus->payerInformation) ? $paymentRequestStatus->payerInformation : null;
+        logger('values',[$payerInformation->fullLegalAccountName, $payerInformation->accountNumber, $payerInformation->bsb]);
         try {
             $response = Http::withBasicAuth($username, $password)
                 ->withHeaders([
@@ -518,9 +535,8 @@ trait Azupay
                 ]);
 
             return $response->json();
-            logger('Fraud Check Response: ' . json_encode($response->json()));
+
         } catch (Exception $e) {
-            logger('Fraud Check Error: ' . $e);
         }
     }
 
