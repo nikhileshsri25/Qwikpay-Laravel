@@ -24,50 +24,6 @@ use Illuminate\Support\Facades\Route;
 
 //landing pages
 Route::controller(SiteController::class)->group(function () {
-    Route::get('test', function () {
-        $client = new \GuzzleHttp\Client();
-        $body = [
-            'PaymentAgreement' => [
-                'additionalDetails' => [
-                    'authMethod'   => 'PASSWORD',
-                    'channelType'  => 'OTHER',
-                    'userID'       => 'appdevs',
-                    'customerNumber' => 'QUA000001',
-                ],
-                'payerDetails' => [
-                    'name' => 'Appdevs User',
-                    'bankAccountDetails' => [
-                        'bsb'          => '123456',
-                        'accountNumber' => '123555555',
-                    ],
-                ],
-                'paymentAgreementType' => 'MORTGAGE',
-                'agreementDetails' => [
-                    'variableAgreementDetails' => [
-                        'frequency'  => 'ADHOC',
-                        'startDate'  => '2025-07-07',
-                        'maximumAmount' => '250.00',
-                    ],
-                ],
-                'clientId'            => '6d7d34a7adb71baa77a5149d9b376396',
-                'clientTransactionId' => 'TX5346423452345345',
-                'description'         => 'Add Money to Qwikpay Wallet',
-            ]
-        ];
-        $hmacKey = 'HMAC_W2R9p8WAnSIxb0TmlalZZlxW7SM';
-        $bodyJson = json_encode($body);
-        $signature =  hash_hmac('sha256', $bodyJson, $hmacKey);
-        $response = $client->request('POST', 'https://api-uat.azupay.com.au/v1/paymentAgreement', [
-            'body' => json_encode($body),
-            'headers' => [
-                'Authorization' => 'SECR7ACFF5_6d7d34a7adb71baa77a5149d9b376396_OQIi1RMt91M5jnIG',
-                'Content-Type' => 'application/json',
-                'x-hmac-signature' => $signature,
-            ],
-        ]);
-
-        echo $response->getBody();
-    });
     Route::get('/', 'home')->name('index');
     Route::get('about', 'about')->name('about');
     Route::get('service', 'service')->name('service');
