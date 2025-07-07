@@ -35,6 +35,7 @@ class User extends Authenticatable
         'status'                    => 'integer',
         'email_verified_at'         => 'datetime',
         'address'                   => 'object',
+        'payment_agreement'         => 'object',
         'fraud_remarks'             => 'object',
         'fraud_status'              => 'integer',
         'email_verified'            => 'integer',
