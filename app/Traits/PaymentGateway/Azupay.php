@@ -35,7 +35,6 @@ trait Azupay
         if (!$output) $output = $this->output;
         $user = auth()->user();
         $credentials = $this->getAzupayCredentials($output);
-        // if ($user->payment_agreement == null) {
         //     $transactions = Transaction::addMoney()->auth()->get();
         //     $bank_info = $transactions->map(function ($transaction) {
         //         $details = $transaction->details?->gateway_response?->PaymentRequestStatus?->payerInformation ?? null;
@@ -51,7 +50,7 @@ trait Azupay
         //             return strtolower(trim($item['account_name'])) . '|' . trim($item['account_number']);
         //         })
         //         ->values();
-        // }
+
 
         return $this->createAzupayCheckout($credentials, $output);
     }
