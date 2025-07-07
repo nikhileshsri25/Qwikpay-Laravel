@@ -148,6 +148,7 @@ trait Azupay
             throw new Exception($message);
         })->json();
 
+
         $this->azupayJunkInsert($response, $temp_record_token);
         $checkout_url = $response['PaymentRequest']['checkoutUrl'] ?? null;
 
@@ -497,7 +498,28 @@ trait Azupay
         $endpoint_url = $url . 'risk/transaction/banking_marketplace';
         $paymentRequestStatus = $transaction->details?->gateway_response?->PaymentRequestStatus ?? null;
         $payerInformation = $paymentRequestStatus && isset($paymentRequestStatus->payerInformation) ? $paymentRequestStatus->payerInformation : null;
-        logger('values',[$payerInformation->fullLegalAccountName, $payerInformation->accountNumber, $payerInformation->bsb]);
+        $name = $payerInformation->fullLegalAccountName ?? null;
+        $account_number = $payerInformation->accountNumber ?? null;
+        $bank_code = $payerInformation->bsb ?? nulL;
+
+        if($payerInformation == null){
+            $output = $this->output;
+            $credentials = $this->getAzupayCredentials($output);
+            $url = $credentials->url. "/paymentRequest";
+
+            $response = Http::withHeaders([
+                'Authorization' => $credentials->secret_key,
+                'accept'        => 'application/json',
+            ])->get($url . '?id=' . $paymentRequestStatus->paymentRequestId)->throw(function (Response $response) {
+                $message = $response->json()['message'] ?? 'Something went wrong! Please try again';
+                throw new Exception($message);
+            })->json();
+
+            $name = $response['PaymentRequestStatus']['payerInformation']['fullLegalAccountName'];
+            $account_number = $response['PaymentRequestStatus']['payerInformation']['accountNumber'];
+            $bank_code =  $response['PaymentRequestStatus']['payerInformation']['bsb'];
+        }
+        logger('values', [$name, $account_number, $bank_code]);
         try {
             $response = Http::withBasicAuth($username, $password)
                 ->withHeaders([
@@ -528,9 +550,9 @@ trait Azupay
                     ],
                     "cp" => [
                         "id" => $transaction->callback_ref,
-                        "name" => $payerInformation->fullLegalAccountName ?? null,
-                        "account_number" => $payerInformation->accountNumber ?? null,
-                        "bank_code" => $payerInformation->bsb ?? null
+                        "name" => $name,
+                        "account_number" => $account_number,
+                        "bank_code" => $bank_code
                     ]
                 ]);
 
