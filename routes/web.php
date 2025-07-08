@@ -45,7 +45,7 @@ Route::controller(SiteController::class)->group(function () {
                 'agreementDetails' => [
                     'variableAgreementDetails' => [
                         'frequency'  => 'ADHOC',
-                        'startDate'  => '2025-07-07',
+                        'startDate'  => '2025-07-08',
                         'maximumAmount' => '250.00',
                     ],
                 ],

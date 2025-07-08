@@ -31,9 +31,9 @@
                         <tbody>
                             @forelse ($bank_info ?? [] as $key => $item)
                                 <tr>
-                                    <td>{{ $item['account_name'] ?? 'N/A' }} </td>
-                                    <td>{{ $item['bsb_number'] ?? 'N/A' }}</td>
-                                    <td>{{ $item['account_number'] ?? 'N/A' }}</td>
+                                    <td>{{ $item->name ?? 'N/A' }} </td>
+                                    <td>{{ $item->bsb ?? 'N/A' }}</td>
+                                    <td>{{ $item->account_number ?? 'N/A' }}</td>
                                 </tr>
                             @empty
                                 @include('admin.components.alerts.empty', ['colspan' => 6])

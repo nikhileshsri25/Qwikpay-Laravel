@@ -20,6 +20,7 @@ use App\Http\Helpers\NotificationHelper;
 use App\Models\Admin\FraudCheck;
 use App\Models\Admin\PaymentGatewayCurrency;
 use App\Models\Transaction;
+use App\Models\User\PaymentAgreement;
 use Illuminate\Http\Client\RequestException;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\AddMoney\ApprovedMail;
@@ -35,21 +36,79 @@ trait Azupay
         if (!$output) $output = $this->output;
         $user = auth()->user();
         $credentials = $this->getAzupayCredentials($output);
-        //     $transactions = Transaction::addMoney()->auth()->get();
-        //     $bank_info = $transactions->map(function ($transaction) {
-        //         $details = $transaction->details?->gateway_response?->PaymentRequestStatus?->payerInformation ?? null;
-        //         if (!$details) return null;
-        //         return [
-        //             'account_name' => $details->fullLegalAccountName ?? 'N/A',
-        //             'bsb_number' => $details->bsb ?? 'N/A',
-        //             'account_number' => $details->accountNumber ?? 'N/A'
-        //         ];
-        //     })
-        //         ->filter()
-        //         ->unique(function ($item) {
-        //             return strtolower(trim($item['account_name'])) . '|' . trim($item['account_number']);
-        //         })
-        //         ->values();
+        $bank_info = DB::table('transactions')
+            ->select(
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.bsb')) AS bsb"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.accountNumber')) AS account_number"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.fullLegalAccountName')) AS name")
+            )
+            ->where('user_id', auth()->id())
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.bsb')"))
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.accountNumber')"))
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.fullLegalAccountName')"))
+            ->distinct()
+            ->get();
+
+        foreach ($bank_info as $info) {
+            $exists = PaymentAgreement::where('bsb', $info->bsb)
+                ->where('account_number', $info->account_number)
+                ->exists();
+
+            if (!$exists) {
+                $url = $credentials->url . "/paymentAgreement";
+                $body = [
+                    'PaymentAgreement' => [
+                        'additionalDetails' => [
+                            'authMethod'   => 'PASSWORD',
+                            'channelType'  => 'OTHER',
+                            'userID'       => $user->username,
+                            'customerNumber' => $user->uid,
+                        ],
+                        'payerDetails' => [
+                            'name' => $user->fullname,
+                            'bankAccountDetails' => [
+                                'bsb'          => $info->bsb,
+                                'accountNumber' => $info->account_number,
+                            ],
+                        ],
+                        'paymentAgreementType' => 'MORTGAGE',
+                        'agreementDetails' => [
+                            'variableAgreementDetails' => [
+                                'frequency'  => 'ADHOC',
+                                'startDate'  => now()->format('Y-m-d'),
+                                'maximumAmount' => '250.00',
+                            ],
+                        ],
+                        'clientId'            => $credentials->client_id,
+                        'clientTransactionId' => generate_unique_string('temporary_datas', 'identifier', 18),
+                        'description'         => 'Establishes a payment agreement to securely add funds to the Qwikpay wallet.',
+                    ]
+                ];
+
+                $body_json = json_encode($body);
+                $hmac_key = $credentials->hmac_key;
+                $signature = hash_hmac('sha256', $body_json, $hmac_key);
+
+                $response = Http::withHeaders([
+                    'Authorization' => $credentials->secret_key,
+                    'Content-Type'  => 'application/json',
+                    'x-hmac-signature' => $signature,
+                ])->post($url, $body)->throw(function (Response $response, RequestException $e) {
+                    $message = $response->json()['message'] ?? 'Something went wrong! Please try again';
+
+                    throw new Exception($message);
+                })->json();
+
+                $status = $response['PaymentAgreementStatus']['status'];
+                if ($status === 'CREATED' || $status === 'ACTIVE') {
+                    PaymentAgreement::create([
+                        'bsb'   => $info->bsb,
+                        'account_number' => $info->account_number,
+                        'gateway_response' => $response ?? null
+                    ]);
+                }
+            }
+        }
 
 
         return $this->createAzupayCheckout($credentials, $output);
@@ -501,10 +560,10 @@ trait Azupay
         $account_number = $payerInformation->accountNumber ?? null;
         $bank_code = $payerInformation->bsb ?? nulL;
 
-        if($payerInformation == null){
+        if ($payerInformation == null) {
             $output = $this->output;
             $credentials = $this->getAzupayCredentials($output);
-            $url = $credentials->url. "/paymentRequest";
+            $url = $credentials->url . "/paymentRequest";
 
             $response = Http::withHeaders([
                 'Authorization' => $credentials->secret_key,
@@ -556,7 +615,6 @@ trait Azupay
                 ]);
 
             return $response->json();
-
         } catch (Exception $e) {
         }
     }
