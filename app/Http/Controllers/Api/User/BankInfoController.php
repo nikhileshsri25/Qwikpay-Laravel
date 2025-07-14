@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Models\User\BankInfo;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class BankInfoController extends Controller
@@ -16,20 +17,18 @@ class BankInfoController extends Controller
     {
         $transactions = Transaction::addMoney()->auth()->get();
 
-        $bank_info = $transactions->map(function ($transaction) {
-            $details = $transaction->details?->gateway_response?->PaymentRequestStatus?->payerInformation ?? null;
-            if (!$details) return null;
-            return [
-                'account_name' => $details->fullLegalAccountName ?? 'N/A',
-                'bsb_number' => $details->bsb ?? 'N/A',
-                'account_number' => $details->accountNumber ?? 'N/A'
-            ];
-        })
-            ->filter()
-            ->unique(function ($item) {
-                return strtolower(trim($item['account_name'])) . '|' . trim($item['account_number']);
-            })
-            ->values();
+        $bank_info = DB::table('transactions')
+            ->select(
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.bsb')) AS bsb_number"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.accountNumber')) AS account_number"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.fullLegalAccountName')) AS account_name")
+            )
+            ->where('user_id', auth()->id())
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.bsb')"))
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.accountNumber')"))
+            ->whereNotNull(DB::raw("JSON_EXTRACT(details, '$.gateway_response.PaymentRequestStatus.payerInformation.fullLegalAccountName')"))
+            ->distinct()
+            ->get();
         $data = [
             'bank_info' => $bank_info
         ];
@@ -37,5 +36,4 @@ class BankInfoController extends Controller
         $message = ['success' => [__('Bank Info Data Fetched Successfully')]];
         return Helpers::success($data, $message);
     }
-
 }
