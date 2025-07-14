@@ -1,0 +1,66 @@
+name: Manual ECS Rollback
+
+on:
+  workflow_dispatch:   # manual trigger
+
+jobs:
+  rollback:
+    name: Rollback ECS Service
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      ECS_CLUSTER_NAME: ${{ secrets.ECS_CLUSTER_NAME }}
+      ECS_SERVICE_NAME: ${{ secrets.ECS_SERVICE_NAME }}
+      TASK_DEF_FAMILY_ARN: ${{ secrets.TASK_DEF_FAMILY_ARN }}
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install jq
+        run: sudo apt-get install -y jq
+
+      - name: Fetch latest 2 task definition revisions
+        id: fetch
+        run: |
+          echo "Fetching latest 2 revisions of family: $TASK_DEF_FAMILY_ARN"
+          TASK_DEFS=$(aws ecs list-task-definitions \
+            --family-prefix "$TASK_DEF_FAMILY_ARN" \
+            --sort DESC \
+            --max-items 2 \
+            --region "$AWS_REGION")
+
+          echo "Task definitions found: $TASK_DEFS"
+
+          PREVIOUS_TASK_DEF=$(echo "$TASK_DEFS" | jq -r '.taskDefinitionArns[1]')
+          echo "Previous task definition: $PREVIOUS_TASK_DEF"
+
+          if [ -z "$PREVIOUS_TASK_DEF" ] || [ "$PREVIOUS_TASK_DEF" = "null" ]; then
+            echo "❌ Could not find a previous task definition. Exiting."
+            exit 1
+          fi
+
+          echo "PREVIOUS_TASK_DEF=$PREVIOUS_TASK_DEF" >> $GITHUB_ENV
+
+      - name: Update ECS service to previous task definition
+        run: |
+          echo "Rolling back ECS service to $PREVIOUS_TASK_DEF"
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER_NAME" \
+            --service "$ECS_SERVICE_NAME" \
+            --task-definition "$PREVIOUS_TASK_DEF" \
+            --region "$AWS_REGION"
+
+          echo "✅ Rollback completed."
+
+      - name: Output details
+        run: |
+          echo "🔹 ECS Cluster: $ECS_CLUSTER_NAME"
+          echo "🔹 ECS Service: $ECS_SERVICE_NAME"
+          echo "🔹 Rolled back to task definition: $PREVIOUS_TASK_DEF"

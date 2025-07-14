@@ -1,0 +1,42 @@
+# Node and dependency directories
+node_modules
+vendor
+
+# Laravel build artifacts
+public/storage
+public/hot
+public/build
+storage/*.key
+
+# Environment and config files
+.env
+.env.*
+auth.json
+phpunit.result.cache
+
+# Git and version control
+.git
+.gitignore
+.gitattributes
+
+# Debug and log files
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Homestead files
+Homestead.json
+Homestead.yaml
+
+# IDE/editor junk
+.idea
+.vscode
+.fleet
+
+# Docker-related files
+docker-compose.override.yml
+docker-compose.local.yml
+Dockerfile.dev
+*.bak
+*.swp
+*.tmp
