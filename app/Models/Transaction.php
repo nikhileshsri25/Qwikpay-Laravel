@@ -154,6 +154,11 @@ class Transaction extends Model
                 'class'     => "badge badge--warning",
                 'value'     => "Processing",
             ];
+        }else if($status == PaymentGatewayConst::STATUSREFUND) {
+            $data = [
+                'class'     => "badge badge--info",
+                'value'     => "Refund",
+            ];
         }
 
         return (object) $data;

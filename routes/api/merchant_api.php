@@ -92,6 +92,7 @@ Route::prefix('merchant')->group(function(){
             //Receive Money
             Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->group(function(){
                 Route::get('/','index');
+                Route::post('refund-balance-make-payment','refundBalanceForMakePayment')->name('api.merchant.refund.balance.make.payment')->middleware('api.kyc');
             });
 
             //Merchant bank info
