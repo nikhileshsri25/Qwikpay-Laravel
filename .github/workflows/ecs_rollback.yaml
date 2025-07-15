@@ -7,28 +7,25 @@ jobs:
   rollback:
     name: Rollback ECS Service
     runs-on: ubuntu-latest
-
-    env:
-      AWS_REGION: ${{ env.AWS_REGION }}
-      ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
-      ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
-      TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}
+    environment: Prod
 
     steps:
       - name: Validate branch
         run: |
           echo "Running on branch: ${GITHUB_REF}"
           if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
-            echo "❌ ERROR: You must run this workflow on the dev branch."
+            echo "❌ ERROR: You must run this workflow on the main branch."
             exit 1
-          fi   
-            
+          fi
+
+      - uses: actions/checkout@v4
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION }}
 
       - name: Install jq
         run: sudo apt-get install -y jq
@@ -36,12 +33,16 @@ jobs:
       - name: Fetch latest 2 task definition revisions
         id: fetch
         run: |
-          echo "Fetching latest 2 revisions of family: $TASK_DEF_FAMILY_ARN"
+          # Extract the family name from the ARN
+          TASK_DEF_FAMILY_NAME=$(basename "${{ vars.TASK_DEF_FAMILY_ARN }}")
+          echo "Extracted task definition family name: $TASK_DEF_FAMILY_NAME"
+
+          echo "Fetching latest 2 revisions of family: $TASK_DEF_FAMILY_NAME"
           TASK_DEFS=$(aws ecs list-task-definitions \
-            --family-prefix "$TASK_DEF_FAMILY_ARN" \
+            --family-prefix "$TASK_DEF_FAMILY_NAME" \
             --sort DESC \
             --max-items 2 \
-            --region "$AWS_REGION")
+            --region "${{ vars.AWS_REGION }}")
 
           echo "Task definitions found: $TASK_DEFS"
 
@@ -60,15 +61,15 @@ jobs:
           echo "Rolling back ECS service to $PREVIOUS_TASK_DEF"
 
           aws ecs update-service \
-            --cluster "$ECS_CLUSTER_NAME" \
-            --service "$ECS_SERVICE_NAME" \
+            --cluster "${{ vars.ECS_CLUSTER_NAME }}" \
+            --service "${{ vars.ECS_SERVICE_NAME }}" \
             --task-definition "$PREVIOUS_TASK_DEF" \
-            --region "$AWS_REGION"
+            --region "${{ vars.AWS_REGION }}"
 
           echo "✅ Rollback completed."
 
       - name: Output details
         run: |
-          echo "🔹 ECS Cluster: $ECS_CLUSTER_NAME"
-          echo "🔹 ECS Service: $ECS_SERVICE_NAME"
+          echo "🔹 ECS Cluster: ${{ vars.ECS_CLUSTER_NAME }}"
+          echo "🔹 ECS Service: ${{ vars.ECS_SERVICE_NAME }}"
           echo "🔹 Rolled back to task definition: $PREVIOUS_TASK_DEF"

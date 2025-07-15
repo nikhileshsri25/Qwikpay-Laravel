@@ -3,21 +3,22 @@ name: Push Docker Image to ECR
 on:
   workflow_dispatch:
 
-env:
-  AWS_REGION: ${{ env.AWS_REGION }}
-  ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
+# env:
+#   AWS_REGION: ${{ vars.AWS_REGION }}
+#   ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
 
 jobs:
   docker:
     name: Build & Push to ECR
     runs-on: ubuntu-latest
+    environment: Prod     
 
     steps:
       - name: Validate branch
         run: |
           echo "Running on branch: ${GITHUB_REF}"
           if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
-            echo "❌ ERROR: You must run this workflow on the dev branch."
+            echo "❌ ERROR: You must run this workflow on the main branch."
             exit 1
           fi
 
@@ -27,7 +28,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION }}
 
       - uses: aws-actions/amazon-ecr-login@v1
         id: login-ecr
@@ -36,7 +37,7 @@ jobs:
         env:
           IMAGE_TAG: v-${{ github.run_number }}
         run: |
-          IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+          IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:$IMAGE_TAG"
           docker build -t $IMAGE_URI .
           docker push $IMAGE_URI
           echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
