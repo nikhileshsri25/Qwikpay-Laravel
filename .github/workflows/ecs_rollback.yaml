@@ -8,12 +8,12 @@ jobs:
     name: Rollback ECS Service
     runs-on: ubuntu-latest
     environment: Prod 
-    
+
     # env:
-    #   AWS_REGION: ${{ env.AWS_REGION }}
-    #   ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
-    #   ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
-    #   TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}
+    #   AWS_REGION: ${{ vars.AWS_REGION }}
+    #   ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
+    #   ECS_SERVICE_NAME: ${{ vars.ECS_SERVICE_NAME }}
+    #   TASK_DEF_FAMILY_ARN: ${{ vars.TASK_DEF_FAMILY_ARN }}
 
     steps:
       - name: Validate branch
@@ -31,7 +31,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
+          aws-region: ${{ vars.AWS_REGION }}
 
       - name: Install jq
         run: sudo apt-get install -y jq
