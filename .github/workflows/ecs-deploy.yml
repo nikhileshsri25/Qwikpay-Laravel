@@ -100,8 +100,8 @@ jobs:
       - name: Deploy to ECS
         run: |
           aws ecs update-service \
-            --cluster $ECS_CLUSTER_NAME \
-            --service $ECS_SERVICE_NAME \
-            --task-definition $NEW_TASK_DEF_ARN \
+            --cluster "${{ vars.ECS_CLUSTER_NAME }}" \
+            --service "${{ vars.ECS_SERVICE_NAME }}" \
+            --task-definition "$NEW_TASK_DEF_ARN" \
+            --region "${{ vars.AWS_REGION }}" \
             --force-new-deployment
-
