@@ -8,11 +8,11 @@ jobs:
     name: Rollback ECS Service
     runs-on: ubuntu-latest
 
-    env:
-      AWS_REGION: ${{ env.AWS_REGION }}
-      ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
-      ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
-      TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}
+    # env:
+    #   AWS_REGION: ${{ env.AWS_REGION }}
+    #   ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
+    #   ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
+    #   TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}
 
     steps:
       - name: Validate branch

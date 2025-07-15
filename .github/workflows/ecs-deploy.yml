@@ -5,14 +5,14 @@ on:
     branches:
       - main  # or any other branches like 'dev', 'staging', etc.
 
-env:
-  AWS_REGION: ${{ env.AWS_REGION }}
-  ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
-  CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
-  ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
-  ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
-  TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}  # <--- New Secret
-
+# env:
+#   AWS_REGION: ${{ env.AWS_REGION }}
+#   ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
+#   CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
+#   ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
+#   ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
+#   TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}  
+  
 jobs:
   deploy:
     name: Build and Deploy to ECS
