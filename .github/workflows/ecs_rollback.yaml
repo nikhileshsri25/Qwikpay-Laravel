@@ -7,7 +7,7 @@ jobs:
   rollback:
     name: Rollback ECS Service
     runs-on: ubuntu-latest
-    environment: Prod 
+    environment: Prod
 
     steps:
       - name: Validate branch
@@ -33,9 +33,13 @@ jobs:
       - name: Fetch latest 2 task definition revisions
         id: fetch
         run: |
-          echo "Fetching latest 2 revisions of family: ${{ vars.TASK_DEF_FAMILY_ARN }}"
+          # Extract the family name from the ARN
+          TASK_DEF_FAMILY_NAME=$(basename "${{ vars.TASK_DEF_FAMILY_ARN }}")
+          echo "Extracted task definition family name: $TASK_DEF_FAMILY_NAME"
+
+          echo "Fetching latest 2 revisions of family: $TASK_DEF_FAMILY_NAME"
           TASK_DEFS=$(aws ecs list-task-definitions \
-            --family-prefix "${{ vars.TASK_DEF_FAMILY_ARN }}" \
+            --family-prefix "$TASK_DEF_FAMILY_NAME" \
             --sort DESC \
             --max-items 2 \
             --region "${{ vars.AWS_REGION }}")
