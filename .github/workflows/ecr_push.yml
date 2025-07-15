@@ -16,8 +16,8 @@ jobs:
       - name: Validate branch
         run: |
           echo "Running on branch: ${GITHUB_REF}"
-          if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
-            echo "❌ ERROR: You must run this workflow on the dev branch."
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "❌ ERROR: You must run this workflow on the main branch."
             exit 1
           fi
 
