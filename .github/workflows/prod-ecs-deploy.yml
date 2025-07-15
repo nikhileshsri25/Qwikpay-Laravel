@@ -1,4 +1,4 @@
-name: Deploy Laravel App to ECS
+name: Deploy Prod Laravel App to ECS
 
 on:
   push:

@@ -1,4 +1,4 @@
-name: Manual ECS Rollback
+name: Manual Prod ECS Rollback
 
 on:
   workflow_dispatch:   # manual trigger

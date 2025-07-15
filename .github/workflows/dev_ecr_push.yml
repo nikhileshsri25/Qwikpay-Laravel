@@ -1,4 +1,4 @@
-name: Push Docker Image to ECR
+name: Push Dev Docker Image to ECR
 
 on:
   workflow_dispatch:
