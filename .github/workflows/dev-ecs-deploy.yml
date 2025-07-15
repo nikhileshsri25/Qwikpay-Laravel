@@ -3,7 +3,7 @@ name: Deploy Laravel App to ECS
 on:
   push:
     branches:
-      - main  # or any other branches like 'dev', 'staging', etc.
+      - dev  # or any other branches like 'dev', 'staging', etc.
 
 # env:
 #   AWS_REGION: ${{ vars.AWS_REGION }}
