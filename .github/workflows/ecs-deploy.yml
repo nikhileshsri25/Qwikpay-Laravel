@@ -6,12 +6,12 @@ on:
       - main  # or any other branches like 'dev', 'staging', etc.
 
 env:
-  AWS_REGION: ${{ secrets.AWS_REGION }}
-  ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
-  CONTAINER_NAME: ${{ secrets.CONTAINER_NAME }}
-  ECS_CLUSTER_NAME: ${{ secrets.ECS_CLUSTER_NAME }}
-  ECS_SERVICE_NAME: ${{ secrets.ECS_SERVICE_NAME }}
-  TASK_DEF_FAMILY_ARN: ${{ secrets.TASK_DEF_FAMILY_ARN }}  # <--- New Secret
+  AWS_REGION: ${{ env.AWS_REGION }}
+  ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
+  CONTAINER_NAME: ${{ env.CONTAINER_NAME }}
+  ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
+  ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
+  TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}  # <--- New Secret
 
 jobs:
   deploy:

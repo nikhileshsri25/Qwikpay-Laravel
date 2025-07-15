@@ -1,19 +1,11 @@
 name: Push Docker Image to ECR
 
 on:
-  push:
-    branches:
-      - main  # or dev, staging, etc.
-    paths:
-      - "Dockerfile"
-      - "**/*.php"
-      - ".github/workflows/ecr_push.yml"
-
-  workflow_dispatch:  # ✅ Moved under the same "on" block
+  workflow_dispatch:
 
 env:
-  AWS_REGION: ap-southeast-2
-  ECR_REPOSITORY: qwikpay-dev-image
+  AWS_REGION: ${{ env.AWS_REGION }}
+  ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
 
 jobs:
   docker:
@@ -21,6 +13,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate branch
+        run: |
+          echo "Running on branch: ${GITHUB_REF}"
+          if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
+            echo "❌ ERROR: You must run this workflow on the dev branch."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: aws-actions/configure-aws-credentials@v2

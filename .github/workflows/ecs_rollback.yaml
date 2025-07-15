@@ -9,12 +9,20 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      AWS_REGION: ${{ secrets.AWS_REGION }}
-      ECS_CLUSTER_NAME: ${{ secrets.ECS_CLUSTER_NAME }}
-      ECS_SERVICE_NAME: ${{ secrets.ECS_SERVICE_NAME }}
-      TASK_DEF_FAMILY_ARN: ${{ secrets.TASK_DEF_FAMILY_ARN }}
+      AWS_REGION: ${{ env.AWS_REGION }}
+      ECS_CLUSTER_NAME: ${{ env.ECS_CLUSTER_NAME }}
+      ECS_SERVICE_NAME: ${{ env.ECS_SERVICE_NAME }}
+      TASK_DEF_FAMILY_ARN: ${{ env.TASK_DEF_FAMILY_ARN }}
 
     steps:
+      - name: Validate branch
+        run: |
+          echo "Running on branch: ${GITHUB_REF}"
+          if [ "${GITHUB_REF}" != "refs/heads/dev" ]; then
+            echo "❌ ERROR: You must run this workflow on the dev branch."
+            exit 1
+          fi   
+            
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
