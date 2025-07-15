@@ -57,8 +57,9 @@ jobs:
         id: latest-task
         run: |
           TASK_DEF=$(aws ecs describe-task-definition \
-            --task-definition $TASK_DEF_FAMILY_ARN)
-          
+            --task-definition "${{ vars.TASK_DEF_FAMILY_ARN }}" \
+            --region "${{ vars.AWS_REGION }}")
+
           echo "$TASK_DEF" > task-def.json
 
       - name: Register new ECS Task Definition revision
