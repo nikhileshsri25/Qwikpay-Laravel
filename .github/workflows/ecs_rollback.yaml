@@ -9,12 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: Prod 
 
-    # env:
-    #   AWS_REGION: ${{ vars.AWS_REGION }}
-    #   ECS_CLUSTER_NAME: ${{ vars.ECS_CLUSTER_NAME }}
-    #   ECS_SERVICE_NAME: ${{ vars.ECS_SERVICE_NAME }}
-    #   TASK_DEF_FAMILY_ARN: ${{ vars.TASK_DEF_FAMILY_ARN }}
-
     steps:
       - name: Validate branch
         run: |
@@ -39,12 +33,12 @@ jobs:
       - name: Fetch latest 2 task definition revisions
         id: fetch
         run: |
-          echo "Fetching latest 2 revisions of family: $TASK_DEF_FAMILY_ARN"
+          echo "Fetching latest 2 revisions of family: ${{ vars.TASK_DEF_FAMILY_ARN }}"
           TASK_DEFS=$(aws ecs list-task-definitions \
-            --family-prefix "$TASK_DEF_FAMILY_ARN" \
+            --family-prefix "${{ vars.TASK_DEF_FAMILY_ARN }}" \
             --sort DESC \
             --max-items 2 \
-            --region "$AWS_REGION")
+            --region "${{ vars.AWS_REGION }}")
 
           echo "Task definitions found: $TASK_DEFS"
 
@@ -63,15 +57,15 @@ jobs:
           echo "Rolling back ECS service to $PREVIOUS_TASK_DEF"
 
           aws ecs update-service \
-            --cluster "$ECS_CLUSTER_NAME" \
-            --service "$ECS_SERVICE_NAME" \
+            --cluster "${{ vars.ECS_CLUSTER_NAME }}" \
+            --service "${{ vars.ECS_SERVICE_NAME }}" \
             --task-definition "$PREVIOUS_TASK_DEF" \
-            --region "$AWS_REGION"
+            --region "${{ vars.AWS_REGION }}"
 
           echo "✅ Rollback completed."
 
       - name: Output details
         run: |
-          echo "🔹 ECS Cluster: $ECS_CLUSTER_NAME"
-          echo "🔹 ECS Service: $ECS_SERVICE_NAME"
+          echo "🔹 ECS Cluster: ${{ vars.ECS_CLUSTER_NAME }}"
+          echo "🔹 ECS Service: ${{ vars.ECS_SERVICE_NAME }}"
           echo "🔹 Rolled back to task definition: $PREVIOUS_TASK_DEF"
