@@ -107,7 +107,7 @@
                 <div class="dash-payment-item active">
                     <div class="dash-payment-title-area">
                         <span class="dash-payment-badge">!</span>
-                        <h5 class="title">{{_("Withdraw Money Information!")}}</h5>
+                        <h5 class="title">{{__("Withdraw Money Information!")}}</h5>
                     </div>
                     <div class="dash-payment-body">
                         <div class="preview-list-wrapper">
