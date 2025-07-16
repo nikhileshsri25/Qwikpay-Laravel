@@ -11,7 +11,7 @@ jobs:
   docker:
     name: Build & Push to ECR
     runs-on: ubuntu-latest
-    environment: Prod     
+    environment: dev
 
     steps:
       - name: Validate branch

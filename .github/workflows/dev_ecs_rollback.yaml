@@ -7,7 +7,7 @@ jobs:
   rollback:
     name: Rollback ECS Service
     runs-on: ubuntu-latest
-    environment: Prod
+    environment: dev
 
     steps:
       - name: Validate branch

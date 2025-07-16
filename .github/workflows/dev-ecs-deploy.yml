@@ -17,7 +17,7 @@ jobs:
   deploy:
     name: Build and Deploy to ECS
     runs-on: ubuntu-latest
-    environment: Prod 
+    environment: dev
 
     steps:
       - name: Validate branch
