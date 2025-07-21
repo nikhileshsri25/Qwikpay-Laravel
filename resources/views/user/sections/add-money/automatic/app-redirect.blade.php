@@ -69,7 +69,7 @@
                         </p>
                     </div> --}}
                     <div class="button">
-                        <a href="app://qwikpay/">Go to Dashboard</a>
+                        <a href="app://qwikpay">Go to Dashboard</a>
                     </div>
                 </div>
             </div>
