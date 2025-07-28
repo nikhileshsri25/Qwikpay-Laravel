@@ -767,12 +767,12 @@ class AddMoneyController extends Controller
             $message = ['error' => [$e->getMessage()]];
             return Helpers::error($message);
         }
-        // $message = ['success' => [__('Successfully Added Money')]];
+        $message = ['success' => [__('Successfully Added Money')]];
         $type = 'success';
 
-        // return Helpers::onlysuccess($message, $type);
-        Auth::guard('web')->loginUsingId($temp_data['data']->creator_id);
-        return view('user.sections.add-money.automatic.app-redirect', compact('type'));
+        return Helpers::onlysuccess($message, $type);
+        // Auth::guard('web')->loginUsingId($temp_data['data']->creator_id);
+        // return view('user.sections.add-money.automatic.app-redirect', compact('type'));
     }
     public function cancelGlobal(Request $request, $gateway)
     {
@@ -786,10 +786,10 @@ class AddMoneyController extends Controller
         } catch (Exception $e) {
             // Handel error
         }
-        // $message = ['success' => [__('Added Money Canceled Successfully')]];
+        $message = ['success' => [__('Added Money Canceled Successfully')]];
         $type = 'error';
-        // return Helpers::error($message, $type);
-        return view('user.sections.add-money.automatic.app-redirect', compact('type'));
+        return Helpers::error($message, $type);
+        // return view('user.sections.add-money.automatic.app-redirect', compact('type'));
     }
     public function postSuccess(Request $request, $gateway)
     {
