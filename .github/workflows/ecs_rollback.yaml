@@ -1,0 +1,85 @@
+name: Manual ECS Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to rollback (dev, stage, prod)"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stage
+          - prod
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    env:
+      AWS_REGION: ap-southeast-2
+      AWS_ACCOUNT_ID: 400144345851
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set Environment Variables
+        run: |
+          echo "ECS_CLUSTER_NAME=qwikpay-${{ inputs.environment }}-cluster" >> $GITHUB_ENV
+          echo "ECS_SERVICE_NAME=qwikpay-${{ inputs.environment }}-service" >> $GITHUB_ENV
+          echo "TASK_DEF_FAMILY=qwikpay-${{ inputs.environment }}-service" >> $GITHUB_ENV
+
+      - name: Fetch task definition history
+        id: fetch_defs
+        run: |
+          REVISIONS=$(aws ecs list-task-definitions \
+            --family-prefix "$TASK_DEF_FAMILY" \
+            --sort DESC \
+            --max-items 2)
+
+          CURRENT=$(echo "$REVISIONS" | jq -r '.taskDefinitionArns[0]')
+          PREVIOUS=$(echo "$REVISIONS" | jq -r '.taskDefinitionArns[1]')
+
+          echo "CURRENT_TASK_DEF=$CURRENT" >> $GITHUB_ENV
+
+          if [ "$PREVIOUS" == "null" ]; then
+            echo "⚠️ No previous task definition found. Rollback not possible."
+            echo "ROLLBACK_POSSIBLE=false" >> $GITHUB_ENV
+          else
+            echo "PREVIOUS_TASK_DEF=$PREVIOUS" >> $GITHUB_ENV
+            echo "ROLLBACK_POSSIBLE=true" >> $GITHUB_ENV
+          fi
+
+      - name: Skip rollback if no previous revision
+        if: env.ROLLBACK_POSSIBLE == 'false'
+        run: echo "⛔ Skipping rollback – only one task definition exists."
+
+      - name: Perform rollback
+        if: env.ROLLBACK_POSSIBLE == 'true'
+        run: |
+          echo "⏪ Rolling back $ECS_SERVICE_NAME on $ECS_CLUSTER_NAME"
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER_NAME" \
+            --service "$ECS_SERVICE_NAME" \
+            --task-definition "$PREVIOUS_TASK_DEF"
+
+      - name: Wait for ECS service to stabilize
+        if: env.ROLLBACK_POSSIBLE == 'true'
+        run: |
+          echo "⏳ Waiting for ECS service to stabilize..."
+          aws ecs wait services-stable \
+            --cluster "$ECS_CLUSTER_NAME" \
+            --services "$ECS_SERVICE_NAME"
+
+      - name: ✅ Rollback Complete
+        if: env.ROLLBACK_POSSIBLE == 'true'
+        run: echo "✅ Rollback complete to $PREVIOUS_TASK_DEF"

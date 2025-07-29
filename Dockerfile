@@ -1,74 +1,116 @@
-# =========================
-# 🟢 Stage 1: Build dependencies and Composer install
-# =========================
-FROM php:8.2-fpm-alpine AS build-stage
+# ----------------------------------------
+# Stage 1 — PHP + Composer + Laravel build
+# ----------------------------------------
+FROM php:8.2-fpm-alpine AS composer_builder
 
-# Install build dependencies using apk
-RUN apk update && apk add --no-cache \
-    libzip-dev zip unzip libpng-dev libjpeg-turbo-dev freetype-dev \
-    oniguruma-dev libxml2-dev curl nano bash \
-    openssl-dev && \
-    # Install PHP extensions
-    docker-php-ext-install pdo pdo_mysql mbstring zip exif pcntl bcmath gd 
-    
+# Install system dependencies and PHP extensions
+RUN apk add --no-cache \
+    nginx \
+    bash \
+    curl \
+    git \
+    nano \
+    icu-dev \
+    oniguruma-dev \
+    libxml2-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    openssl-dev \
+    libcurl
 
-# Copy composer binary from composer image
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Configure and install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install \
+    pdo \
+    pdo_mysql \
+    zip \
+    intl \
+    mbstring \
+    xml \
+    bcmath \
+    exif \
+    pcntl \
+    gd
 
-# Set workdir and copy project files
+# Set working directory
 WORKDIR /app
+
+# Copy Composer binary
+COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+
+# Copy application files
 COPY . .
 
-# Install composer dependencies
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader
+# Install dependencies (prod only)
+RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Create symlink if needed
-RUN cd public && ln -s . public || true
+# ----------------------------------------
+# Stage 2 — Vite asset build (Node)
+# ----------------------------------------
+FROM node:18 AS node_builder
 
+WORKDIR /app
 
-# =========================
-# 🟢 Stage 2: Runtime image
-# =========================
-FROM php:8.2-fpm-alpine
+# Copy full Laravel app from previous stage
+COPY --from=composer_builder /app /app
 
-# Install only runtime dependencies using apk (no build tools)
-RUN apk update && apk add --no-cache \
-    libzip-dev zip unzip \
-    libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev libxml2-dev \
-    bash nano openssl-dev && \
-    docker-php-ext-install pdo pdo_mysql mbstring zip exif pcntl bcmath gd && \
-    # Manually delete unnecessary build dependencies (curl, git, curl-dev)
-    rm -rf /var/cache/apk/*
+# Install and build frontend assets
+RUN npm install && npm run build
 
-# =========================
-# 🟢 Setup non-root user (qwikpay)
-# =========================
+# ----------------------------------------
+# Stage 3 — Laravel runtime (PHP + Nginx)
+# ----------------------------------------
+FROM php:8.2-fpm-alpine AS app_runtime
 
-# Set workdir
-WORKDIR /var/www/html
+# Install runtime system packages + Nginx
+RUN apk add --no-cache \
+    nginx \
+    bash \
+    curl \
+    git \
+    nano \
+    icu-dev \
+    oniguruma-dev \
+    libxml2-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    openssl-dev \
+    libcurl
 
-# Copy composer binary again
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Configure PHP-FPM to listen on 127.0.0.1:9000 (not socket)
+RUN sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /usr/local/etc/php-fpm.d/www.conf
 
-# Copy built application from build stage
-COPY --from=build-stage /app . 
+# Install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install \
+    pdo \
+    pdo_mysql \
+    zip \
+    intl \
+    mbstring \
+    xml \
+    bcmath \
+    exif \
+    pcntl \
+    gd
 
-# Copy entrypoint script
-COPY --from=build-stage /app/entrypoint.sh .
+# Set working directory
+WORKDIR /var/www
 
-# Make entrypoint script executable and create the 'qwikpay' user
-RUN chmod +x /var/www/html/entrypoint.sh && \
-    addgroup -S qwikpay && adduser -S qwikpay -G qwikpay && \
-    chown -R qwikpay:qwikpay /var/www/html && \
-    chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+# Copy built application from Node builder
+COPY --from=node_builder /app /var/www
 
-# Expose port
-EXPOSE 8000
+# Copy custom Nginx config and entrypoint script
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-# =========================
-# 🟢 Switch to the non-root user 'qwikpay'
-# =========================
-USER qwikpay
+# Expose HTTP port
+EXPOSE 80
 
-# Use entrypoint
-ENTRYPOINT ["./entrypoint.sh"]
+# Start both FPM and Nginx
+CMD ["/entrypoint.sh"]
