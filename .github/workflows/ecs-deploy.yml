@@ -1,0 +1,381 @@
+name: Deploy to ECS Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to deploy (dev, stage, prod)"
+        required: true
+        type: choice
+        options:
+          - dev
+          - stage
+          - prod
+
+      image_uri:
+        description: "Docker image URI to promote (for stage/prod only)"
+        required: false
+        type: string
+
+      release_tag:
+        description: 'Release tag to assign to the promoted image'
+        required: false
+
+
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+
+    env:
+      AWS_REGION: ap-southeast-2
+      AWS_ACCOUNT_ID: 400144345851
+      CONTAINER_NAME: laravel
+      CONTAINER_PORT: 80
+      RELEASE_REPOSITORY: qwikpay-release-image
+      ECR_REPO_NAME: qwikpay-dev-image
+
+    steps:
+      - name: Validate Inputs for Dev
+        if: ${{ github.event.inputs.environment == 'dev' }}
+        run: |
+          if [ -n "${{ github.event.inputs.image_uri }}" ]; then
+            echo "❌ ERROR: 'image_uri' must NOT be set for dev environment."
+            exit 1
+          fi
+          if [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            echo "❌ ERROR: 'release_tag' must NOT be set for dev environment."
+            exit 1
+          fi
+
+      - name: Validate Inputs for Stage
+        if: ${{ github.event.inputs.environment == 'stage' }}
+        run: |
+          if [ -z "${{ github.event.inputs.image_uri }}" ]; then
+            echo "❌ ERROR: 'image_uri' is required for stage environment."
+            exit 1
+          fi
+          if [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            echo "❌ ERROR: 'release_tag' must NOT be set for stage environment."
+            exit 1
+          fi
+
+      - name: Validate Inputs for Prod
+        if: ${{ github.event.inputs.environment == 'prod' }}
+        run: |
+          if [ -z "${{ github.event.inputs.image_uri }}" ]; then
+            echo "❌ ERROR: 'image_uri' is required for prod environment."
+            exit 1
+          fi
+          if [ -z "${{ github.event.inputs.release_tag }}" ]; then
+            echo "❌ ERROR: 'release_tag' is required for prod environment."
+            exit 1
+          fi
+              
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set Dynamic Variables
+        id: vars
+        run: |
+          echo "ECS_CLUSTER_NAME=qwikpay-${{ inputs.environment }}-cluster" >> $GITHUB_ENV
+          echo "ECS_SERVICE_NAME=qwikpay-${{ inputs.environment }}-service" >> $GITHUB_ENV
+          echo "EXECUTION_ROLE=arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-execution-role" >> $GITHUB_ENV
+          echo "ENV_FILE_S3=arn:aws:s3:::qwikpay-store/qwikpay-${{ inputs.environment }}-store/.env" >> $GITHUB_ENV
+          echo "S3_BUCKET_PATH=s3://qwikpay-state/${{ inputs.environment }}/qwikpay-${{ inputs.environment }}-infra-outputs.json" >> $GITHUB_ENV
+   
+
+
+      - name: Build & Push Docker Image (Dev)
+        if: ${{ github.event.inputs.environment == 'dev' }}
+        env:
+          IMAGE_TAG: v-${{ github.run_number }}
+        run: |
+          # IMAGE_URI="${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+          # docker build -t $IMAGE_URI .
+          # docker push $IMAGE_URI
+          # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+          IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
+          echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+
+      # STAGE: Validate provided image_uri
+      - name: Use Provided Image URI (Stage)
+        if: ${{ github.event.inputs.environment == 'stage' }}
+        run: |
+          if [ -z "${{ github.event.inputs.image_uri }}" ]; then
+            echo "❌ image_uri is required for stage environment!"
+            exit 1
+          fi
+          echo "IMAGE_URI=${{ github.event.inputs.image_uri }}" >> $GITHUB_ENV
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # PROD: Promote image to release repo
+      - name: Promote Image to Release Repo (Prod)
+        if: ${{ github.event.inputs.environment == 'prod' }}
+        run: |
+          if [ -z "${{ github.event.inputs.image_uri }}" ]; then
+            echo "❌ image_uri is required for prod environment!"
+            exit 1
+          fi
+          if [ -z "${{ github.event.inputs.release_tag }}" ]; then
+            echo "❌ release_tag is required for prod environment!"
+            exit 1
+          fi
+
+          SOURCE_IMAGE="${{ github.event.inputs.image_uri }}"
+          RELEASE_IMAGE="${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.RELEASE_REPOSITORY }}:${{ github.event.inputs.release_tag }}"
+
+          echo "📦 Pulling image: $SOURCE_IMAGE"
+          docker pull $SOURCE_IMAGE
+
+          echo "🔁 Retagging to: $RELEASE_IMAGE"
+          docker tag $SOURCE_IMAGE $RELEASE_IMAGE
+
+          echo "🚀 Pushing release image: $RELEASE_IMAGE"
+          aws ecr get-login-password --region ${{ env.AWS_REGION }} | \
+            docker login --username AWS --password-stdin ${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
+
+          docker push $RELEASE_IMAGE
+          echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
+
+
+      # Dev environment: Build and push image
+      - name: Login to Amazon ECR (Dev only)
+        if: ${{ github.event.inputs.environment == 'dev' }}
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Build & Push Docker Image (Dev only)
+        if: ${{ github.event.inputs.environment == 'dev' }}
+        env:
+          IMAGE_TAG: v-${{ github.run_number }}
+        run: |
+          # IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+          # docker build -t $IMAGE_URI .
+          # docker push $IMAGE_URI
+          # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+
+          IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
+          echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+
+
+
+      # Stage/Prod: Promote image from dev to release repo
+      - name: Login to Amazon ECR (Stage/Prod only)
+        if: ${{ github.event.inputs.environment != 'dev' }}
+        run: |
+          aws ecr get-login-password --region $AWS_REGION | \
+          docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+
+      - name: Promote Docker Image to Release Repo (Only when release_tag is provided)
+        if: ${{ github.event.inputs.environment != 'dev' && github.event.inputs.release_tag != '' }}
+        run: |
+          SOURCE_IMAGE="${{ github.event.inputs.image_uri }}"
+          RELEASE_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${RELEASE_REPOSITORY}:${{ github.event.inputs.release_tag }}"
+
+          echo "📦 Pulling source image: $SOURCE_IMAGE"
+          docker pull $SOURCE_IMAGE
+
+          echo "🔁 Tagging image as: $RELEASE_IMAGE"
+          docker tag $SOURCE_IMAGE $RELEASE_IMAGE
+
+          echo "🚀 Pushing image to release repo"
+          docker push $RELEASE_IMAGE
+
+          echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
+
+      - name: Download infra-outputs.json from S3
+        run: |
+          aws s3 cp ${{ env.S3_BUCKET_PATH }} infra-outputs.json
+          
+      - name: Show contents of infra-outputs.json
+        run: cat infra-outputs.json
+  
+      - name: Parse infrastructure outputs
+        run: |
+          echo "TG_ARN=$(jq -r '.target_group_arn.value' infra-outputs.json)" >> $GITHUB_ENV
+          echo "SG_ID=$(jq -r '.security_group_id.value' infra-outputs.json)" >> $GITHUB_ENV
+          echo "SUBNET_0=$(jq -r '.subnet_ids.value[0]' infra-outputs.json)" >> $GITHUB_ENV
+          echo "SUBNET_1=$(jq -r '.subnet_ids.value[1]' infra-outputs.json)" >> $GITHUB_ENV
+          echo "SECRET_ARN=$(jq -r '.secret_arn.value' infra-outputs.json)" >> $GITHUB_ENV
+
+      - name: Create Task Definition JSON
+        run: |
+          cat > task-def.json <<EOF
+          {
+            "family": "${{ env.ECS_SERVICE_NAME }}",
+            "networkMode": "awsvpc",
+            "requiresCompatibilities": ["FARGATE"],
+            "cpu": "1024",
+            "memory": "3072",
+            "executionRoleArn": "${{ env.EXECUTION_ROLE }}",
+            "taskRoleArn": "arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-task-role",
+            "runtimePlatform": {
+              "cpuArchitecture": "X86_64",
+              "operatingSystemFamily": "LINUX"
+            },
+            "containerDefinitions": [
+              {
+                "name": "${{ env.CONTAINER_NAME }}",
+                "image": "${{ env.IMAGE_URI }}",
+                "portMappings": [
+                  {
+                    "containerPort": ${{ env.CONTAINER_PORT }},
+                    "hostPort": ${{ env.CONTAINER_PORT }},
+                    "protocol": "tcp"
+                  }
+                ],
+                "healthCheck": {
+                  "command": ["CMD-SHELL", "curl -f http://localhost || exit 1"],
+                  "interval": 30,
+                  "timeout": 5,
+                  "retries": 3,
+                  "startPeriod": 10
+                },                  
+                "essential": true,
+                "environmentFiles": [
+                  {
+                    "value": "${{ env.ENV_FILE_S3 }}",
+                    "type": "s3"
+                  }
+                ],
+                "secrets": [
+                  { "name": "DB_CONNECTION", "valueFrom": "${{ env.SECRET_ARN }}:DB_CONNECTION::" },
+                  { "name": "DB_DATABASE", "valueFrom": "${{ env.SECRET_ARN }}:DB_DATABASE::" },
+                  { "name": "DB_HOST", "valueFrom": "${{ env.SECRET_ARN }}:DB_HOST::" },
+                  { "name": "DB_PASSWORD", "valueFrom": "${{ env.SECRET_ARN }}:DB_PASSWORD::" },
+                  { "name": "DB_PORT", "valueFrom": "${{ env.SECRET_ARN }}:DB_PORT::" },
+                  { "name": "DB_USERNAME", "valueFrom": "${{ env.SECRET_ARN }}:DB_USERNAME::" }
+                ],
+                "logConfiguration": {
+                  "logDriver": "awslogs",
+                  "options": {
+                    "awslogs-group": "/ecs/${{ env.ECS_SERVICE_NAME }}",
+                    "awslogs-region": "${{ env.AWS_REGION }}",
+                    "awslogs-stream-prefix": "ecs"
+                  }
+                }  
+              }
+            ]
+          }
+          EOF
+
+      - name: Print Task Definition JSON
+        run: cat task-def.json
+
+
+      - name: Register New Task Definition
+        id: register-task
+        run: |
+          TASK_DEF_ARN=$(aws ecs register-task-definition \
+            --cli-input-json file://task-def.json \
+            --query 'taskDefinition.taskDefinitionArn' \
+            --output text)
+          echo "TASK_DEF_ARN=$TASK_DEF_ARN" >> $GITHUB_ENV
+          echo "task_def_arn=$TASK_DEF_ARN" >> $GITHUB_OUTPUT
+
+
+      - name: Check if ECS Service Exists
+        id: check_service
+        run: |
+          OUTPUT=$(aws ecs describe-services \
+            --cluster $ECS_CLUSTER_NAME \
+            --services $ECS_SERVICE_NAME \
+            --output json)
+
+          SERVICE_COUNT=$(echo "$OUTPUT" | jq '.services | length')
+          
+          if [ "$SERVICE_COUNT" -eq 0 ]; then
+            echo "status=INACTIVE" >> $GITHUB_OUTPUT
+          else
+            STATUS=$(echo "$OUTPUT" | jq -r '.services[0].status')
+            echo "status=$STATUS" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create ECS Service
+        if: steps.check_service.outputs.status == 'INACTIVE'
+        run: |
+          echo "Creating ECS service..."
+          aws ecs create-service \
+            --cluster ${{ env.ECS_CLUSTER_NAME }} \
+            --service-name ${{ env.ECS_SERVICE_NAME }} \
+            --task-definition ${{ steps.register-task.outputs.task_def_arn }} \
+            --desired-count 1 \
+            --launch-type FARGATE \
+            --enable-execute-command \
+            --deployment-controller type=ECS \
+            --deployment-configuration '{
+              "deploymentCircuitBreaker": {
+                "enable": true,
+                "rollback": true
+              },
+              "maximumPercent": 200,
+              "minimumHealthyPercent": 100
+            }' \
+            --network-configuration '{
+              "awsvpcConfiguration": {
+                "subnets": ["${{ env.SUBNET_0 }}", "${{ env.SUBNET_1 }}"],
+                "securityGroups": ["${{ env.SG_ID }}"],
+                "assignPublicIp": "DISABLED"
+              }
+            }' \
+            --load-balancers '[{
+              "targetGroupArn": "${{ env.TG_ARN }}",
+              "containerName": "laravel",
+              "containerPort": 80
+            }]' \
+            --propagate-tags SERVICE
+
+      - name: Update ECS Service
+        if: steps.check_service.outputs.status == 'ACTIVE'
+        run: |
+          echo "Updating ECS service with new task definition..."
+          aws ecs update-service \
+            --cluster ${{ env.ECS_CLUSTER_NAME }} \
+            --service ${{ env.ECS_SERVICE_NAME }} \
+            --task-definition ${{ steps.register-task.outputs.task_def_arn }} \
+            --force-new-deployment \
+            --deployment-configuration '{
+              "deploymentCircuitBreaker": {
+                "enable": true,
+                "rollback": true
+              },
+              "maximumPercent": 200,
+              "minimumHealthyPercent": 100
+            }'            
+
+
+
+      - name: Create Autoscaling Policy and Alarm
+        run: |
+          aws application-autoscaling register-scalable-target \
+            --service-namespace ecs \
+            --resource-id service/${{ env.ECS_CLUSTER_NAME }}/${{ env.ECS_SERVICE_NAME }} \
+            --scalable-dimension ecs:service:DesiredCount \
+            --min-capacity 1 \
+            --max-capacity 3
+
+          aws application-autoscaling put-scaling-policy \
+            --policy-name "${ECS_SERVICE_NAME}-cpu-scaling-policy" \
+            --service-namespace ecs \
+            --resource-id "service/${ECS_CLUSTER_NAME}/${ECS_SERVICE_NAME}" \
+            --scalable-dimension ecs:service:DesiredCount \
+            --policy-type "TargetTrackingScaling" \
+            --target-tracking-scaling-policy-configuration '{
+              "TargetValue": 50.0,
+              "PredefinedMetricSpecification": {
+                "PredefinedMetricType": "ECSServiceAverageCPUUtilization"
+              },
+              "ScaleInCooldown": 60,
+              "ScaleOutCooldown": 60
+            }'
