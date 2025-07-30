@@ -29,12 +29,11 @@ jobs:
     environment: ${{ inputs.environment }}
 
     env:
-      AWS_REGION: ap-southeast-2
-      AWS_ACCOUNT_ID: 400144345851
-      CONTAINER_NAME: laravel
-      CONTAINER_PORT: 80
-      RELEASE_REPOSITORY: qwikpay-release-image
-      ECR_REPO_NAME: qwikpay-dev-image
+      AWS_REGION: ${{ vars.AWS_REGION }} 
+      CONTAINER_NAME: ${{ vars.CONTAINER_NAME }}
+      CONTAINER_PORT: ${{ vars.CONTAINER_PORT }}
+      RELEASE_REPOSITORY: ${{ vars.RELEASE_REPOSITORY }}
+      ECR_REPO_NAME: ${{ vars.ECR_REPO_NAME }}
 
     steps:
       - name: Validate Inputs for Dev
@@ -88,7 +87,7 @@ jobs:
         run: |
           echo "ECS_CLUSTER_NAME=qwikpay-${{ inputs.environment }}-cluster" >> $GITHUB_ENV
           echo "ECS_SERVICE_NAME=qwikpay-${{ inputs.environment }}-service" >> $GITHUB_ENV
-          echo "EXECUTION_ROLE=arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-execution-role" >> $GITHUB_ENV
+          echo "EXECUTION_ROLE=arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-execution-role" >> $GITHUB_ENV
           echo "ENV_FILE_S3=arn:aws:s3:::qwikpay-store/qwikpay-${{ inputs.environment }}-store/.env" >> $GITHUB_ENV
           echo "S3_BUCKET_PATH=s3://qwikpay-state/${{ inputs.environment }}/qwikpay-${{ inputs.environment }}-infra-outputs.json" >> $GITHUB_ENV
    
@@ -99,7 +98,7 @@ jobs:
         env:
           IMAGE_TAG: v-${{ github.run_number }}
         run: |
-          # IMAGE_URI="${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+          # IMAGE_URI="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
           # docker build -t $IMAGE_URI .
           # docker push $IMAGE_URI
           # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
@@ -133,7 +132,7 @@ jobs:
           fi
 
           SOURCE_IMAGE="${{ github.event.inputs.image_uri }}"
-          RELEASE_IMAGE="${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.RELEASE_REPOSITORY }}:${{ github.event.inputs.release_tag }}"
+          RELEASE_IMAGE="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.RELEASE_REPOSITORY }}:${{ github.event.inputs.release_tag }}"
 
           echo "📦 Pulling image: $SOURCE_IMAGE"
           docker pull $SOURCE_IMAGE
@@ -143,7 +142,7 @@ jobs:
 
           echo "🚀 Pushing release image: $RELEASE_IMAGE"
           aws ecr get-login-password --region ${{ env.AWS_REGION }} | \
-            docker login --username AWS --password-stdin ${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
+            docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
 
           docker push $RELEASE_IMAGE
           echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
@@ -219,7 +218,7 @@ jobs:
             "cpu": "1024",
             "memory": "3072",
             "executionRoleArn": "${{ env.EXECUTION_ROLE }}",
-            "taskRoleArn": "arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-task-role",
+            "taskRoleArn": "arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/qwikpay-${{ inputs.environment }}-task-role",
             "runtimePlatform": {
               "cpuArchitecture": "X86_64",
               "operatingSystemFamily": "LINUX"
