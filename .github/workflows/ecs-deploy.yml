@@ -345,6 +345,7 @@ jobs:
             --service ${{ env.ECS_SERVICE_NAME }} \
             --task-definition ${{ steps.register-task.outputs.task_def_arn }} \
             --force-new-deployment \
+            --enable-execute-command \
             --deployment-configuration '{
               "deploymentCircuitBreaker": {
                 "enable": true,
