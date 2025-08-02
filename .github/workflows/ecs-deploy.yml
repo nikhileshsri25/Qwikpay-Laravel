@@ -149,51 +149,51 @@ jobs:
           echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
 
 
-      # Dev environment: Build and push image
-      - name: Login to Amazon ECR (Dev only)
-        if: ${{ github.event.inputs.environment == 'dev' }}
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v1
+      # # Dev environment: Build and push image
+      # - name: Login to Amazon ECR (Dev only)
+      #   if: ${{ github.event.inputs.environment == 'dev' }}
+      #   id: login-ecr
+      #   uses: aws-actions/amazon-ecr-login@v1
 
-      - name: Build & Push Docker Image (Dev only)
-        if: ${{ github.event.inputs.environment == 'dev' }}
-        env:
-          IMAGE_TAG: v-${{ github.run_number }}
-        run: |
-          # IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
-           IMAGE_URI="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
-           docker build -t $IMAGE_URI .
-           docker push $IMAGE_URI
-           echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+      # - name: Build & Push Docker Image (Dev only)
+      #   if: ${{ github.event.inputs.environment == 'dev' }}
+      #   env:
+      #     IMAGE_TAG: v-${{ github.run_number }}
+      #   run: |
+      #     # IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+      #      IMAGE_URI="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+      #      docker build -t $IMAGE_URI .
+      #      docker push $IMAGE_URI
+      #      echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
 
-         # IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
-         # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+      #    # IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
+      #    # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
 
 
 
-      # Stage/Prod: Promote image from dev to release repo
-      - name: Login to Amazon ECR (Stage/Prod only)
-        if: ${{ github.event.inputs.environment != 'dev' }}
-        run: |
-          aws ecr get-login-password --region $AWS_REGION | \
-          docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+      # # Stage/Prod: Promote image from dev to release repo
+      # - name: Login to Amazon ECR (Stage/Prod only)
+      #   if: ${{ github.event.inputs.environment != 'dev' }}
+      #   run: |
+      #     aws ecr get-login-password --region $AWS_REGION | \
+      #     docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
 
-      - name: Promote Docker Image to Release Repo (Only when release_tag is provided)
-        if: ${{ github.event.inputs.environment != 'dev' && github.event.inputs.release_tag != '' }}
-        run: |
-          SOURCE_IMAGE="${{ github.event.inputs.image_uri }}"
-          RELEASE_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${RELEASE_REPOSITORY}:${{ github.event.inputs.release_tag }}"
+      # - name: Promote Docker Image to Release Repo (Only when release_tag is provided)
+      #   if: ${{ github.event.inputs.environment != 'dev' && github.event.inputs.release_tag != '' }}
+      #   run: |
+      #     SOURCE_IMAGE="${{ github.event.inputs.image_uri }}"
+      #     RELEASE_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${RELEASE_REPOSITORY}:${{ github.event.inputs.release_tag }}"
 
-          echo "📦 Pulling source image: $SOURCE_IMAGE"
-          docker pull $SOURCE_IMAGE
+      #     echo "📦 Pulling source image: $SOURCE_IMAGE"
+      #     docker pull $SOURCE_IMAGE
 
-          echo "🔁 Tagging image as: $RELEASE_IMAGE"
-          docker tag $SOURCE_IMAGE $RELEASE_IMAGE
+      #     echo "🔁 Tagging image as: $RELEASE_IMAGE"
+      #     docker tag $SOURCE_IMAGE $RELEASE_IMAGE
 
-          echo "🚀 Pushing image to release repo"
-          docker push $RELEASE_IMAGE
+      #     echo "🚀 Pushing image to release repo"
+      #     docker push $RELEASE_IMAGE
 
-          echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
+      #     echo "IMAGE_URI=$RELEASE_IMAGE" >> $GITHUB_ENV
 
       - name: Download infra-outputs.json from S3
         run: |
