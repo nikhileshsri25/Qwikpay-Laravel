@@ -159,13 +159,13 @@ jobs:
         env:
           IMAGE_TAG: v-${{ github.run_number }}
         run: |
-          # IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
-          # docker build -t $IMAGE_URI .
-          # docker push $IMAGE_URI
-          # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+           IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:$IMAGE_TAG"
+           docker build -t $IMAGE_URI .
+           docker push $IMAGE_URI
+           echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
 
-          IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
-          echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+         # IMAGE_URI=400144345851.dkr.ecr.ap-southeast-2.amazonaws.com/qwikpay-dev-image:v-119
+         # echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
 
 
 
