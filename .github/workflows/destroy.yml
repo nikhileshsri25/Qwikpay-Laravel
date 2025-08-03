@@ -45,6 +45,23 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Delete ECS Service
+        run: |
+          ECS_CLUSTER="qwikpay-${{ github.event.inputs.environment }}-cluster"
+          ECS_SERVICE="qwikpay-${{ github.event.inputs.environment }}-service"
+
+          echo "Deregistering ECS service $ECS_SERVICE from cluster $ECS_CLUSTER..."
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --desired-count 0 || true
+
+          aws ecs delete-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --force || true
+
       - name: Terraform Init
         working-directory: terraform-code
         run: |
