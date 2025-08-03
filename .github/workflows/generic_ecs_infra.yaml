@@ -1,4 +1,4 @@
-name: Generic ECS + Terraform CICD
+name: Create Qwikpay Infra
 
 on:
   workflow_dispatch:
