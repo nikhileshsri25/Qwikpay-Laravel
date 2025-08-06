@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Constants\PaymentGatewayConst;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\RewardSystem;
 use App\Models\Transaction;
@@ -13,7 +14,7 @@ class RewardPointController extends Controller
         $page_title = "Reward System";
         $user = auth()->user();
         $reward_system = RewardSystem::first();
-        $transactions = Transaction::auth()->makePayment()->latest()->take(10)->get();
+        $transactions = Transaction::auth()->makePayment()->orWhere('type',PaymentGatewayConst::TYPEADDSUBTRACTPOINT)->latest()->take(10)->get();
         return view('user.sections.reward-point.index',compact(
             'page_title',
             'transactions',

@@ -26,4 +26,5 @@ class NotificationConst {
     const REGISTRATION      = "REGISTRATION";
     const PASSWORD_RESET    = "PASSWORD-RESET";
     const DELETE_ACCOUNT    = "DELETE-ACCOUNT";
+    const REFUND            = "REFUND-BALANCE";
 }

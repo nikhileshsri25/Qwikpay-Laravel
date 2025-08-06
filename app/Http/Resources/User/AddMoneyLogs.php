@@ -28,7 +28,7 @@ class AddMoneyLogs extends JsonResource
             'request_amount' => getAmount($this->request_amount,2).' '.get_default_currency_code() ,
             'payable' => getAmount($this->payable,2).' '.$this->currency->currency_code,
             'exchange_rate' => '1 ' .get_default_currency_code().' = '.getAmount($this->currency->rate,2).' '.$this->currency->currency_code,
-            'total_charge' => getAmount($this->charge->total_charge,2).' '.$this->currency->currency_code,
+            'total_charge' => getAmount($this->charge->total_charge ?? 0,2).' '.$this->currency->currency_code,
             'current_balance' => getAmount($this->available_balance,2).' '.get_default_currency_code(),
             "confirm" =>$this->confirm??false,
             "dynamic_inputs" =>$this->dynamic_inputs,
