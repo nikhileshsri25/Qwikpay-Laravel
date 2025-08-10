@@ -1,0 +1,83 @@
+name: Destroy ECS Infra
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to destroy (dev, stage, prod)'
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - stage
+          - prod
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      DB_DATABASE: ${{ secrets.DB_DATABASE }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_CONNECTION: ${{ secrets.DB_CONNECTION }}
+
+    steps:
+      - name: Checkout Terraform Repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.TERRAFORM_REPO }}
+          token: ${{ secrets.TERRAFORM_REPO_PAT }}
+          path: terraform-code
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.8.2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Delete ECS Service
+        run: |
+          ECS_CLUSTER="qwikpay-${{ github.event.inputs.environment }}-cluster"
+          ECS_SERVICE="qwikpay-${{ github.event.inputs.environment }}-service"
+
+          echo "Deregistering ECS service $ECS_SERVICE from cluster $ECS_CLUSTER..."
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --desired-count 0 || true
+
+          aws ecs delete-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --force || true
+
+      - name: Terraform Init
+        working-directory: terraform-code
+        run: |
+          terraform init -upgrade \
+            -backend-config="bucket=qwikpay-state" \
+            -backend-config="region=ap-southeast-2" \
+            -backend-config="key=${{ github.event.inputs.environment }}/terraform.tfstate" \
+            -backend-config="dynamodb_table=qwikpay-terraform-locks" \
+            -backend-config="encrypt=true"
+
+      - name: Terraform Destroy
+        working-directory: terraform-code
+        run: |
+          terraform destroy -auto-approve \
+            -var-file="envs/${{ github.event.inputs.environment }}/terraform.tfvars" \
+            -var="DB_DATABASE=$DB_DATABASE" \
+            -var="DB_USERNAME=$DB_USERNAME" \
+            -var="DB_PASSWORD=$DB_PASSWORD" \
+            -var="DB_CONNECTION=$DB_CONNECTION"

@@ -18,8 +18,7 @@ jobs:
     environment: ${{ inputs.environment }}
 
     env:
-      AWS_REGION: ap-southeast-2
-      AWS_ACCOUNT_ID: 400144345851
+      AWS_REGION: ${{ vars.AWS_REGION }}
 
     steps:
       - name: Checkout repository
@@ -71,14 +70,6 @@ jobs:
             --cluster "$ECS_CLUSTER_NAME" \
             --service "$ECS_SERVICE_NAME" \
             --task-definition "$PREVIOUS_TASK_DEF"
-
-      - name: Wait for ECS service to stabilize
-        if: env.ROLLBACK_POSSIBLE == 'true'
-        run: |
-          echo "⏳ Waiting for ECS service to stabilize..."
-          aws ecs wait services-stable \
-            --cluster "$ECS_CLUSTER_NAME" \
-            --services "$ECS_SERVICE_NAME"
 
       - name: ✅ Rollback Complete
         if: env.ROLLBACK_POSSIBLE == 'true'
