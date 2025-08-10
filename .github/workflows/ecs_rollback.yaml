@@ -71,14 +71,6 @@ jobs:
             --service "$ECS_SERVICE_NAME" \
             --task-definition "$PREVIOUS_TASK_DEF"
 
-      # - name: Wait for ECS service to stabilize
-      #   if: env.ROLLBACK_POSSIBLE == 'true'
-      #   run: |
-      #     echo "⏳ Waiting for ECS service to stabilize..."
-      #     aws ecs wait services-stable \
-      #       --cluster "$ECS_CLUSTER_NAME" \
-      #       --services "$ECS_SERVICE_NAME"
-
       - name: ✅ Rollback Complete
         if: env.ROLLBACK_POSSIBLE == 'true'
         run: echo "✅ Rollback complete to $PREVIOUS_TASK_DEF"
