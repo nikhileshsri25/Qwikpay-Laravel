@@ -44,7 +44,7 @@ class PaymentGatewaySeeder extends Seeder
 
         );
 
-        PaymentGateway::insert($payment_gateways);
+        PaymentGateway::upsert($payment_gateways, 'id');
 
         //gateway currency
         $payment_gateway_currencies = array(
@@ -82,6 +82,6 @@ class PaymentGatewaySeeder extends Seeder
             array('payment_gateway_id' => '38','name' => 'Withdraw Money AUD','alias' => 'withdraw-money-aud-money-out','currency_code' => 'AUD','currency_symbol' => '$','image' => NULL,'min_limit' => '0.00000000','max_limit' => '250.00000000','daily_limit' => '250.00000000', 'percent_charge' => '0.00000000','fixed_charge' => '0.00000000','rate' => '1.00000000','created_at' => now(),'updated_at' => now())
         );
 
-        PaymentGatewayCurrency::insert($payment_gateway_currencies);
+        PaymentGatewayCurrency::upsert($payment_gateway_currencies, 'id');
     }
 }
