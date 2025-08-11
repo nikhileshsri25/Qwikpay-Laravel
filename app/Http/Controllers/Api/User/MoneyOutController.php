@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-A
-=======
 <?php
 
 namespace App\Http\Controllers\Api\User;
@@ -680,4 +677,3 @@ class MoneyOutController extends Controller
         }
     }
 }
->>>>>>> appdevs/fahim
