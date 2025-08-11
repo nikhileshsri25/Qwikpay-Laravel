@@ -33,7 +33,6 @@ class SiteController extends Controller
 {
     public function home()
     {
-        // dd(Carbon::now()->format('Y-m-d H:i:s'));
         $basic_settings = BasicSettings::first();
         $page_title = $basic_settings->site_title ?? "Home";
         $app_urls = AppSettings::first();

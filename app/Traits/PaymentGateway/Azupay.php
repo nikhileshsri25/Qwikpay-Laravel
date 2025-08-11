@@ -339,6 +339,19 @@ trait Azupay
                             if ($basic_setting->email_notification == true) {
                                 $user->notify(new ApprovedMail($user, $output, $trx_id));
                             }
+                            //notification
+                            $notification_content = [
+                                'title'         => __('Add Money'),
+                                'message'       => __("Your Wallet") . " (" . $output['wallet']->currency->code . ")  " . __("balance  has been added") . " " . $output['amount']->requested_amount . ' ' . $output['wallet']->currency->code,
+                                'time'          => Carbon::now()->diffForHumans(),
+                                'image'         => get_image($user->image, 'user-profile')
+                            ];
+
+                            UserNotification::create([
+                                'type'      => NotificationConst::BALANCE_ADDED,
+                                'user_id'   => $user->id,
+                                'message'   => $notification_content
+                            ]);
                         } catch (Exception $e) {
                         }
                     } else {
@@ -389,20 +402,6 @@ trait Azupay
             ]);
 
             DB::commit();
-
-            //notification
-            $notification_content = [
-                'title'         => __('Add Money'),
-                'message'       => __("Your Wallet") . " (" . $output['wallet']->currency->code . ")  " . __("balance  has been added") . " " . $output['amount']->requested_amount . ' ' . $output['wallet']->currency->code,
-                'time'          => Carbon::now()->diffForHumans(),
-                'image'         => get_image($user->image, 'user-profile')
-            ];
-
-            UserNotification::create([
-                'type'      => NotificationConst::BALANCE_ADDED,
-                'user_id'   => $user->id,
-                'message'   => $notification_content
-            ]);
         } catch (Exception $e) {
             DB::rollBack();
             throw new Exception(__("Something went wrong! Please try again."));
@@ -516,6 +515,19 @@ trait Azupay
                             if ($basic_setting->email_notification == true) {
                                 $user->notify(new ApprovedMail($user, $output, $trx_id));
                             }
+                            //notification
+                            $notification_content = [
+                                'title'         => __('Add Money'),
+                                'message'       => __("Your Wallet") . " (" . $output['wallet']->currency->code . ")  " . __("balance  has been added") . " " . $output['amount']->requested_amount . ' ' . $output['wallet']->currency->code,
+                                'time'          => Carbon::now()->diffForHumans(),
+                                'image'         => get_image($user->image, 'user-profile')
+                            ];
+
+                            UserNotification::create([
+                                'type'      => NotificationConst::BALANCE_ADDED,
+                                'user_id'   => $user->id,
+                                'message'   => $notification_content
+                            ]);
                         } catch (Exception $e) {
                         }
                     } else {

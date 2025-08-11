@@ -63,11 +63,6 @@
                             @endif
                         </h3>
                     </div>
-                    {{-- <div class="sub-title">
-                        <p>
-                            Your Envato account has been successfully connected. You now have access to all demo products, the ability to track your purchases, manage licenses, and explore all available features within the app. Click the button below to Go to Dashboard.
-                        </p>
-                    </div> --}}
                     <div class="button">
                         <a href="app://qwikpay">Go to Dashboard</a>
                     </div>
