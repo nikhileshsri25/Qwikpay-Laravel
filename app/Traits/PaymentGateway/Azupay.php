@@ -71,7 +71,7 @@ trait Azupay
                                 'accountNumber' => $info->account_number,
                             ],
                         ],
-                        'paymentAgreementType' => 'MORTGAGE',
+                        'paymentAgreementType' => 'OTHER SERVICE',
                         'agreementDetails' => [
                             'variableAgreementDetails' => [
                                 'frequency'  => 'ADHOC',

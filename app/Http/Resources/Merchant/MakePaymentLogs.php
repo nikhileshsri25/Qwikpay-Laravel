@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Merchant;
 
+use App\Constants\PaymentGatewayConst;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class MakePaymentLogs extends JsonResource
@@ -29,6 +30,10 @@ class MakePaymentLogs extends JsonResource
                 'recipient_received' => getAmount(@$this->request_amount,2).' '.get_default_currency_code(),
                 'current_balance' => getAmount(@$this->available_balance,2).' '.get_default_currency_code(),
                 'status' => @$this->stringStatus->value ,
+                'status_value'          => @$this->status,
+                'refund_action_status'  => $this->status == PaymentGatewayConst::STATUSSUCCESS ? true : false,
+                'refund_action_url'     => setRoute('api.merchant.refund.balance.make.payment'),
+                'refund_action_type'    => "POST",
                 'date_time' => @$this->created_at ,
                 'status_info' =>(object)@$statusInfo ,
             ];

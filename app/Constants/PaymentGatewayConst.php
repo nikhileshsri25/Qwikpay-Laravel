@@ -6,7 +6,8 @@ use App\Models\Merchants\MerchantWallet;
 use App\Models\UserWallet;
 use Illuminate\Support\Str;
 
-class PaymentGatewayConst {
+class PaymentGatewayConst
+{
 
     const AUTOMATIC = "AUTOMATIC";
     const MANUAL    = "MANUAL";
@@ -63,6 +64,7 @@ class PaymentGatewayConst {
     const STATUSWAITING     = 5; // in add money/make payment feature-- payment is confirmed but Waiting for Admin Approval
     const STATUSFAILD       = 6;
     const STATUSPROCESSING  = 7;
+    const STATUSREFUND      = 8;
 
     const PAYPAL                = 'paypal';
     const STRIPE                = 'stripe';
@@ -89,27 +91,31 @@ class PaymentGatewayConst {
     const ENV_PRODUCTION    = "PRODUCTION";
 
     //merchant payment type
-    const MERCHANTPAYMENT       ="MERCHANT-PAYMENT";
+    const MERCHANTPAYMENT       = "MERCHANT-PAYMENT";
     const WALLET                = "WALLET";
     const VIRTUAL               = "VIRTUAL-CARD";
     const MASTER                = "MASTER-CARD";
 
 
 
-    public static function add_money_slug() {
+    public static function add_money_slug()
+    {
         return Str::slug(self::ADDMONEY);
     }
 
-    public static function paylink_slug(){
+    public static function paylink_slug()
+    {
         return Str::slug(self::TYPEPAYLINK);
     }
 
-    public static function money_out_slug() {
+    public static function money_out_slug()
+    {
         return Str::slug(self::MONEYOUT);
     }
     const REDIRECT_USING_HTML_FORM = "REDIRECT_USING_HTML_FORM";
 
-    public static function register($alias = null) {
+    public static function register($alias = null)
+    {
         $gateway_alias  = [
             self::PAYPAL => "paypalInit",
             self::STRIPE => "stripeInit",
@@ -124,23 +130,25 @@ class PaymentGatewayConst {
             self::AZUPAY    => 'azupayInit'
         ];
 
-        if($alias == null) {
+        if ($alias == null) {
             return $gateway_alias;
         }
 
-        if(array_key_exists($alias,$gateway_alias)) {
+        if (array_key_exists($alias, $gateway_alias)) {
             return $gateway_alias[$alias];
         }
         return "init";
     }
     const APP       = "APP";
-    public static function apiAuthenticateGuard() {
-            return [
-                'api'   => 'web',
-                'agent_api'   => 'agent',
-            ];
+    public static function apiAuthenticateGuard()
+    {
+        return [
+            'api'   => 'web',
+            'agent_api'   => 'agent',
+        ];
     }
-    public static function registerWallet() {
+    public static function registerWallet()
+    {
         return [
             'web'           => UserWallet::class,
             'api'           => UserWallet::class,
@@ -149,7 +157,8 @@ class PaymentGatewayConst {
             'merchant'      => MerchantWallet::class,
         ];
     }
-    public static function registerGatewayRecognization() {
+    public static function registerGatewayRecognization()
+    {
         return [
             'isCoinGate'    => self::COINGATE,
             'isTatum'       => self::TATUM,
@@ -159,7 +168,8 @@ class PaymentGatewayConst {
         ];
     }
 
-    public static function registerRedirection() {
+    public static function registerRedirection()
+    {
         return [
             'web'       => [
                 'return_url'    => 'user.add.money.payment.global.success',
@@ -198,5 +208,4 @@ class PaymentGatewayConst {
             ],
         ];
     }
-
 }

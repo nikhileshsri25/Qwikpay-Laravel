@@ -35,6 +35,7 @@ Route::prefix("merchant")->name("merchant.")->group(function(){
     Route::middleware('module:merchant-receive-money')->group(function(){
         Route::controller(ReceiveMoneyController::class)->prefix('receive-money')->name('receive.money.')->group(function(){
             Route::get('/','index')->name('index');
+            Route::post('refund-balance-make-payment', 'refundBalanceForMakePayment')->name('refund.balance.make.payment');
         });
     });
     //bank information
