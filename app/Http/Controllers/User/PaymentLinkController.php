@@ -523,7 +523,14 @@ class PaymentLinkController extends Controller
             $this->stripeLinkInit($validated, $credentials);
             return redirect()->route('payment-link.transaction.success', $payment_link->token)->with(['success' => [__('Transaction Successful')]]);
        } catch (Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error('Stripe payment link initialization failed', [
+                'payment_link_token' => $payment_link->token,
+                'user_type' => $validated['userType'],
+                'amount' => $validated['amount'] ?? null,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return back()->with(['error' => [__("Payment processing failed. Please try again or contact support.")]]);
        }
 
     }
@@ -543,7 +550,14 @@ class PaymentLinkController extends Controller
                     break; // Exit the loop after the first successful logout
                 }
             }
-        } catch (Exception $e) {}
+        } catch (Exception $e) {
+            Log::warning('Failed to logout user during payment link process', [
+                'token' => $token,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            // Continue with the process even if logout fails
+        }
 
         return redirect()->route('payment-link.share', $token);
     }
@@ -672,7 +686,20 @@ class PaymentLinkController extends Controller
             $this->createWalletTransactionPayLink($validated,PaymentGatewayConst::STATUSSUCCESS);
             return redirect()->route('payment-link.transaction.success', $payment_link->token)->with(['success' => [__('Transaction Successful')]]);
        } catch (Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error('Wallet payment link transaction failed', [
+                'payment_link_token' => $payment_link->token,
+                'user_guard' => $validated['user_guard'],
+                'payment_type' => $validated['payment_type'],
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            // If it's a wallet balance issue, give a specific message
+            if (strpos($e->getMessage(), 'insufficient balance') !== false) {
+                return back()->with(['error' => [__("Insufficient wallet balance")]]);
+            }
+
+            return back()->with(['error' => [__("Transaction failed. Please try again or contact support.")]]);
        }
 
 

@@ -22,6 +22,7 @@ use App\Notifications\User\VirtualCard\Fund;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class VirtualCardController extends Controller
@@ -282,7 +283,12 @@ class VirtualCardController extends Controller
             return Helpers::onlysuccess($message);
 
         }catch(Exception $e) {
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to update virtual card default status', [
+                'user_id' => $user->id,
+                'card_id' => $targetCard->card_id,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to update card default status")]];
             return Helpers::error($error);
         }
     }
@@ -530,14 +536,27 @@ class VirtualCardController extends Controller
                     //sender notifications
                     try{
                         $user->notify(new CreateMail($user,(object)$notifyDataSender));
-                    }catch(Exception $e){}
+                    }catch(Exception $e){
+                        Log::warning('Failed to send virtual card creation notification email', [
+                            'user_id' => $user->id,
+                            'trx_id' => $trx_id,
+                            'card_pan' => $v_card->card_pan,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
                 //admin notification
                 $this->adminNotification($trx_id,$total_charge,$amount,$payable,$user,$v_card);
                 $message =  ['success'=>[__('Virtual Card Buy Successfully')]];
                 return Helpers::onlysuccess($message);
             }else {
-                $error = ['error'=>[__("Something went wrong! Please try again.")]];
+                Log::error('Virtual card creation API failed', [
+                    'user_id' => $user->id,
+                    'api_response' => $result,
+                    'currency' => $currency,
+                    'amount' => $amount
+                ]);
+                $error = ['error'=>[__("Virtual card creation failed")]];
                 return Helpers::error($error);
             }
         }
@@ -632,7 +651,15 @@ class VirtualCardController extends Controller
                 ];
                 try{
                     $user->notify(new Fund($user,(object)$notifyDataSender));
-                }catch(Exception $e){}
+                }catch(Exception $e){
+                    Log::warning('Failed to send virtual card funding notification email', [
+                        'user_id' => $user->id,
+                        'trx_id' => $trx_id,
+                        'card_pan' => $myCard->maskedPan,
+                        'amount' => $amount,
+                        'error' => $e->getMessage()
+                    ]);
+                }
             }
             //admin notification
             $this->adminNotificationFund($trx_id,$total_charge,$amount,$payable,$user,$myCard);
@@ -676,7 +703,14 @@ class VirtualCardController extends Controller
             DB::commit();
         }catch(Exception $e) {
             DB::rollBack();
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to insert virtual card buy transaction', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $amount,
+                'payable' => $payable,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process card purchase transaction")]];
             return Helpers::error($error);
         }
         return $id;
@@ -713,7 +747,14 @@ class VirtualCardController extends Controller
             ])->send();
         }catch(Exception $e) {
             DB::rollBack();
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process virtual card buy charges and notifications', [
+                'transaction_id' => $id,
+                'user_id' => $user->id,
+                'total_charge' => $total_charge,
+                'masked_card' => $masked_card,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process card purchase charges")]];
             return Helpers::error($error);
         }
     }
@@ -747,7 +788,15 @@ class VirtualCardController extends Controller
             DB::commit();
         }catch(Exception $e) {
             DB::rollBack();
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to insert virtual card fund transaction', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'card_id' => $myCard->card_id ?? 'unknown',
+                'amount' => $amount,
+                'payable' => $payable,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process card funding transaction")]];
             return Helpers::error($error);
         }
         return $id;
@@ -784,7 +833,15 @@ class VirtualCardController extends Controller
             ])->send();
         }catch(Exception $e) {
             DB::rollBack();
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process virtual card fund charges and notifications', [
+                'transaction_id' => $id,
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'total_charge' => $total_charge,
+                'masked_card' => $masked_card,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process card funding charges")]];
             return Helpers::error($error);
         }
     }
@@ -833,7 +890,15 @@ class VirtualCardController extends Controller
                                     ->send();
 
 
-        }catch(Exception $e) {}
+        }catch(Exception $e) {
+            Log::warning('Failed to send virtual card buy admin notification', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $amount,
+                'card_masked' => $v_card->masked_card ?? 'unknown',
+                'error' => $e->getMessage()
+            ]);
+        }
 
     }
     public function adminNotificationFund($trx_id,$total_charge,$amount,$payable,$user,$myCard){
@@ -874,7 +939,15 @@ class VirtualCardController extends Controller
                                     ->send();
 
 
-        }catch(Exception $e) {}
+        }catch(Exception $e) {
+            Log::warning('Failed to send virtual card fund admin notification', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $amount,
+                'card_masked' => $myCard->masked_card ?? 'unknown',
+                'error' => $e->getMessage()
+            ]);
+        }
 
     }
 }

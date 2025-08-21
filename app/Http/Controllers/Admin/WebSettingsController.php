@@ -8,6 +8,7 @@ use App\Models\Admin\BasicSettings;
 use App\Models\Admin\SetupKyc;
 use App\Models\Admin\SetupSeo;
 use App\Providers\Admin\BasicSettingsProvider;
+use App\Services\EnvironmentService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -50,10 +51,16 @@ class WebSettingsController extends Controller
 
         try {
             $basic_settings->update($validated);
-            modifyEnv([
+            
+            $envService = new EnvironmentService();
+            $envUpdated = $envService->modifyEnv([
                 "APP_NAME" => $validated['site_name'],
                 "APP_TIMEZONE"  => $validated['timezone'],
             ]);
+
+            if (!$envUpdated) {
+                throw new Exception("Failed to update environment file");
+            }
         } catch (Exception $e) {
             return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
         }

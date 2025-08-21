@@ -13,6 +13,7 @@ use App\Models\Admin\Currency;
 use App\Models\VirtualCardApi;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\Admin\BasicSettings;
 use App\Constants\NotificationConst;
 use App\Http\Controllers\Controller;
@@ -70,7 +71,7 @@ class StrowalletVirtualController extends Controller
     public function cardDetails($card_id){
         $page_title = __("Card Details");
         $myCard = StrowalletVirtualCard::where('card_id',$card_id)->first();
-        if(!$myCard) return back()->with(['error' => [__("Something is wrong in your card")]]);
+        if(!$myCard) return back()->with(['error' => [__("Virtual card not found or access denied")]]);
         if($myCard->card_status == 'pending'){
             $card_details   = card_details($card_id,$this->api->config->strowallet_public_key,$this->api->config->strowallet_url);
 
@@ -207,15 +208,24 @@ class StrowalletVirtualController extends Controller
                     'card_pan'  =>  "---- ----- ---- ----",
                     'status'  =>  $strowallet_card->card_status??"",
                     ];
-                try{
+                try {
                     $user->notify(new CreateMail($user,(object)$notifyDataSender));
-                }catch(Exception $e){}
+                } catch(Exception $e) {
+                    Log::error("Failed to send virtual card creation notification: " . $e->getMessage(), [
+                        'user_id' => $user->id,
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                }
             }
             //admin notification
             $this->adminNotification($trx_id,$total_charge,$amount,$payable,$user,$strowallet_card);
             return redirect()->route("user.strowallet.virtual.card.index")->with(['success' => [__('Virtual Card Buy Successfully')]]);
         }catch(Exception $e){
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            logger()->error("Virtual card creation failed: " . $e->getMessage(), [
+                'user_id' => $user->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+            return back()->with(['error' => [__("Failed to process virtual card creation. Please try again or contact support.")]]);
         }
 
 
@@ -250,7 +260,14 @@ class StrowalletVirtualController extends Controller
             DB::commit();
         }catch(Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Virtual card purchase transaction failed', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+
+    throw new Exception(__("Failed to process virtual card purchase transaction. Please try again later."));
         }
         return $id;
     }
@@ -288,7 +305,13 @@ class StrowalletVirtualController extends Controller
 
         }catch(Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Virtual card purchase charge processing failed', [
+            'user_id' => $user->id,
+            'transaction_id' => $id,
+            'card_number' => $card_number,
+            'error' => $e->getMessage()
+        ]);
+        throw new Exception(__("Failed to process card purchase charges. Please try again later."));
         }
     }
     //update user balance
@@ -464,9 +487,14 @@ class StrowalletVirtualController extends Controller
                     'card_pan'  =>    $myCard->card_number??"---- ----- ---- ----",
                     'status'  => "Success",
                 ];
-                try{
+                try {
                     $user->notify(new Fund($user,(object)$notifyDataSender));
-                }catch(Exception $e){}
+                } catch(Exception $e) {
+                    Log::error("Failed to send virtual card funding notification: " . $e->getMessage(), [
+                        'user_id' => $user->id,
+                        'trace' => $e->getTraceAsString()
+                    ]);
+                }
             }
               //admin notification
               $this->adminNotificationFund($trx_id,$total_charge,$amount,$payable,$user,$myCard);
@@ -507,7 +535,14 @@ class StrowalletVirtualController extends Controller
             DB::commit();
         }catch(Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Virtual card funding charge processing failed', [
+            'user_id' => $user->id,
+            'transaction_id' => $id,
+            'card_number' => $card_number,
+            'amount' => $amount,
+            'error' => $e->getMessage()
+        ]);
+        throw new Exception(__("Failed to process card funding charges. Please try again later."));
         }
         return $id;
     }
@@ -594,7 +629,7 @@ class StrowalletVirtualController extends Controller
         }else{
             $data =[
                 'status'        => false,
-                'message'       => $result['message'] ?? 'Something is wrong! Contact With Admin',
+                'message'       => $result['message'] ?? 'Failed to retrieve card transaction details. Please contact support.',
                 'data'          => null,
             ];
         }
@@ -643,8 +678,15 @@ class StrowalletVirtualController extends Controller
                                     ])
                                     ->send();
 
-
-        }catch(Exception $e) {}
+        }catch(Exception $e) {
+            Log::warning("Failed to send admin notification for virtual card purchase: " . $e->getMessage(), [
+                'transaction_id' => $trx_id,
+                'amount' => $amount,
+                'user_id' => $user->id,
+                'notification_type' => $notification_content['notification_type'],
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
 
     }
     public function adminNotificationFund($trx_id,$total_charge,$amount,$payable,$user,$myCard){
@@ -684,8 +726,15 @@ class StrowalletVirtualController extends Controller
                                     ])
                                     ->send();
 
-
-        }catch(Exception $e) {}
+        }catch(Exception $e) {
+            Log::warning("Failed to send admin notification for virtual card funding: " . $e->getMessage(), [
+                'transaction_id' => $trx_id,
+                'amount' => $amount,
+                'user_id' => $user->id,
+                'notification_type' => $notification_content['notification_type'],
+                'trace' => $e->getTraceAsString()
+            ]);
+        }
 
     }
 

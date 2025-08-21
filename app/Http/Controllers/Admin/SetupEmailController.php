@@ -9,6 +9,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Log;
 
 class SetupEmailController extends Controller
 {
@@ -63,6 +64,9 @@ class SetupEmailController extends Controller
 
         $basic_settings = BasicSettings::first();
         if(!$basic_settings) {
+            Log::error('Failed to get basic settings', [
+                'error_trace' => $e
+            ]);
             return back()->with(['error' => [__("Basic settings not found!")]]);
         }
 
@@ -83,7 +87,10 @@ class SetupEmailController extends Controller
                 'mail_config'       => $data,
             ]);
         }catch(Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error('Failed to update basic settings', [
+                'error_trace' => $e
+            ]);
+            return back()->with(['error' => [__("Failed to update basic settings! Please try again.")]]);
         }
 
         $env_modify_keys = [
@@ -100,7 +107,8 @@ class SetupEmailController extends Controller
         try{
             modifyEnv($env_modify_keys);
         }catch(Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error("Failed to modify .env file");
+            return back()->with(['error' => [__("Failed to modify .env! Please try again.")]]);
         }
 
         return back()->with(['success' => [__("Information updated successfully!")]]);
@@ -115,9 +123,16 @@ class SetupEmailController extends Controller
         $validated = $validator->validate();
 
         try{
-            Notification::route('mail',$validated['email'])->notify(new SendTestMail());
+            $start = microtime(true);
+            Notification::route('mail', $validated['email'])->notify(new SendTestMail());
+            $duration = microtime(true) - $start;
+            Log::info('Email send duration', ['seconds' => $duration]);
         }catch(Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error('Failed to send test email', [
+                'email' => $validated['email'],
+                'error_trace' => $e
+            ]);
+            return back()->with(['error' => [__("Failed to send test email! Please try again.")]]);
         }
         return back()->with(['success' => [__("Email send successfully!")]]);
     }

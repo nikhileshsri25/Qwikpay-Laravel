@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 
 
 class MakePaymentController extends Controller
@@ -218,8 +219,14 @@ class MakePaymentController extends Controller
         try{
             (new TransactionLimit())->trxLimit('user_id',$userWallet->user->id,PaymentGatewayConst::TYPEMAKEPAYMENT,$userWallet->currency,$amount,$makePaymentCharge,PaymentGatewayConst::SEND);
         }catch(Exception $e){
+            Log::error('Failed in getting transaction limit',[
+                'user_id' => $userWallet->user->id,
+                'transaction_type' => PaymentGatewayConst::TYPEMAKEPAYMENT,
+                'amount' => $amount,
+                'currency' => $userWallet->currency->code,
+            ]);
            $errorData = json_decode($e->getMessage(), true);
-           $error = ['error'=>[__($errorData['message'] ?? __("Something went wrong! Please try again."))]];
+           $error = ['error'=>[__($errorData['message'] ?? __("Failed to verify transaction limits. Please try again."))]];
            return Helpers::error($error);
         }
         //charge calculations
@@ -260,6 +267,13 @@ class MakePaymentController extends Controller
                         $user->notify(new SenderMail($user, (object)$notifyDataSender));
                     }
                 } catch (Exception $e) {
+                    Log::warning('Failed to send email notification to sender', [
+                        'user_id' => $user->id,
+                        'receiver_email' => $receiver->email,
+                        'transaction_id' => $trx_id,
+                        'error' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString()
+                    ]);
                 }
 
                 //Receiver notifications
@@ -272,6 +286,8 @@ class MakePaymentController extends Controller
 
                 $receiverTrans = $this->insertReceiver($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $receiverWallet);
                 if ($receiverTrans) {
+                    Log::info('Make Payment Receiver Transaction Inserted');
+
                     $this->insertReceiverCharges($fixedCharge, $percent_charge, $total_charge, $amount, $user, $receiverTrans, $receiver);
                 }
                 //send notifications
@@ -280,6 +296,10 @@ class MakePaymentController extends Controller
                         $receiver->notify(new ReceiverMail($receiver, (object)$notifyDataReceiver));
                     }
                 } catch (Exception $e) {
+                    Log::error('Make Payment Receiver Email Notification Error', [
+                        'receiver_id' => $receiver->id,
+                        'error_message' => $e->getMessage(),
+                    ]);
                 }
                 //admin notification
                 $this->adminNotification($trx_id, $total_charge, $amount, $payable, $user, $receiver);
@@ -287,7 +307,14 @@ class MakePaymentController extends Controller
                 return Helpers::onlysuccess($message);
             }
         } catch (Exception $e) {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Make Payment Transaction Failed', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $request->email,
+                'error_message' => $e->getMessage(),
+                'error_trace' => $e->getTraceAsString()
+            ]);
+            $error = ['error' => [__("Failed to process payment transaction. Please contact support if the issue persists.")]];
             return Helpers::error($error);
         }
         $error = ['error' => [__("Make Payment is waiting for fraud check approval.")]];
@@ -348,8 +375,14 @@ class MakePaymentController extends Controller
             }
 
         } catch (Exception $e) {
+            Log::error('Make Payment Transaction Error', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $receiver->email,
+                'error_message' => $e->getMessage(),
+            ]);
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            $error = ['error' => [__("Failed to process sender's transaction. Please try again.")]];
             return Helpers::error($error);
         }
         return $id;
@@ -395,10 +428,23 @@ class MakePaymentController extends Controller
                     'user_type' => 'user',
                 ])->send();
             } catch (Exception $e) {
+                // Log notification failure but don't stop the process
+                Log::warning('Push notification failed during make payment', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
             }
         } catch (Exception $e) {
+            Log::error('Make Payment Charges Insertion Error', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $receiver->email,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            $error = ['error' => [__("Failed to process payment charges. Please try again.")]];
             return Helpers::error($error);
         }
     }
@@ -433,8 +479,14 @@ class MakePaymentController extends Controller
 
             DB::commit();
         } catch (Exception $e) {
+            Log::error('Make Payment Receiver Transaction Error', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $receiver->email,
+                'error_message' => $e->getMessage(),
+            ]);
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            $error = ['error' => [__("Failed to process recipient's transaction. Please try again.")]];
             return Helpers::error($error);
         }
         return $id;
@@ -478,10 +530,23 @@ class MakePaymentController extends Controller
                     'user_type' => 'merchant',
                 ])->send();
             } catch (Exception $e) {
+                Log::warning('Failed to send push notification to receiver', [
+                    'merchant_id' => $receiver->id,
+                    'transaction_id' => $id,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+                // Don't throw exception as this is non-critical
             }
         } catch (Exception $e) {
+            Log::error('Make Payment Receiver Charges Insertion Error', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $receiver->email,
+                'error_message' => $e->getMessage(),
+            ]);
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            $error = ['error' => [__("Failed to process recipient's transaction fees. Please try again.")]];
             return Helpers::error($error);
         }
     }
@@ -524,16 +589,31 @@ class MakePaymentController extends Controller
                 ])
                 ->send();
         } catch (Exception $e) {
+            Log::error('Make Payment Admin Notification Error', [
+                'user_id' => $user->id,
+                'amount' => $amount,
+                'receiver_email' => $receiver->email,
+                'error_message' => $e->getMessage(),
+            ]);
         }
     }
      public function checkRiskScore($transaction)
     {
-        $api = FraudCheck::first();
-        $username = $api->credentials->access_key;
-        $password = $api->credentials->secret_key;
-        $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
-        $endpoint_url = $url . 'risk/transaction/banking_marketplace';
         try {
+            $api = FraudCheck::first();
+            if (!$api) {
+                Log::error('Fraud check configuration not found');
+                return [
+                    'success' => false,
+                    'message' => 'Fraud check configuration not found'
+                ];
+            }
+
+            $username = $api->credentials->access_key;
+            $password = $api->credentials->secret_key;
+            $url = $api->env == FraudCheck::ENV_SANDBOX ? $api->credentials->sandbox_url : $api->credentials->production_url;
+            $endpoint_url = $url . 'risk/transaction/banking_marketplace';
+
             $response = Http::withBasicAuth($username, $password)
                 ->withHeaders([
                     'Accept' => 'application/json',
@@ -565,12 +645,39 @@ class MakePaymentController extends Controller
                         "id" => $transaction->details->receiver->username,
                         "account_id" => (string) $transaction->merchant_wallet_id,
                         "company" => $transaction->details->receiver->business_name
-
                     ]
                 ]);
 
-            return $response->json();
+            if (!$response->successful()) {
+                Log::error('Fraud check API request failed', [
+                    'status_code' => $response->status(),
+                    'response' => $response->json(),
+                    'transaction_id' => $transaction->trx_id
+                ]);
+                return [
+                    'success' => false,
+                    'message' => 'Fraud check API request failed',
+                    'data' => ['risk_score' => 100] // Assuming highest risk when API fails
+                ];
+            }
+
+            return [
+                'success' => true,
+                'data' => $response->json()
+            ];
+
         } catch (Exception $e) {
+            Log::error('Fraud check error', [
+                'transaction_id' => $transaction->trx_id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return [
+                'success' => false,
+                'message' => 'Failed to perform fraud check',
+                'data' => ['risk_score' => 100] // Assuming highest risk when system fails
+            ];
         }
     }
 }

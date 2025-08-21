@@ -15,6 +15,7 @@ use App\Models\User\ReferredUser;
 use App\Models\Admin\RewardSystem;
 use App\Models\Merchants\Merchant;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\Admin\BasicSettings;
 use App\Constants\NotificationConst;
 use App\Http\Controllers\Controller;
@@ -101,7 +102,13 @@ class MakePaymentController extends Controller
             (new TransactionLimit())->trxLimit('user_id', $userWallet->user->id, PaymentGatewayConst::TYPEMAKEPAYMENT, $userWallet->currency, $amount, $makePaymentCharge, PaymentGatewayConst::SEND);
         } catch (Exception $e) {
             $errorData = json_decode($e->getMessage(), true);
-            return back()->with(['error' => [__($errorData['message'] ?? __("Something went wrong! Please try again."))]]);
+            Log::error('Transaction limit check failed', [
+                'user_id' => $userWallet->user->id,
+                'currency' => $userWallet->currency->code,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            return back()->with(['error' => [__($errorData['message'] ?? __("Failed to verify transaction limits. "))]]);
         }
         //charge calculations
         $fixedCharge = $makePaymentCharge->fixed_charge *  $rate;
@@ -144,7 +151,11 @@ class MakePaymentController extends Controller
                         $user->notify(new SenderMail($user, (object)$notifyDataSender));
                     }
                 } catch (Exception $e) {
-                    //Error Handle
+                    Log::warning('Failed to send payment notification to sender', [
+                        'user_id' => $user->id,
+                        'trx_id' => $trx_id,
+                        'error' => $e->getMessage()
+                    ]);
                 }
                 $receiverTrans = $this->insertReceiver($trx_id, $user, $userWallet, $amount, $recipient, $payable, $receiver, $receiverWallet);
                 if ($receiverTrans) {
@@ -164,13 +175,23 @@ class MakePaymentController extends Controller
                         $receiver->notify(new ReceiverMail($receiver, (object)$notifyDataReceiver));
                     }
                 } catch (Exception $e) {
-                    //Error Handle
+                    Log::warning('Failed to send payment notification to receiver', [
+                        'receiver_id' => $receiver->id,
+                        'trx_id' => $trx_id,
+                        'error' => $e->getMessage()
+                    ]);
                 }
                 $this->adminNotification($trx_id, $total_charge, $amount, $payable, $user, $receiver);
                 return redirect()->route("user.make.payment.index")->with(['success' => [__('Make Payment successful to') . ' ' . $receiver->fullname]]);
             }
         } catch (Exception $e) {
-            return back()->with(['error' => [__("Something went wrong! Please try again.")]]);
+            Log::error('Payment processing failed', [
+                'user_id' => $user->id,
+                'receiver_id' => $receiver->id,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            return back()->with(['error' => [__("Failed to process payment.")]]);
         }
         return back()->with(['error' => [__('Make Payment is waiting for fraud check approval.')]]);
     }
@@ -232,7 +253,13 @@ class MakePaymentController extends Controller
             }
         } catch (Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Sender transaction failed', [
+                'user_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            throw new Exception(__("Failed to process sender's transaction."));
         }
         return $id;
     }
@@ -276,11 +303,20 @@ class MakePaymentController extends Controller
                     'user_type' => 'user',
                 ])->send();
             } catch (Exception $e) {
-                //handle error
+                Log::warning('Push notification failed', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage()
+                ]);
             }
         } catch (Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Failed to process sender charges', [
+                'user_id' => $user->id,
+                'transaction_id' => $id,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            throw new Exception(__("Failed to process payment charges. "));
         }
     }
     //Receiver Transaction
@@ -315,7 +351,14 @@ class MakePaymentController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Receiver transaction failed', [
+                'user_id' => $receiver->id,
+                'sender_id' => $user->id,
+                'trx_id' => $trx_id,
+                'amount' => $recipient,
+                'error' => $e->getMessage()
+            ]);
+            throw new Exception(__("Failed to process recipient's transaction. "));
         }
         return $id;
     }
@@ -358,7 +401,10 @@ class MakePaymentController extends Controller
                     'user_type' => 'merchant',
                 ])->send();
             } catch (Exception $e) {
-                //handle error
+                Log::warning('Failed to send push notification', [
+                    'user_id' => $user->id,
+                    'error' => $e->getMessage()
+                ]);
             }
             //Push Notifications
 
@@ -367,7 +413,13 @@ class MakePaymentController extends Controller
             $notification_content['title'] = __("Make Payment From") . " " . $user->fullname . ' ' . $amount . ' ' . get_default_currency_code() . ' ' . __("Successful") . ' (' . $receiver->username . ')';
         } catch (Exception $e) {
             DB::rollBack();
-            throw new Exception(__("Something went wrong! Please try again."));
+            Log::error('Failed to process receiver charges', [
+                'user_id' => $user->id,
+                'receiver_id' => $receiver->id,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            throw new Exception(__("Failed to record transaction charges"));
         }
     }
     //admin notification
