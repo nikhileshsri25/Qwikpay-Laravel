@@ -25,6 +25,7 @@ use App\Traits\ControlDynamicInputFields;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class MoneyOutController extends Controller
@@ -231,7 +232,13 @@ class MoneyOutController extends Controller
                 return Helpers::success($data, $message);
             }
         } else {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Failed to create temporary withdrawal data', [
+                'merchant_id' => $user->id,
+                'gateway_id' => $gate->gateway->id,
+                'amount' => $amount,
+                'identifier' => $identifier
+            ]);
+            $error = ['error' => [__("Failed to initialize withdrawal request")]];
             return Helpers::error($error);
         }
     }
@@ -279,11 +286,23 @@ class MoneyOutController extends Controller
                     $user->notify(new WithdrawMail($user, $moneyOutData));
                 }
             } catch (Exception $e) {
+                Log::warning('Failed to send withdrawal notification email', [
+                    'merchant_id' => $user->id,
+                    'trx_id' => $moneyOutData['trx_id'],
+                    'error' => $e->getMessage()
+                ]);
             }
             $message =  ['success' => [__('Withdraw money request send to admin successful')]];
             return Helpers::onlysuccess($message);
         } catch (Exception $e) {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Manual withdrawal request failed', [
+                'merchant_id' => $user->id,
+                'gateway_id' => $gateway->id,
+                'amount' => $moneyOutData['amount'],
+                'trx_id' => $moneyOutData['trx_id'],
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error' => [__("Withdrawal request processing failed")]];
             return Helpers::error($error);
         }
     }
@@ -320,7 +339,12 @@ class MoneyOutController extends Controller
 
             return $this->flutterwavePay($gateway, $request, $track);
         } else {
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Unsupported automatic gateway for withdrawal', [
+                'gateway_name' => $track->data->gateway_name,
+                'gateway_id' => $track->data->gateway_id,
+                'merchant_id' => auth()->user()->id
+            ]);
+            $error = ['error' => [__("This automatic gateway is not supported")]];
             return Helpers::error($error);
         }
     }
@@ -360,7 +384,14 @@ class MoneyOutController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Failed to create withdrawal transaction record', [
+                'merchant_id' => $moneyOutData->merchant_id,
+                'gateway_id' => $gateway->id,
+                'trx_id' => $trx_id,
+                'amount' => $moneyOutData->amount,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error' => [__("Failed to process withdrawal transaction")]];
             return Helpers::error($error);
         }
         return $id;
@@ -408,7 +439,13 @@ class MoneyOutController extends Controller
             ])->send();
         } catch (Exception $e) {
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process manual withdrawal charges and notifications', [
+                'transaction_id' => $id,
+                'merchant_id' => $moneyOutData->merchant_id,
+                'amount' => $moneyOutData->amount,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error' => [__("Failed to process withdrawal charges")]];
             return Helpers::error($error);
         }
     }
@@ -448,7 +485,13 @@ class MoneyOutController extends Controller
             ])->send();
         } catch (Exception $e) {
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process automatic withdrawal charges and notifications', [
+                'transaction_id' => $id,
+                'merchant_id' => $moneyOutData->merchant_id,
+                'amount' => $moneyOutData->amount,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error' => [__("Failed to process withdrawal charges")]];
             return Helpers::error($error);
         }
     }
@@ -481,7 +524,12 @@ class MoneyOutController extends Controller
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
-            $error = ['error' => [__("Something went wrong! Please try again.")]];
+            Log::error('Failed to record withdrawal device information', [
+                'transaction_id' => $id,
+                'client_ip' => $client_ip,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error' => [__("Failed to record device information")]];
             return Helpers::error($error);
         }
     }
@@ -538,11 +586,23 @@ class MoneyOutController extends Controller
                             $user->notify(new WithdrawMail($user, $moneyOutData));
                         }
                     } catch (Exception $e) {
+                        Log::warning('Failed to send Flutterwave withdrawal notification email', [
+                            'merchant_id' => $user->id,
+                            'trx_id' => $moneyOutData->trx_id,
+                            'error' => $e->getMessage()
+                        ]);
                     }
                     $message =  ['success' => [__('Withdraw money request send successful')]];
                     return Helpers::onlysuccess($message);
                 } catch (Exception $e) {
-                    $error = ['error' => [__("Something went wrong! Please try again.")]];
+                    Log::error('Flutterwave withdrawal processing failed', [
+                        'merchant_id' => auth()->user()->id,
+                        'gateway_id' => $gateway->id,
+                        'amount' => $moneyOutData->amount,
+                        'flutterwave_reference' => $reference,
+                        'error' => $e->getMessage()
+                    ]);
+                    $error = ['error' => [__("Flutterwave withdrawal processing failed")]];
                     return Helpers::error($error);
                 }
             } else {

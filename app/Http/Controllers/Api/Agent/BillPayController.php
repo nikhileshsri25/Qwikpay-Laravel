@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Agent;
 
+use Exception;
 use App\Constants\NotificationConst;
 use App\Constants\PaymentGatewayConst;
 use App\Http\Controllers\Controller;
@@ -16,11 +17,11 @@ use App\Models\AgentNotification;
 use App\Models\AgentWallet;
 use App\Models\BillPayCategory;
 use App\Models\Transaction;
+use Illuminate\Support\Facades\Log;
 use App\Notifications\Admin\ActivityNotification;
 use App\Notifications\User\BillPay\BillPayMail;
 use App\Notifications\User\BillPay\BillPayMailAutomatic;
 use App\Providers\Admin\BasicSettingsProvider;
-use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -250,13 +251,25 @@ class BillPayController extends Controller
                     //send notifications
                     $user->notify(new BillPayMail($user,(object)$notifyData));
                 }
-            }catch(Exception $e){ }
+            }catch(Exception $e){
+                Log::warning('Failed to send bill pay notification', [
+                    'user_id' => $user->id,
+                    'trx_id' => $trx_id,
+                    'error' => $e->getMessage()
+                ]);
+            }
             //admin notification
             $this->adminNotificationManual($trx_id,$charges,$bill_type,$user,$request->all());
             $message =  ['success'=>[__('Bill pay request sent to admin successful')]];
             return Helpers::onlysuccess($message);
         }catch(Exception $e) {
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Bill pay request failed', [
+                'user_id' => $user->id,
+                'bill_type' => $bill_type,
+                'charges' => $charges,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Bill payment request failed")]];
             return Helpers::error($error);
         }
 
@@ -298,7 +311,14 @@ class BillPayController extends Controller
             DB::commit();
         }catch(Exception $e) {
             DB::rollBack();
-           $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Bill pay sender transaction failed', [
+                'trx_id' => $trx_id,
+                'bill_type' => $bill_type,
+                'bill_number' => $bill_number,
+                'amount' => $charges['payable'],
+                'error' => $e->getMessage()
+            ]);
+           $error = ['error'=>[__("Failed to process bill payment transaction")]];
             return Helpers::error($error);
         }
         return $id;
@@ -340,7 +360,12 @@ class BillPayController extends Controller
             ])->send();
         }catch(Exception $e) {
             DB::rollBack();
-           $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process bill pay charges', [
+                'agent_id' => $sender_wallet->agent->id,
+                'wallet_id' => $sender_wallet->id,
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process bill payment charges")]];
             return Helpers::error($error);
         }
     }
@@ -379,10 +404,19 @@ class BillPayController extends Controller
        }
 
        if( isset($biller['status']) &&  $biller['status'] == false ){
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Biller validation failed', [
+                'user_id' => $user->id,
+                'biller_status' => $biller['status'],
+                'message' => $biller['message'] ?? 'Unknown error'
+            ]);
+            $error = ['error'=>[__("Biller validation failed")]];
             return Helpers::error($error);
        }elseif( isset($biller['content']) && empty( $biller['content'])){
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Empty biller content received', [
+                'user_id' => $user->id,
+                'biller_response' => $biller
+            ]);
+            $error = ['error'=>[__("Invalid biller information received")]];
             return Helpers::error($error);
        }
 
@@ -392,7 +426,11 @@ class BillPayController extends Controller
        $bill_number = $request_data['bill_number'];
        $billPayCharge = TransactionSetting::where('slug','bill_pay')->where('status',1)->first();
        if(!$billPayCharge ){
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Bill pay transaction settings not found', [
+                'user_id' => $user->id,
+                'transaction_type' => 'bill_pay'
+            ]);
+            $error = ['error'=>[__("Bill payment service is currently unavailable")]];
             return Helpers::error($error);
         }
        $sender_wallet = AgentWallet::auth()->active()->first();
@@ -462,7 +500,13 @@ class BillPayController extends Controller
                     $user->notify(new BillPayMailAutomatic($user,(object)$notifyData));
                 }
 
-            }catch(Exception $e){}
+            }catch(Exception $e){
+                Log::warning('Failed to send automatic bill pay notification', [
+                    'user_id' => $user->id,
+                    'trx_id' => $trx_id,
+                    'error' => $e->getMessage()
+                ]);
+            }
             //admin notification
             $this->adminNotificationAutomatic($trx_id,$charges,$biller,$request_data,$user,$payBill);
             // Dispatch the job to process the payment status
@@ -472,7 +516,7 @@ class BillPayController extends Controller
             $message =  ['success'=>[__('Bill Pay Request Successful')]];
             return Helpers::onlysuccess($message);
         }catch(Exception $e){
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            $error = ['error'=>[__("Automatic bill payment failed: ") . $e->getMessage()]];
             return Helpers::error($error);
         }
 
@@ -522,7 +566,13 @@ class BillPayController extends Controller
         }catch(Exception $e) {
 
             DB::rollBack();
-             $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to create automatic bill pay transaction', [
+                'user_id' => $user->id,
+                'wallet_id' => $authWallet->id,
+                'amount' => $charges['payable'],
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process bill payment")]];
             return Helpers::error($error);
         }
         return $id;
@@ -561,7 +611,13 @@ class BillPayController extends Controller
         }catch(Exception $e) {
 
             DB::rollBack();
-            $error = ['error'=>[__("Something went wrong! Please try again.")]];
+            Log::error('Failed to process automatic bill pay charges', [
+                'transaction_id' => $id,
+                'user_id' => $user->id,
+                'biller' => $biller['name'] ?? 'Unknown',
+                'error' => $e->getMessage()
+            ]);
+            $error = ['error'=>[__("Failed to process bill payment charges")]];
             return Helpers::error($error);
         }
     }
