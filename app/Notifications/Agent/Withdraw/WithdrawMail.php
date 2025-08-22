@@ -51,7 +51,7 @@ class WithdrawMail extends Notification
         $data = $this->data;
         $trx_id = $this->data->trx_id;
         $date = Carbon::now();
-        $dateTime = $date->format('Y-m-d h:i:s A');
+        // $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
         if($data->gateway_type == "MANUAL"){
             $status = __("Pending");
         }else{
@@ -69,7 +69,7 @@ class WithdrawMail extends Notification
                     ->line(__("Will Get").": " .  get_amount($data->charges->will_get,$data->charges->gateway_cur_code,'',4))
                     ->line(__("Total Payable Amount").": " . get_amount($data->charges->payable,get_default_currency_code(),'4'))
                     ->line(__("Status").": ". $status)
-                    ->line(__("Date And Time").": " .$dateTime)
+                    // ->line(__("Date And Time").": " .$dateTime)
                     ->line(__('Thank you for using our application!'));
 
     }

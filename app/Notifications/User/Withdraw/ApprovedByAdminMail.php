@@ -50,7 +50,7 @@ class ApprovedByAdminMail extends Notification
         $data = $this->data;
         $trx_id = $this->data->trx_id;
         $date = Carbon::now();
-        $dateTime = $date->format('Y-m-d h:i:s A');
+        // $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
             return (new MailMessage)
             ->greeting(__("Hello")." ".$user->fullname." !")
             ->subject("Withdraw Money Via ". $data->gateway_name.' ('.$data->gateway_type.' )')
@@ -62,7 +62,7 @@ class ApprovedByAdminMail extends Notification
             ->line("Will Get: " .  get_amount($data->will_get,$data->gateway_currency,'',4))
             ->line("Total Payable Amount: " . get_amount($data->payable,get_default_currency_code(),'4'))
             ->line("Status: ".__("Successful"))
-            ->line(__("Date And Time").": " .$dateTime)
+            // ->line(__("Date And Time").": " .$dateTime)
             ->line(__('Thank you for using our application!'));
     }
 
