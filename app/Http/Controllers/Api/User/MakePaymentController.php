@@ -43,6 +43,8 @@ class MakePaymentController extends Controller
     }
     public function makePaymentInfo()
     {
+        // Test log to verify logging works
+        Log::info('MakePaymentController@makePaymentInfo called');
         $user = auth()->user();
         $reward_setting = RewardSystem::first();
         $makePaymentcharge = TransactionSetting::where('slug', 'make-payment')->where('status', 1)->get()->map(function ($data) use ($reward_setting) {

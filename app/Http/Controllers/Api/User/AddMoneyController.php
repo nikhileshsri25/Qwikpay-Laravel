@@ -14,6 +14,7 @@ use App\Models\TemporaryData;
 use App\Models\Transaction;
 use App\Models\UserWallet;
 use Exception;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Traits\PaymentGateway\Stripe;
@@ -35,6 +36,8 @@ class AddMoneyController extends Controller
     use Stripe, Manual, TransactionAgent;
     public function addMoneyInformation()
     {
+        Log::debug('addMoneyInformation: start');
+        Log::info('addMoneyInformation: fetching add money info for user', ['user_id' => auth()->id()]);
         $user = auth()->user();
         $userWallet = UserWallet::where('user_id', $user->id)->get()->map(function ($data) {
             return [
@@ -120,16 +123,22 @@ class AddMoneyController extends Controller
             'transactions'   =>   $transactions,
         ];
         $message =  ['success' => [__('Add Money Information!')]];
-        return Helpers::success($data, $message);
+        $result = Helpers::success($data, $message);
+        Log::info('addMoneyInformation: completed', ['user_id' => auth()->id()]);
+        Log::debug('addMoneyInformation: end');
+        return $result;
     }
     public function submitData(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+    Log::debug('submitData: start');
+    Log::info('submitData: validating request', ['user_id' => auth()->id(), 'request' => $request->all()]);
+    $validator = Validator::make($request->all(), [
             'currency'  => "required",
             'amount'        => "required|numeric|gt:0",
         ]);
 
         if ($validator->fails()) {
+            Log::warning('submitData: validation failed', ['errors' => $validator->errors()->all(), 'user_id' => auth()->id()]);
             $error =  ['error' => $validator->errors()->all()];
             return Helpers::validation($error);
         }
@@ -141,6 +150,7 @@ class AddMoneyController extends Controller
             $gateway->where('status', 1);
         })->first();
         if (!$payment_gateways_currencies) {
+            Log::warning('submitData: payment gateway currency not found', ['alias' => $alias, 'user_id' => auth()->id()]);
             $error = ['error' => [__('Gateway Information is not available. Please provide payment gateway currency alias')]];
             return Helpers::error($error);
         }
@@ -149,16 +159,20 @@ class AddMoneyController extends Controller
         $user_wallet = UserWallet::auth()->where('currency_id', $defualt_currency->id)->first();
 
         if (!$user_wallet) {
+            Log::warning('submitData: user wallet not found', ['user_id' => auth()->id()]);
             $error = ['error' => [__('User wallet not found')]];
             return Helpers::error($error);
         }
         if ($amount < ($payment_gateways_currencies->min_limit / $payment_gateways_currencies->rate) || $amount > ($payment_gateways_currencies->max_limit / $payment_gateways_currencies->rate)) {
+            Log::warning('submitData: transaction limit violation', ['amount' => $amount, 'user_id' => auth()->id()]);
             $error = ['error' => [__("Please follow the transaction limit")]];
             return Helpers::error($error);
         }
         try {
+            Log::debug('submitData: processing payment gateway API', ['user_id' => auth()->id()]);
             $instance = PaymentGatewayApi::init($request->all())->type(PaymentGatewayConst::TYPEADDMONEY)->gateway()->api()->get();
             if ($instance['distribute'] == "tatumInitApi") {
+                Log::info('submitData: tatumInitApi flow', ['user_id' => auth()->id()]);
                 $data = [
                     'gateway_info' => $instance['response'],
                     'payment_info' => [
@@ -175,6 +189,7 @@ class AddMoneyController extends Controller
             $trx = $instance['response']['id'] ?? $instance['response']['trx'] ?? $instance['response']['reference_id'] ?? $instance['response']['order_id'] ?? $instance['response']['temp_identifier'] ?? $instance['response'] ?? '';
             $temData = TemporaryData::where('identifier', $trx)->first();
             if (!$temData) {
+                Log::warning('submitData: invalid request, temp data not found', ['trx' => $trx, 'user_id' => auth()->id()]);
                 $error = ['error' => ["Invalid Request"]];
                 return Helpers::error($error);
             }
@@ -376,6 +391,7 @@ class AddMoneyController extends Controller
                     return Helpers::success($data, $message);
                 }
             } elseif ($payment_gateway->type == "MANUAL") {
+                Log::info('submitData: manual gateway flow', ['user_id' => auth()->id()]);
 
                 $payment_informations = [
                     'trx' =>  $temData->identifier,
@@ -400,21 +416,28 @@ class AddMoneyController extends Controller
                 $message =  ['success' => [__('Add Money Inserted Successfully')]];
                 return Helpers::success($data, $message);
             } else {
+                Log::warning('submitData: unknown gateway type', ['user_id' => auth()->id()]);
                 $error = ['error' => [__("Something went wrong! Please try again.")]];
                 return Helpers::error($error);
             }
         } catch (Exception $e) {
+            Log::error('submitData: exception occurred', ['exception' => $e->getMessage(), 'user_id' => auth()->id()]);
             $error = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($error);
         }
-        // return $instance;
+        Log::info('submitData: completed', ['user_id' => auth()->id()]);
+        Log::debug('submitData: end');
     }
+
     public function success(Request $request, $gateway)
     {
+        Log::debug('success: start');
+        Log::info('success: payment success callback', ['gateway' => $gateway, 'user_id' => auth()->id()]);
         $requestData = $request->all();
         $token = $requestData['token'] ?? "";
         $checkTempData = TemporaryData::where("type", $gateway)->where("identifier", $token)->first();
         if (!$checkTempData) {
+            Log::warning('success: temp data not found', ['gateway' => $gateway, 'token' => $token, 'user_id' => auth()->id()]);
             $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
             return Helpers::error($message);
         }
@@ -423,19 +446,29 @@ class AddMoneyController extends Controller
         try {
             PaymentGatewayApi::init($checkTempData)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive();
         } catch (Exception $e) {
+            Log::error('success: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($message);
         }
+        Log::info('success: payment processed successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('success: end');
         $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
         return Helpers::onlysuccess($message);
     }
+
     public function cancel(Request $request, $gateway)
     {
+        Log::debug('cancel: start');
+        Log::warning('cancel: payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
         $message = ['error' => [__("Something went wrong! Please try again.")]];
+        Log::debug('cancel: end');
         return Helpers::error($message);
     }
+
     public function flutterwaveCallback()
     {
+        Log::debug('flutterwaveCallback: start');
+        Log::info('flutterwaveCallback: callback received', ['status' => request()->status, 'user_id' => auth()->id()]);
         $status = request()->status;
 
         if ($status ==  'successful' || $status == 'completed') {
@@ -450,15 +483,21 @@ class AddMoneyController extends Controller
 
             $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
 
-            if (!$checkTempData) return Helpers::error($message);
+            if (!$checkTempData) {
+                Log::warning('flutterwaveCallback: temp data not found', ['token' => $token, 'user_id' => auth()->id()]);
+                return Helpers::error($message);
+            }
 
             $checkTempData = $checkTempData->toArray();
             try {
                 PaymentGatewayApi::init($checkTempData)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive('flutterWave');
             } catch (Exception $e) {
+                Log::error('flutterwaveCallback: exception occurred', ['exception' => $e->getMessage(), 'user_id' => auth()->id()]);
                 $message = ['error' => [__("Something went wrong! Please try again.")]];
                 return Helpers::error($message);
             }
+            Log::info('flutterwaveCallback: payment processed successfully', ['user_id' => auth()->id()]);
+            Log::debug('flutterwaveCallback: end');
             $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
             return Helpers::onlysuccess($message);
         } elseif ($status ==  'cancelled') {
@@ -472,29 +511,42 @@ class AddMoneyController extends Controller
     //stripe success
     public function stripePaymentSuccess($trx)
     {
+        Log::debug('stripePaymentSuccess: start');
+        Log::info('stripePaymentSuccess: callback received', ['trx' => $trx, 'user_id' => auth()->id()]);
         $token = $trx;
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::STRIPE)->where("identifier", $token)->first();
         $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
 
-        if (!$checkTempData) return Helpers::error($message);
+        if (!$checkTempData) {
+            Log::warning('stripePaymentSuccess: temp data not found', ['trx' => $trx, 'user_id' => auth()->id()]);
+            return Helpers::error($message);
+        }
         $checkTempData = $checkTempData->toArray();
         try {
             PaymentGatewayApi::init($checkTempData)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive('stripe');
         } catch (Exception $e) {
+            Log::error('stripePaymentSuccess: exception occurred', ['exception' => $e->getMessage(), 'trx' => $trx, 'user_id' => auth()->id()]);
             $message = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($message);
         }
+        Log::info('stripePaymentSuccess: payment processed successfully', ['trx' => $trx, 'user_id' => auth()->id()]);
+        Log::debug('stripePaymentSuccess: end');
         $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
         return Helpers::onlysuccess($message);
     }
     //sslcommerz success
     public function sllCommerzSuccess(Request $request)
     {
+        Log::debug('sllCommerzSuccess: start');
+        Log::info('sllCommerzSuccess: callback received', ['user_id' => auth()->id()]);
         $data = $request->all();
         $token = $data['tran_id'];
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::SSLCOMMERZ)->where("identifier", $token)->first();
         $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
-        if (!$checkTempData) return Helpers::error($message);
+        if (!$checkTempData) {
+            Log::warning('sllCommerzSuccess: temp data not found', ['user_id' => auth()->id()]);
+            return Helpers::error($message);
+        }
         $checkTempData = $checkTempData->toArray();
 
         $creator_table = $checkTempData['data']->creator_table ?? null;
@@ -515,21 +567,30 @@ class AddMoneyController extends Controller
         try {
             PaymentGatewayApi::init($checkTempData)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive('sslcommerz');
         } catch (Exception $e) {
+            Log::error('sllCommerzSuccess: exception occurred', ['exception' => $e->getMessage(), 'user_id' => auth()->id()]);
             $message = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($message);
         }
+        Log::info('sllCommerzSuccess: payment processed successfully', ['user_id' => auth()->id()]);
+        Log::debug('sllCommerzSuccess: end');
         $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
         return Helpers::onlysuccess($message);
     }
     //sslCommerz fails
     public function sllCommerzFails(Request $request)
     {
-        $data = $request->all();
+        Log::debug('sllCommerzFails: start');
+        Log::warning('sllCommerzFails: payment failed', ['user_id' => auth()->id()]);
 
+        $data = $request->all();
         $token = $data['tran_id'];
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::SSLCOMMERZ)->where("identifier", $token)->first();
         $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
-        if (!$checkTempData) return Helpers::error($message);
+        if (!$checkTempData) {
+            Log::warning('sllCommerzFails: temp data not found', ['user_id' => auth()->id()]);
+            return Helpers::error($message);
+        }
+        Log::debug('sllCommerzFails: end');
         $checkTempData = $checkTempData->toArray();
 
         $creator_table = $checkTempData['data']->creator_table ?? null;
@@ -538,9 +599,9 @@ class AddMoneyController extends Controller
 
         $api_authenticated_guards = PaymentGatewayConst::apiAuthenticateGuard();
         if ($creator_table != null && $creator_id != null && $creator_guard != null) {
-            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $creator = DB::table($creator_table)->where("id", $creator_id)->first();
-            if (!$creator) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!$creator) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $api_user_login_guard = $api_authenticated_guards[$creator_guard];
             Auth::guard($api_user_login_guard)->loginUsingId($creator->id);
         }
@@ -553,13 +614,19 @@ class AddMoneyController extends Controller
     //sslCommerz canceled
     public function sllCommerzCancel(Request $request)
     {
+        Log::debug('sllCommerzCancel: start');
+        Log::warning('sllCommerzCancel: payment cancelled', ['user_id' => auth()->id()]);
+
         $data = $request->all();
         $token = $data['tran_id'];
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::SSLCOMMERZ)->where("identifier", $token)->first();
         $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
-        if (!$checkTempData) return Helpers::error($message);
+        if (!$checkTempData) {
+            Log::warning('sllCommerzCancel: temp data not found', ['user_id' => auth()->id()]);
+            return Helpers::error($message);
+        }
+        Log::debug('sllCommerzCancel: end');
         $checkTempData = $checkTempData->toArray();
-
 
         $creator_table = $checkTempData['data']->creator_table ?? null;
         $creator_id = $checkTempData['data']->creator_id ?? null;
@@ -567,9 +634,9 @@ class AddMoneyController extends Controller
 
         $api_authenticated_guards = PaymentGatewayConst::apiAuthenticateGuard();
         if ($creator_table != null && $creator_id != null && $creator_guard != null) {
-            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $creator = DB::table($creator_table)->where("id", $creator_id)->first();
-            if (!$creator) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!$creator) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $api_user_login_guard = $api_authenticated_guards[$creator_guard];
             Auth::guard($api_user_login_guard)->loginUsingId($creator->id);
         }
@@ -580,8 +647,10 @@ class AddMoneyController extends Controller
         }
     }
     //coingate
-    public function coinGateSuccess(Request $request, $gateway)
-    {
+    public function coinGateSuccess(Request $request, $gateway){
+        Log::debug('coinGateSuccess: start');
+        Log::info('coinGateSuccess: callback received', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         try {
             $token = $request->token;
             $checkTempData = TemporaryData::where("type", PaymentGatewayConst::COINGATE)->where("identifier", $token)->first();
@@ -605,14 +674,19 @@ class AddMoneyController extends Controller
             $temp_data = $checkTempData->toArray();
             PaymentGatewayApi::init($temp_data)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive('coingate');
         } catch (Exception $e) {
+            Log::error('coinGateSuccess: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($message);
         }
+        Log::info('coinGateSuccess: payment processed successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('coinGateSuccess: end');
         $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
         return Helpers::onlysuccess($message);
     }
-    public function coinGateCancel(Request $request, $gateway)
-    {
+    public function coinGateCancel(Request $request, $gateway){
+        Log::debug('coinGateCancel: start');
+        Log::warning('coinGateCancel: payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         if ($request->has('token')) {
             $identifier = $request->token;
             if ($temp_data = TemporaryData::where('identifier', $identifier)->first()) {
@@ -620,12 +694,16 @@ class AddMoneyController extends Controller
             }
         }
         $message = ['success' => [__('Add money cancelled')]];
+        Log::debug('coinGateCancel: end');
         return Helpers::onlysuccess($message);
     }
-    public function cryptoPaymentConfirm(Request $request, $trx_id)
-    {
+    public function cryptoPaymentConfirm(Request $request, $trx_id){
+        Log::debug('cryptoPaymentConfirm: start');
+        Log::info('cryptoPaymentConfirm: confirming crypto payment', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
+    
         $transaction = Transaction::where('trx_id', $trx_id)->where('status', PaymentGatewayConst::STATUSWAITING)->first();
         if (!$transaction) {
+            Log::warning('cryptoPaymentConfirm: transaction not found', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
             $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
             return Helpers::error($message);
         }
@@ -653,6 +731,7 @@ class AddMoneyController extends Controller
         }
 
         if (!isset($validated['txn_hash'])) {
+            Log::warning('cryptoPaymentConfirm: txn_hash missing', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
             $message = ['error' => [__('Transaction hash is required for verify')]];
             return Helpers::error($message);
         }
@@ -671,11 +750,13 @@ class AddMoneyController extends Controller
             ->first();
 
         if (!$crypto_transaction) {
+            Log::warning('cryptoPaymentConfirm: crypto transaction not found or not valid', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
             $message = ['error' => [__('Transaction hash is not valid! Please input a valid hash')]];
             return Helpers::error($message);
         }
 
         if ($crypto_transaction->amount >= $transaction->total_payable == false) {
+            Log::warning('cryptoPaymentConfirm: insufficient crypto amount', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
             if (!$crypto_transaction) {
                 $message = ['error' => [__("Insufficient amount added. Please contact with system administrator")]];
                 return Helpers::error($message);
@@ -684,6 +765,7 @@ class AddMoneyController extends Controller
 
         DB::beginTransaction();
         try {
+            Log::debug('cryptoPaymentConfirm: updating wallet and transaction', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
 
             // Update user wallet balance
             DB::table($transaction->creator_wallet->getTable())
@@ -722,25 +804,35 @@ class AddMoneyController extends Controller
             $this->adminNotification($trx_id, $output, PaymentGatewayConst::STATUSSUCCESS);
         } catch (Exception $e) {
             DB::rollback();
+            Log::error('cryptoPaymentConfirm: exception occurred', ['exception' => $e->getMessage(), 'trx_id' => $trx_id, 'user_id' => auth()->id()]);
             $message = ['error' => [__('Something went wrong! Please try again')]];
             return Helpers::error($message);
         }
-
+        Log::info('cryptoPaymentConfirm: payment confirmed successfully', ['trx_id' => $trx_id, 'user_id' => auth()->id()]);
+        Log::debug('cryptoPaymentConfirm: end');
         $message = ['success' => [__('Payment Confirmation Success')]];
         return Helpers::onlysuccess($message);
     }
 
-    public function redirectBtnPay(Request $request, $gateway)
-    {
+    public function redirectBtnPay(Request $request, $gateway){
+        Log::debug('redirectBtnPay: start');
+        Log::info('redirectBtnPay: handling button pay', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         try {
-            return PaymentGatewayApi::init([])->handleBtnPay($gateway, $request->all());
+            $result = PaymentGatewayApi::init([])->handleBtnPay($gateway, $request->all());
         } catch (Exception $e) {
+            Log::error('redirectBtnPay: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [$e->getMessage()]];
             return Helpers::error($message);
         }
+        Log::info('redirectBtnPay: button pay handled successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('redirectBtnPay: end');
+        return $result;
     }
-    public function successGlobal(Request $request, $gateway)
-    {
+    public function successGlobal(Request $request, $gateway){
+        Log::debug('successGlobal: start');
+        Log::info('successGlobal: global payment success callback', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         try {
             $token = PaymentGatewayApi::getToken($request->all(), $gateway);
             $temp_data = TemporaryData::where("identifier", $token)->first();
@@ -764,18 +856,22 @@ class AddMoneyController extends Controller
             $instance = PaymentGatewayApi::init($temp_data)->type(PaymentGatewayConst::TYPEADDMONEY)->responseReceive($temp_data['type']);
             // return $instance;
         } catch (Exception $e) {
+            Log::error('successGlobal: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [$e->getMessage()]];
             return Helpers::error($message);
         }
+        Log::info('successGlobal: payment processed successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('successGlobal: end');
         $message = ['success' => [__('Successfully Added Money')]];
         $type = 'success';
-
         return Helpers::onlysuccess($message, $type);
         // Auth::guard('web')->loginUsingId($temp_data['data']->creator_id);
         // return view('user.sections.add-money.automatic.app-redirect', compact('type'));
     }
-    public function cancelGlobal(Request $request, $gateway)
-    {
+    public function cancelGlobal(Request $request, $gateway){
+        Log::debug('cancelGlobal: start');
+        Log::warning('cancelGlobal: payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         $token = PaymentGatewayApi::getToken($request->all(), $gateway);
         $temp_data = TemporaryData::where("identifier", $token)->first();
         Auth::guard('web')->loginUsingId($temp_data['data']->creator_id);
@@ -788,11 +884,14 @@ class AddMoneyController extends Controller
         }
         $message = ['success' => [__('Added Money Canceled Successfully')]];
         $type = 'error';
-        return Helpers::error($message, $type);
+        Log::debug('cancelGlobal: end');
+    return Helpers::error($message, $type);
         // return view('user.sections.add-money.automatic.app-redirect', compact('type'));
     }
-    public function postSuccess(Request $request, $gateway)
-    {
+    public function postSuccess(Request $request, $gateway){
+        Log::debug('postSuccess: start');
+        Log::info('postSuccess: post payment success callback', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         try {
             $token = PaymentGatewayApi::getToken($request->all(), $gateway);
             $temp_data = TemporaryData::where("identifier", $token)->first();
@@ -800,14 +899,17 @@ class AddMoneyController extends Controller
                 Auth::guard($temp_data->data->creator_guard)->loginUsingId($temp_data->data->creator_id);
             }
         } catch (Exception $e) {
+            Log::error('postSuccess: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [$e->getMessage()]];
             return Helpers::error($message);
         }
-
+        Log::debug('postSuccess: end');
         return $this->successGlobal($request, $gateway);
     }
-    public function postCancel(Request $request, $gateway)
-    {
+    public function postCancel(Request $request, $gateway){
+        Log::debug('postCancel: start');
+        Log::warning('postCancel: post payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+    
         try {
             $token = PaymentGatewayApi::getToken($request->all(), $gateway);
             $temp_data = TemporaryData::where("identifier", $token)->first();
@@ -815,10 +917,11 @@ class AddMoneyController extends Controller
                 Auth::guard($temp_data->data->creator_guard)->loginUsingId($temp_data->data->creator_id);
             }
         } catch (Exception $e) {
+            Log::error('postCancel: exception occurred', ['exception' => $e->getMessage(), 'gateway' => $gateway, 'user_id' => auth()->id()]);
             $message = ['error' => [$e->getMessage()]];
             return Helpers::error($message);
         }
-
+        Log::debug('postCancel: end');
         return $this->cancelGlobal($request, $gateway);
     }
 }
