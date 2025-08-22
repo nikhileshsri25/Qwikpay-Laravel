@@ -40,7 +40,8 @@ class WithdrawController extends Controller
         $transactions = Transaction::agentAuth()->moneyOut()->orderByDesc("id")->latest()->take(10)->get();
         return view('agent.sections.money-out.index',compact('page_title','payment_gateways','transactions','currencies'));
     }
-   public function paymentInsert(Request $request){
+    public function paymentInsert(Request $request)
+    {
         $request->validate([
             'amount'    => 'required|numeric|gt:0',
             'gateway'   => "required|exists:payment_gateway_currencies,alias",
@@ -52,39 +53,41 @@ class WithdrawController extends Controller
         if(!$userWallet){
             return back()->with(['error' => ['Agent wallet not found']]);
         }
-        $gate =PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
+        $gate = PaymentGatewayCurrency::whereHas('gateway', function ($gateway) {
             $gateway->where('slug', PaymentGatewayConst::money_out_slug());
             $gateway->where('status', 1);
-        })->where('alias',$request->gateway)->first();
+        })->where('alias', $request->gateway)->first();
 
         if (!$gate) {
             return back()->with(['error' => ['Gateway is not available right now! Please contact with system administration']]);
         }
-        $min_amount = (($gate->min_limit/$gate->rate) * $userWallet->currency->rate);
-        $max_amount = (($gate->max_limit/$gate->rate) * $userWallet->currency->rate);
-        if($amount < $min_amount || $amount > $max_amount) {
-        return back()->with(['error' => ["Please follow the transaction limit"]]);
+        $min_amount = (($gate->min_limit / $gate->rate) * $userWallet->currency->rate);
+        $max_amount = (($gate->max_limit / $gate->rate) * $userWallet->currency->rate);
+        if ($amount < $min_amount || $amount > $max_amount) {
+            return back()->with(['error' => ["Please follow the transaction limit"]]);
         }
-        $charges = $this->chargeCalculate( $gate,$userWallet,$amount);
+    $charges = $this->chargeCalculate($gate, $userWallet, $amount);
 
-        if( $charges->payable > $userWallet->balance){
+        if ($charges->payable > $userWallet->balance) {
             return back()->with(['error' => ['Sorry, insufficient balance']]);
         }
-        $data['agent_id']= $user->id;
-        $data['gateway_name']= $gate->gateway->name;
-        $data['gateway_type']= $gate->gateway->type;
-        $data['wallet_id']= $userWallet->id;
-        $data['trx_id']= 'WM'.getTrxNum();
-        $data['amount'] =  $amount;
-        $data['gateway_id'] = $gate->gateway->id;
-        $data['gateway_currency_id'] = $gate->id;
-        $data['gateway_currency'] = strtoupper($gate->currency_code);
-        $data['charges'] = $charges;
+    $data['agent_id'] = $user->id;
+    $data['gateway_name'] = $gate->gateway->name;
+    $data['gateway_type'] = $gate->gateway->type;
+    $data['wallet_id'] = $userWallet->id;
+    $data['trx_id'] = 'WM' . getTrxNum();
+    $data['amount'] = $amount;
+    $data['gateway_id'] = $gate->gateway->id;
+    $data['gateway_currency_id'] = $gate->id;
+    $data['gateway_currency'] = strtoupper($gate->currency_code);
+    $data['charges'] = $charges;
 
         session()->put('moneyoutData', $data);
         return redirect()->route('agent.money.out.preview');
-   }
-   public function preview(){
+    }
+
+    public function preview()
+    {
     $moneyOutData = (object)session()->get('moneyoutData');
     $moneyOutDataExist = session()->get('moneyoutData');
     if($moneyOutDataExist  == null){
@@ -120,7 +123,8 @@ class WithdrawController extends Controller
     }
 
    }
-   public function confirmMoneyOut(Request $request){
+    public function confirmMoneyOut(Request $request)
+    {
     $basic_setting = BasicSettings::first();
     $moneyOutData = (object)session()->get('moneyoutData');
     $gateway = PaymentGateway::where('id', $moneyOutData->gateway_id)->first();
@@ -157,7 +161,8 @@ class WithdrawController extends Controller
         }
 
    }
-   public function confirmMoneyOutAutomatic(Request $request){
+    public function confirmMoneyOutAutomatic(Request $request)
+    {
     $basic_setting = BasicSettings::first();
     if($request->gateway_name == 'flutterwave'){
         $request->validate([
@@ -239,14 +244,16 @@ class WithdrawController extends Controller
     }
 
    }
-   //check flutterwave banks
-    public function checkBanks(Request $request){
+    //check flutterwave banks
+    public function checkBanks(Request $request)
+    {
         $bank_account = $request->account_number;
         $bank_code = $request->bank_code;
         $exist['data'] = (checkBankAccount($secret_key = null,$bank_account,$bank_code));
         return response( $exist);
     }
-    public function insertRecordManual($moneyOutData,$gateway,$get_values,$reference,$status) {
+    public function insertRecordManual($moneyOutData, $gateway, $get_values, $reference, $status)
+    {
 
         $trx_id = $moneyOutData->trx_id ??'MO'.getTrxNum();
         $authWallet = AgentWallet::where('id',$moneyOutData->wallet_id)->where('agent_id',$moneyOutData->agent_id)->first();
@@ -284,12 +291,14 @@ class WithdrawController extends Controller
         }
         return $id;
     }
-    public function updateWalletBalanceManual($authWallet,$afterCharge) {
+    public function updateWalletBalanceManual($authWallet, $afterCharge)
+    {
         $authWallet->update([
             'balance'   => $afterCharge,
         ]);
     }
-    public function insertChargesManual($moneyOutData,$id) {
+    public function insertChargesManual($moneyOutData, $id)
+    {
 
         if(Auth::guard(get_auth_guard())->check()){
             $user = auth()->guard(get_auth_guard())->user();
@@ -331,7 +340,8 @@ class WithdrawController extends Controller
             throw new Exception($e->getMessage());
         }
     }
-    public function insertChargesAutomatic($moneyOutData,$id) {
+    public function insertChargesAutomatic($moneyOutData, $id)
+    {
 
         if(Auth::guard(get_auth_guard())->check()){
             $user = auth()->guard(get_auth_guard())->user();
@@ -372,7 +382,8 @@ class WithdrawController extends Controller
             throw new Exception($e->getMessage());
         }
     }
-    public function insertDeviceManual($output,$id) {
+    public function insertDeviceManual($output, $id)
+    {
         $client_ip = request()->ip() ?? false;
         $location = geoip()->getLocation($client_ip);
         $agent = new Agent();
@@ -403,7 +414,8 @@ class WithdrawController extends Controller
         }
     }
 
-    public function chargeCalculate($currency,$receiver_currency,$amount) {
+    public function chargeCalculate($currency, $receiver_currency, $amount)
+    {
 
         $amount = $amount;
         $sender_currency_rate = $currency->rate;
@@ -449,7 +461,8 @@ class WithdrawController extends Controller
 
         return (object) $data;
     }
-    public function flutterWaveWebHooks(Request $request){
+    public function flutterWaveWebHooks(Request $request)
+    {
         //This verifies the webhook is sent from Flutterwave
          $verified = Flutterwave::verifyWebhook();
         // if it is a transfer event, verify and confirm it is a successful transfer
@@ -471,7 +484,8 @@ class WithdrawController extends Controller
 
     }
     //admin notification global(Agent & User)
-    public function adminNotification($data,$status){
+    public function adminNotification($data, $status)
+    {
         $user = auth()->guard(userGuard()['guard'])->user();
         $exchange_rate = " 1 ". get_default_currency_code().' = '. get_amount($data->charges->gateway_cur_rate,$data->charges->gateway_cur_code);
         if($status == PaymentGatewayConst::STATUSSUCCESS){
