@@ -63,7 +63,7 @@ class WithdrawController extends Controller
         $min_amount = (($gate->min_limit/$gate->rate) * $userWallet->currency->rate);
         $max_amount = (($gate->max_limit/$gate->rate) * $userWallet->currency->rate);
         if($amount < $min_amount || $amount > $max_amount) {
-            return back()->with(['error' => ["Please follow the transaction limit"]]);
+        return back()->with(['error' => ["Please follow the transaction limit"]]);
         }
         $charges = $this->chargeCalculate( $gate,$userWallet,$amount);
 
