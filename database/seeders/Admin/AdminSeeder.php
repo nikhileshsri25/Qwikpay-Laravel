@@ -17,11 +17,11 @@ class AdminSeeder extends Seeder
     public function run()
     {
         Admin::create([
-            'firstname'     => "Super",
-            'lastname'      => "Admin",
-            'username'      => "superadmin",
-            'email'         => "superadmin@appdevs.net",
-            'password'      => Hash::make("appdevs"),
+            'firstname'     => "Qwikpay",
+            'lastname'      => "",
+            'username'      => "admin@qwikpay.com.au",
+            'email'         => "admin@qwikpay.com.au",
+            'password'      => Hash::make("Qwikpay"),
             'created_at'    => now(),
             'status'        => true,
         ]);
