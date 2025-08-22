@@ -44,7 +44,7 @@ class MakePaymentController extends Controller
     public function makePaymentInfo()
     {
         // Test log to verify logging works
-        \Log::info('MakePaymentController@makePaymentInfo called');
+        Log::info('MakePaymentController@makePaymentInfo called');
         $user = auth()->user();
         $reward_setting = RewardSystem::first();
         $makePaymentcharge = TransactionSetting::where('slug', 'make-payment')->where('status', 1)->get()->map(function ($data) use ($reward_setting) {
@@ -485,7 +485,7 @@ class MakePaymentController extends Controller
                 'user_id' => $user->id,
                 'amount' => $amount,
                 'receiver_email' => $receiver->email,
-                'error_message' => $e->getMessage()
+                'error_message' => $e->getMessage(),
             ]);
             DB::rollBack();
             $error = ['error' => [__("Failed to process recipient's transaction. Please try again.")]];
@@ -545,7 +545,7 @@ class MakePaymentController extends Controller
                 'user_id' => $user->id,
                 'amount' => $amount,
                 'receiver_email' => $receiver->email,
-                'error_message' => $e->getMessage()
+                'error_message' => $e->getMessage(),
             ]);
             DB::rollBack();
             $error = ['error' => [__("Failed to process recipient's transaction fees. Please try again.")]];

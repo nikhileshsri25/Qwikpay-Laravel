@@ -124,8 +124,8 @@ class AddMoneyController extends Controller
         ];
         $message =  ['success' => [__('Add Money Information!')]];
         $result = Helpers::success($data, $message);
-    Log::info('addMoneyInformation: completed', ['user_id' => auth()->id()]);
-    Log::debug('addMoneyInformation: end');
+        Log::info('addMoneyInformation: completed', ['user_id' => auth()->id()]);
+        Log::debug('addMoneyInformation: end');
         return $result;
     }
     public function submitData(Request $request)
@@ -425,13 +425,14 @@ class AddMoneyController extends Controller
             $error = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($error);
         }
-    Log::info('submitData: completed', ['user_id' => auth()->id()]);
-    Log::debug('submitData: end');
+        Log::info('submitData: completed', ['user_id' => auth()->id()]);
+        Log::debug('submitData: end');
     }
+
     public function success(Request $request, $gateway)
     {
-    Log::debug('success: start');
-    Log::info('success: payment success callback', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('success: start');
+        Log::info('success: payment success callback', ['gateway' => $gateway, 'user_id' => auth()->id()]);
         $requestData = $request->all();
         $token = $requestData['token'] ?? "";
         $checkTempData = TemporaryData::where("type", $gateway)->where("identifier", $token)->first();
@@ -449,19 +450,21 @@ class AddMoneyController extends Controller
             $message = ['error' => [__("Something went wrong! Please try again.")]];
             return Helpers::error($message);
         }
-    Log::info('success: payment processed successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
-    Log::debug('success: end');
+        Log::info('success: payment processed successfully', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('success: end');
         $message = ['success' => [__("Payment Successful, Please Go Back Your App")]];
         return Helpers::onlysuccess($message);
     }
+
     public function cancel(Request $request, $gateway)
     {
-    Log::debug('cancel: start');
-    Log::warning('cancel: payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
+        Log::debug('cancel: start');
+        Log::warning('cancel: payment cancelled', ['gateway' => $gateway, 'user_id' => auth()->id()]);
         $message = ['error' => [__("Something went wrong! Please try again.")]];
-    Log::debug('cancel: end');
+        Log::debug('cancel: end');
         return Helpers::error($message);
     }
+
     public function flutterwaveCallback()
     {
         Log::debug('flutterwaveCallback: start');
@@ -574,12 +577,12 @@ class AddMoneyController extends Controller
         return Helpers::onlysuccess($message);
     }
     //sslCommerz fails
-    public function sllCommerzFails(Request $request){
+    public function sllCommerzFails(Request $request)
+    {
         Log::debug('sllCommerzFails: start');
         Log::warning('sllCommerzFails: payment failed', ['user_id' => auth()->id()]);
-    
-        $data = $request->all();
 
+        $data = $request->all();
         $token = $data['tran_id'];
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::SSLCOMMERZ)->where("identifier", $token)->first();
         $message = ['error' => [__("Transaction Failed. The record didn't save properly. Please try again")]];
@@ -596,9 +599,9 @@ class AddMoneyController extends Controller
 
         $api_authenticated_guards = PaymentGatewayConst::apiAuthenticateGuard();
         if ($creator_table != null && $creator_id != null && $creator_guard != null) {
-            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $creator = DB::table($creator_table)->where("id", $creator_id)->first();
-            if (!$creator) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!$creator) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $api_user_login_guard = $api_authenticated_guards[$creator_guard];
             Auth::guard($api_user_login_guard)->loginUsingId($creator->id);
         }
@@ -609,10 +612,11 @@ class AddMoneyController extends Controller
         }
     }
     //sslCommerz canceled
-    public function sllCommerzCancel(Request $request){
+    public function sllCommerzCancel(Request $request)
+    {
         Log::debug('sllCommerzCancel: start');
         Log::warning('sllCommerzCancel: payment cancelled', ['user_id' => auth()->id()]);
-    
+
         $data = $request->all();
         $token = $data['tran_id'];
         $checkTempData = TemporaryData::where("type", PaymentGatewayConst::SSLCOMMERZ)->where("identifier", $token)->first();
@@ -624,16 +628,15 @@ class AddMoneyController extends Controller
         Log::debug('sllCommerzCancel: end');
         $checkTempData = $checkTempData->toArray();
 
-
         $creator_table = $checkTempData['data']->creator_table ?? null;
         $creator_id = $checkTempData['data']->creator_id ?? null;
         $creator_guard = $checkTempData['data']->creator_guard ?? null;
 
         $api_authenticated_guards = PaymentGatewayConst::apiAuthenticateGuard();
         if ($creator_table != null && $creator_id != null && $creator_guard != null) {
-            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!array_key_exists($creator_guard, $api_authenticated_guards)) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $creator = DB::table($creator_table)->where("id", $creator_id)->first();
-            if (!$creator) throw new Exception(__("Request user doesn\'t save properly. Please try again"));
+            if (!$creator) throw new Exception(__("Request user doesn't save properly. Please try again"));
             $api_user_login_guard = $api_authenticated_guards[$creator_guard];
             Auth::guard($api_user_login_guard)->loginUsingId($creator->id);
         }
