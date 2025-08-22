@@ -50,7 +50,7 @@ class RejectedByAdminMail extends Notification
         $data = $this->data;
         $trx_id = $this->data->trx_id;
         $date = Carbon::now();
-        $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
+        // $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
             return (new MailMessage)
             ->greeting(__("Hello")." ".$user->fullname." !")
             ->subject("Withdraw Money Via ". $data->gateway_name.' ('.$data->gateway_type.' )')
@@ -63,7 +63,7 @@ class RejectedByAdminMail extends Notification
             ->line("Total Payable Amount: " . get_amount($data->payable,get_default_currency_code(),'4'))
             ->line("Status: ".__("Rejected"))
             ->line("Rejection Reason: ". $data->reason)
-            ->line(__("Date And Time").": " .$dateTime)
+            // ->line(__("Date And Time").": " .$dateTime)
             ->line(__('Thank you for using our application!'));
     }
 
