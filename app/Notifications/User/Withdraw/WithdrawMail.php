@@ -51,7 +51,7 @@ class WithdrawMail extends Notification
         $data = $this->data;
         $trx_id = $this->data->trx_id;
         $date = Carbon::now();
-        $dateTime = $date->format('Y-m-d h:i:s A');
+        $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
         if($data->gateway_type == "MANUAL"){
             $status = __("Pending");
         }else{

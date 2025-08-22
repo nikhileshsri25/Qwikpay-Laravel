@@ -50,7 +50,7 @@ class ApprovedByAdminMail extends Notification
         $data = $this->data;
         $trx_id = $this->data->trx_id;
         $date = Carbon::now();
-        $dateTime = $date->format('Y-m-d h:i:s A');
+        $dateTime = $date->setTimezone('Australia/Sydney')->format('Y-m-d h:i:s A');
             return (new MailMessage)
             ->greeting(__("Hello")." ".$user->fullname." !")
             ->subject("Withdraw Money Via ". $data->gateway_name.' ('.$data->gateway_type.' )')
