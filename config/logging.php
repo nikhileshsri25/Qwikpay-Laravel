@@ -100,10 +100,12 @@ return [
         ],
 
         'stdout' => [
-            'driver' => 'daily',
+            'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
-            'path' => 'php://stdout',
-            'days' => 14,
+            'handler' => StreamHandler::class,
+            'with' => [
+                'stream' => 'php://stdout',
+            ],
         ],
 
         'syslog' => [
