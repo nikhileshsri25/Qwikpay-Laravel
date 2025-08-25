@@ -8,6 +8,8 @@ use App\Http\Controllers\User\AddMoneyController;
 use App\Http\Controllers\User\PaymentLinkController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Log;
+
 
 
 /*
@@ -21,6 +23,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+//logging test
+Route::get('/log-test', function () {
+    Log::info('Log test route was hit at ' . now());
+
+    return response()->json([
+        'message' => 'Log entry written. Check your log file!',
+        'timestamp' => now()->toDateTimeString()
+    ]);
+});
 
 //landing pages
 Route::controller(SiteController::class)->group(function () {
