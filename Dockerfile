@@ -82,8 +82,9 @@ RUN apk add --no-cache \
     libcurl
 
 # Configure PHP-FPM to listen on 127.0.0.1:9000 (not socket)
-RUN sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /usr/local/etc/php-fpm.d/www.conf
-
+RUN sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /usr/local/etc/php-fpm.d/www.conf \
+ && sed -i 's|^;*error_log =.*|error_log = /proc/self/fd/2|' /usr/local/etc/php-fpm.d/www.conf
+ 
 # Install PHP extensions
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install \

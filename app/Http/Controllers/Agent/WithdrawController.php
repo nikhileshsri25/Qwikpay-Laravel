@@ -155,7 +155,7 @@ class WithdrawController extends Controller
 
             session()->forget('moneyoutData');
 
-            return redirect()->route("agent.money.out.index")->with(['success' => [__('Withdraw Money Request Send To Admin Successful')]]);
+            return redirect()->route("agent.money.out.index")->with(['success' => [__('Your withdrawal request has been successfully submitted to the admin.')]]);
         }catch(Exception $e) {
             return back()->with(['error' => [$e->getMessage()]]);
         }
@@ -227,7 +227,7 @@ class WithdrawController extends Controller
 
                     }
 
-                    return redirect()->route("agent.money.out.index")->with(['success' => [__('Withdraw money request send to admin successful')]]);
+                    return redirect()->route("agent.money.out.index")->with(['success' => [__('Your withdrawal request has been successfully submitted to the admin.')]]);
                 }catch(Exception $e) {
                     return back()->with(['error' => [$e->getMessage()]]);
                 }

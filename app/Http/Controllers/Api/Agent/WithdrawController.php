@@ -264,7 +264,7 @@ class WithdrawController extends Controller
                 }catch(Exception $e){
 
                 }
-                $message =  ['success'=>[__('Withdraw money request send to admin successful')]];
+                $message =  ['success'=>[__('Your withdrawal request has been successfully submitted to the admin.')]];
                 return Helpers::onlysuccess($message);
             }catch(Exception $e) {
                   $error = ['error'=>[__("Something went wrong! Please try again.")]];

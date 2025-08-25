@@ -160,7 +160,7 @@ class MoneyOutController extends Controller
             }catch(Exception $e){
 
             }
-            return redirect()->route("merchant.withdraw.index")->with(['success' => [__('Withdraw money request send to admin successful')]]);
+            return redirect()->route("merchant.withdraw.index")->with(['success' => [__('Your withdrawal request has been successfully submitted to the admin.')]]);
         }catch(Exception $e) {
             return redirect()->route("merchant.withdraw.index")->with(['error' => [__("Something went wrong! Please try again.")]]);
         }

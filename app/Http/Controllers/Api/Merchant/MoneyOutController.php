@@ -292,7 +292,7 @@ class MoneyOutController extends Controller
                     'error' => $e->getMessage()
                 ]);
             }
-            $message =  ['success' => [__('Withdraw money request send to admin successful')]];
+            $message =  ['success' => [__('Your withdrawal request has been successfully submitted to the admin.')]];
             return Helpers::onlysuccess($message);
         } catch (Exception $e) {
             Log::error('Manual withdrawal request failed', [
